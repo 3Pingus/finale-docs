@@ -1,5 +1,7 @@
 -- =====================================================================
--- 핀알래 ERD · C 공통 코드 DDL 초안 v0.1 (PostgreSQL 16 기준)
+-- 핀알래 ERD · C 공통 코드 DDL 초안 v0.2 (PostgreSQL 16 기준)
+-- v0.2 (12/6): PREV_MONTH_SPEND를 category에서 뺌. 이용액 합계 기준 혜택은
+--              card_benefit.rule의 calc.basis(PREV_MONTH_TOTAL / CURRENT_MONTH_TOTAL)로 표현
 -- 대상 테이블: card_issuer, category, category_map, payment_method, reward_program
 -- 근거: 12/5 회의록 결정 사항 + 자료 조사의 카드 스키마 v0.3 enum 목록
 --
@@ -8,7 +10,6 @@
 --   * 코드 테이블의 PK는 문자열 코드 그대로 (카드 JSON이 같은 문자열을 쓰므로)
 --   * 값 목록 제한은 PostgreSQL ENUM 타입 대신 CHECK 제약 (값 추가·삭제가 쉬움)
 --   * 공통 칼럼: created_at, updated_at (updated_at은 트리거로 갱신)
--- =====================================================================
 -- 이 파일은 INSERT만 담는다. 테이블 정의는 db/schema.sql이 기준.
 
 INSERT INTO card_issuer (issuer_code, name_ko, sort_order) VALUES
@@ -20,8 +21,61 @@ INSERT INTO card_issuer (issuer_code, name_ko, sort_order) VALUES
 INSERT INTO category (category_code, name_ko, kind, parent_code, sort_order) VALUES
     ('ALL',              '전체(국내·해외)',  'GROUP', NULL,  0),
     ('ALL_DOMESTIC',     '국내 전체',        'GROUP', 'ALL', 1),
-    ('OVERSEAS',         '해외',             'GROUP', 'ALL', 2),
-    ('PREV_MONTH_SPEND', '전월 실적 금액',   'GROUP', NULL,  3);
+    ('OVERSEAS',         '해외',             'GROUP', 'ALL', 2);
+
+INSERT INTO category (category_code, name_ko, kind, parent_code, sort_order) VALUES
+    ('CAFE', '카페', 'SPEND', 'ALL_DOMESTIC', 10),
+    ('RESTAURANT', '음식점', 'SPEND', 'ALL_DOMESTIC', 11),
+    ('DELIVERY_APP', '배달앱', 'SPEND', 'ALL_DOMESTIC', 12),
+    ('CONVENIENCE', '편의점', 'SPEND', 'ALL_DOMESTIC', 13),
+    ('MART', '대형마트', 'SPEND', 'ALL_DOMESTIC', 14),
+    ('SUPERMARKET_SSM', '기업형 슈퍼마켓', 'SPEND', 'ALL_DOMESTIC', 15),
+    ('DEPARTMENT', '백화점', 'SPEND', 'ALL_DOMESTIC', 16),
+    ('OUTLET', '아울렛', 'SPEND', 'ALL_DOMESTIC', 17),
+    ('VARIETY_STORE', '생활용품점', 'SPEND', 'ALL_DOMESTIC', 18),
+    ('FASHION', '패션', 'SPEND', 'ALL_DOMESTIC', 19),
+    ('ONLINE_SHOPPING', '온라인 쇼핑', 'SPEND', 'ALL_DOMESTIC', 20),
+    ('BOOKSTORE', '서점', 'SPEND', 'ALL_DOMESTIC', 21),
+    ('PERFORMANCE_TICKET', '공연·예매', 'SPEND', 'ALL_DOMESTIC', 22),
+    ('BOTTLE_SHOP', '주류 전문점', 'SPEND', 'ALL_DOMESTIC', 23),
+    ('MOVIE', '영화', 'SPEND', 'ALL_DOMESTIC', 24),
+    ('THEME_PARK', '테마파크', 'SPEND', 'ALL_DOMESTIC', 25),
+    ('FUEL', '주유', 'SPEND', 'ALL_DOMESTIC', 30),
+    ('LPG', 'LPG 충전', 'SPEND', 'ALL_DOMESTIC', 31),
+    ('EV_CHARGING', '전기차 충전', 'SPEND', 'ALL_DOMESTIC', 32),
+    ('CAR_SHARING', '카셰어링', 'SPEND', 'ALL_DOMESTIC', 33),
+    ('PARKING', '주차', 'SPEND', 'ALL_DOMESTIC', 34),
+    ('TAXI', '택시', 'SPEND', 'ALL_DOMESTIC', 35),
+    ('PUBLIC_TRANSIT', '대중교통', 'SPEND', 'ALL_DOMESTIC', 36),
+    ('TRAIN', '기차', 'SPEND', 'ALL_DOMESTIC', 37),
+    ('EXPRESS_BUS', '고속·시외버스', 'SPEND', 'ALL_DOMESTIC', 38),
+    ('HIGHWAY_TOLL', '고속도로 통행료', 'SPEND', 'ALL_DOMESTIC', 39),
+    ('CAR_MAINTENANCE', '자동차 정비', 'SPEND', 'ALL_DOMESTIC', 40),
+    ('HOSPITAL_PHARMACY', '병원·약국', 'SPEND', 'ALL_DOMESTIC', 50),
+    ('VET', '동물병원', 'SPEND', 'ALL_DOMESTIC', 51),
+    ('BEAUTY_SALON', '미용실', 'SPEND', 'ALL_DOMESTIC', 52),
+    ('LAUNDRY', '세탁소', 'SPEND', 'ALL_DOMESTIC', 53),
+    ('FITNESS', '헬스·운동', 'SPEND', 'ALL_DOMESTIC', 54),
+    ('TELECOM_MOBILE', '이동통신 요금', 'SPEND', 'ALL_DOMESTIC', 60),
+    ('TELECOM_INTERNET', '인터넷 요금', 'SPEND', 'ALL_DOMESTIC', 61),
+    ('UTILITY_ELEC', '전기 요금', 'SPEND', 'ALL_DOMESTIC', 62),
+    ('UTILITY_GAS', '도시가스 요금', 'SPEND', 'ALL_DOMESTIC', 63),
+    ('WATER', '수도 요금', 'SPEND', 'ALL_DOMESTIC', 64),
+    ('TV_FEE', 'TV 수신료', 'SPEND', 'ALL_DOMESTIC', 65),
+    ('APT_FEE', '아파트 관리비', 'SPEND', 'ALL_DOMESTIC', 66),
+    ('RENT', '월세', 'SPEND', 'ALL_DOMESTIC', 67),
+    ('DIGITAL_SUBSCRIPTION', '디지털 구독(OTT 등)', 'SPEND', 'ALL_DOMESTIC', 70),
+    ('MEMBERSHIP', '멤버십 구독', 'SPEND', 'ALL_DOMESTIC', 71),
+    ('EDU_ACADEMY', '학원', 'SPEND', 'ALL_DOMESTIC', 80),
+    ('EDU_ONLINE', '온라인 강의', 'SPEND', 'ALL_DOMESTIC', 81),
+    ('EDU_STUDY_MATERIAL', '학습지·교재', 'SPEND', 'ALL_DOMESTIC', 82),
+    ('HEALTH_FOOD_DELIVERY', '건강식·식단 배송', 'SPEND', 'ALL_DOMESTIC', 83),
+    ('TAX', '국세·지방세', 'SPEND', 'ALL_DOMESTIC', 90),
+    ('SOCIAL_INSURANCE', '4대 보험료', 'SPEND', 'ALL_DOMESTIC', 91),
+    ('PUBLIC_DUES', '기타 공과금', 'SPEND', 'ALL_DOMESTIC', 92),
+    ('TUITION_SCHOOL', '초·중·고 납입금', 'SPEND', 'ALL_DOMESTIC', 93),
+    ('TUITION_UNIV', '대학 등록금', 'SPEND', 'ALL_DOMESTIC', 94),
+    ('KINDERGARTEN', '유치원·어린이집', 'SPEND', 'ALL_DOMESTIC', 95);
 
 INSERT INTO category (category_code, name_ko, kind, parent_code, sort_order) VALUES
     ('CASH_ADVANCE', '현금서비스', 'EXCLUSION', NULL, 100),
