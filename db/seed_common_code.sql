@@ -1,5 +1,6 @@
 -- =====================================================================
--- 핀알래 ERD · C 공통 코드 DDL 초안 v0.2 (PostgreSQL 16 기준)
+-- 핀알래 ERD · C 공통 코드 DDL 초안 v0.3 (PostgreSQL 16 기준)
+-- v0.3 (12/9): 환산 기준 확정 반영. 포인트·항공 외 마일 1원, 항공 마일(SKYPASS) 15원
 -- v0.2 (12/6): PREV_MONTH_SPEND를 category에서 뺌. 이용액 합계 기준 혜택은
 --              card_benefit.rule의 calc.basis(PREV_MONTH_TOTAL / CURRENT_MONTH_TOTAL)로 표현
 -- 대상 테이블: card_issuer, category, category_map, payment_method, reward_program
@@ -9,7 +10,6 @@
 --   * 이름 규칙: snake_case, 코드 값은 대문자 + 숫자 + _ (예: CAFE, SOL_PAY)
 --   * 코드 테이블의 PK는 문자열 코드 그대로 (카드 JSON이 같은 문자열을 쓰므로)
 --   * 값 목록 제한은 PostgreSQL ENUM 타입 대신 CHECK 제약 (값 추가·삭제가 쉬움)
---   * 공통 칼럼: created_at, updated_at (updated_at은 트리거로 갱신)
 -- 이 파일은 INSERT만 담는다. 테이블 정의는 db/schema.sql이 기준.
 
 INSERT INTO card_issuer (issuer_code, name_ko, sort_order) VALUES
@@ -97,7 +97,7 @@ INSERT INTO reward_program (program_code, reward_type, name_ko, issuer_code, krw
     ('M_POINT', 'POINT', '현대카드 M포인트', 'HYUNDAI', 1.0, 'MVP 1:1 일괄', '사용처에 따라 1P=1원(M몰 등) 또는 2/3원(포인트 전환)'),
     ('MY_SHINHAN_POINT', 'POINT', '신한 마이신한포인트', 'SHINHAN', 1.0, 'MVP 1:1 일괄', '현금 전환 1:1'),
     ('BIG_POINT', 'POINT', '삼성 빅포인트', 'SAMSUNG', 1.0, 'MVP 1:1 일괄', '사용처별로 확인 필요'),
-    ('SKYPASS', 'MILEAGE', '대한항공 스카이패스 마일', NULL, 1.0, 'MVP 1:1 일괄', '1:1과 차이가 큰 종류. 기존 정답지는 팀 가정값 15원을 썼음');
+    ('SKYPASS', 'MILEAGE', '대한항공 스카이패스 마일', NULL, 15.0, 'MVP 항공 마일 15원 (12/8 확정)', '항공 마일은 1:1과 차이가 커서 팀 가정값 15원 적용');
 
 INSERT INTO category_map (issuer_code, term, category_code, note, source_example) VALUES
     ('SHINHAN', '커피전문점', 'CAFE', NULL, '예시'),
