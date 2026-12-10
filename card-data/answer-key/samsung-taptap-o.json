@@ -1,0 +1,619 @@
+{
+ "schema_version": "0.3",
+ "card_id": "samsung-taptap-o",
+ "issuer": "SAMSUNG",
+ "name": "삼성카드 taptap O",
+ "card_type": "CREDIT",
+ "source": {
+  "doc_title": "삼성카드 taptap O 이용안내장",
+  "url": null,
+  "review_no": "제2026-C1a-08163호",
+  "review_date": "2026-06-04",
+  "doc_basis_date": null,
+  "launch_date": "2016-04-11",
+  "service_guarantee_years": 3
+ },
+ "annual_fee": [
+  {
+   "brand": "MASTERCARD",
+   "overseas": true,
+   "total": 10000,
+   "base": 7000,
+   "affiliate": 3000,
+   "family_card": null
+  },
+  {
+   "brand": "LOCAL",
+   "overseas": false,
+   "total": 10000,
+   "base": 7000,
+   "affiliate": 3000,
+   "family_card": null
+  }
+ ],
+ "reward_units": [
+  {
+   "code": "KRW",
+   "krw_value": 1.0,
+   "basis": "청구할인",
+   "type": "KRW",
+   "program": null
+  },
+  {
+   "code": "BIG_POINT",
+   "krw_value": 1.0,
+   "basis": "빅포인트 1P = 1원으로 가정",
+   "type": "POINT",
+   "program": "BIG_POINT"
+  }
+ ],
+ "prev_month_spend": {
+  "applies": true,
+  "basis": "전월 일시불+할부",
+  "excluded": [
+   "BENEFITED_TX",
+   "TAX",
+   "PUBLIC_DUES",
+   "APT_FEE",
+   "TUITION_UNIV",
+   "PUBLIC_TRANSIT",
+   "TAXI",
+   "VOUCHER_E_MONEY",
+   "GIFT_PREPAID_CARD"
+  ],
+  "excludes_benefited_tx": {
+   "enabled": true,
+   "benefit_ids": null
+  },
+  "new_member_grace": {
+   "until": "ISSUE_MONTH_PLUS_1",
+   "assumed_tier": "T1",
+   "note": "교통·통신·영화만. 라이프스타일 할인은 발급월 미제공"
+  },
+  "raw_text": "전월 이용금액에서 할인 혜택이 적용된 이용금액(할인금액 포함 총액), 국세/지방세/공과금, 아파트 관리비, 대학 등록금, 대중교통, 택시, 상품권, 선불카드 충전 제외"
+ },
+ "tiers": [
+  {
+   "id": "T1",
+   "min": 300000,
+   "max": null
+  }
+ ],
+ "options": [
+  {
+   "id": "PACKAGE",
+   "label": "라이프스타일 옵션 패키지(택1)",
+   "choices": [
+    {
+     "id": "PKG1",
+     "label": "PKG1"
+    },
+    {
+     "id": "PKG2",
+     "label": "PKG2"
+    },
+    {
+     "id": "PKG3",
+     "label": "PKG3"
+    },
+    {
+     "id": "PKG4",
+     "label": "PKG4"
+    },
+    {
+     "id": "PKG5",
+     "label": "PKG5"
+    },
+    {
+     "id": "PKG6",
+     "label": "PKG6"
+    }
+   ],
+   "change_rule": "매월 변경, 다음 달 1일 반영"
+  }
+ ],
+ "global_benefit_exclusions": [
+  "INTEREST_FREE_INSTALLMENT",
+  "BENEFITED_TX",
+  "GIFT_PREPAID_CARD",
+  "VOUCHER_E_MONEY"
+ ],
+ "stacking": {
+  "mode": "PRIORITY",
+  "raw_text": "할인이 적용된 이용금액은 포인트 적립 안 됨, 이 카드 혜택 외 삼성카드 다른 할인·적립 미적용"
+ },
+ "limit_pools": [
+  {
+   "id": "TRANSIT",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "T1": 5000
+   }
+  },
+  {
+   "id": "TELECOM",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "T1": 5000
+   }
+  },
+  {
+   "id": "SHOP_DISC",
+   "label": "쇼핑 할인 월 한도",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "T1": 5000
+   }
+  },
+  {
+   "id": "COFFEE_DISC",
+   "label": "커피 할인 월 한도",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "T1": 10000
+   }
+  }
+ ],
+ "benefits": [
+  {
+   "id": "TRANSIT",
+   "label": "대중교통·택시 10%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.1
+   },
+   "targets": [
+    {
+     "category": "PUBLIC_TRANSIT",
+     "merchants": [
+      "버스",
+      "지하철"
+     ],
+     "channel": "ANY"
+    },
+    {
+     "category": "TAXI",
+     "merchants": [],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "전월 30만원 이상 시 대중교통·택시 10% 결제일할인, 통합 월 5천원",
+   "source_page": 2,
+   "service_group": "할인",
+   "required_tiers": [
+    "T1"
+   ],
+   "limit_pools": [
+    "TRANSIT"
+   ],
+   "precedence": 2
+  },
+  {
+   "id": "TELECOM",
+   "label": "이동통신요금 10%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.1
+   },
+   "targets": [
+    {
+     "category": "TELECOM_MOBILE",
+     "merchants": [
+      "SKT",
+      "KT",
+      "LG U+"
+     ],
+     "channel": "AUTOPAY",
+     "exclusions_text": "결합상품·단말기·대리점 결제 제외"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "이동통신요금 자동납부 연결 시 10%, 월 5천원",
+   "source_page": 2,
+   "service_group": "할인",
+   "required_tiers": [
+    "T1"
+   ],
+   "limit_pools": [
+    "TELECOM"
+   ],
+   "precedence": 2,
+   "conditions": {
+    "user_action": "이동통신요금 자동납부 카드 연결"
+   }
+  },
+  {
+   "id": "MOVIE",
+   "label": "영화 5,000원",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "FIXED_PER_TX",
+    "amount": 5000
+   },
+   "targets": [
+    {
+     "category": "MOVIE",
+     "merchants": [
+      "CGV",
+      "롯데시네마"
+     ],
+     "channel": "ANY",
+     "exclusions_text": "예매 대행 사이트 제외"
+    }
+   ],
+   "evaluability": "NEEDS_TX_DETAIL",
+   "raw_text": "영화티켓 1만원 이상 결제 시 5,000원, 통합 일 1회·월 2회·연 12회",
+   "source_page": 2,
+   "service_group": "할인",
+   "required_tiers": [
+    "T1"
+   ],
+   "conditions": {
+    "min_tx_amount": 10000
+   },
+   "counts": {
+    "per_day": 1,
+    "per_month": 2,
+    "per_year": 12,
+    "scope": "SHARED"
+   },
+   "precedence": 2
+  },
+  {
+   "id": "OPEN_7",
+   "label": "오픈마켓 7% 할인",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.07
+   },
+   "targets": [
+    {
+     "category": "ONLINE_SHOPPING",
+     "merchants": [
+      "G마켓",
+      "옥션",
+      "11번가"
+     ],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "라이프스타일 옵션 패키지(택1): 쇼핑 업종 7% 할인 또는 1% 적립, 커피 스타벅스 50% 또는 커피전문점 30%",
+   "source_page": 2,
+   "service_group": "라이프스타일",
+   "option_choices": [
+    "PKG1",
+    "PKG4"
+   ],
+   "required_tiers": [
+    "T1"
+   ],
+   "limit_pools": [
+    "SHOP_DISC"
+   ],
+   "precedence": 2
+  },
+  {
+   "id": "OPEN_1",
+   "label": "오픈마켓 1% 적립",
+   "kind": "POINT",
+   "unit": "BIG_POINT",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.01
+   },
+   "targets": [
+    {
+     "category": "ONLINE_SHOPPING",
+     "merchants": [
+      "G마켓",
+      "옥션",
+      "11번가"
+     ],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "라이프스타일 옵션 패키지(택1): 쇼핑 업종 7% 할인 또는 1% 적립, 커피 스타벅스 50% 또는 커피전문점 30% — 적립은 전월실적·한도 무관",
+   "source_page": 2,
+   "service_group": "라이프스타일",
+   "option_choices": [
+    "PKG2",
+    "PKG3",
+    "PKG5",
+    "PKG6"
+   ],
+   "precedence": 1
+  },
+  {
+   "id": "SOCIAL_7",
+   "label": "소셜커머스 7% 할인",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.07
+   },
+   "targets": [
+    {
+     "category": "ONLINE_SHOPPING",
+     "merchants": [
+      "쿠팡",
+      "티몬",
+      "위메프"
+     ],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "라이프스타일 옵션 패키지(택1): 쇼핑 업종 7% 할인 또는 1% 적립, 커피 스타벅스 50% 또는 커피전문점 30%",
+   "source_page": 2,
+   "service_group": "라이프스타일",
+   "option_choices": [
+    "PKG2",
+    "PKG5"
+   ],
+   "required_tiers": [
+    "T1"
+   ],
+   "limit_pools": [
+    "SHOP_DISC"
+   ],
+   "precedence": 2
+  },
+  {
+   "id": "SOCIAL_1",
+   "label": "소셜커머스 1% 적립",
+   "kind": "POINT",
+   "unit": "BIG_POINT",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.01
+   },
+   "targets": [
+    {
+     "category": "ONLINE_SHOPPING",
+     "merchants": [
+      "쿠팡",
+      "티몬",
+      "위메프"
+     ],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "라이프스타일 옵션 패키지(택1): 쇼핑 업종 7% 할인 또는 1% 적립, 커피 스타벅스 50% 또는 커피전문점 30%",
+   "source_page": 2,
+   "service_group": "라이프스타일",
+   "option_choices": [
+    "PKG1",
+    "PKG3",
+    "PKG4",
+    "PKG6"
+   ],
+   "precedence": 1
+  },
+  {
+   "id": "TRENDY_7",
+   "label": "트렌디숍 7% 할인",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.07
+   },
+   "targets": [
+    {
+     "category": "CONVENIENCE",
+     "merchants": [
+      "편의점"
+     ],
+     "channel": "OFFLINE"
+    },
+    {
+     "category": "VARIETY_STORE",
+     "merchants": [
+      "올리브영"
+     ],
+     "channel": "OFFLINE"
+    },
+    {
+     "category": "FASHION",
+     "merchants": [
+      "유니클로",
+      "자라",
+      "H&M",
+      "8SECONDS"
+     ],
+     "channel": "OFFLINE"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "라이프스타일 옵션 패키지(택1): 쇼핑 업종 7% 할인 또는 1% 적립, 커피 스타벅스 50% 또는 커피전문점 30% — 오프라인 가두매장 한정",
+   "source_page": 2,
+   "service_group": "라이프스타일",
+   "option_choices": [
+    "PKG3",
+    "PKG6"
+   ],
+   "required_tiers": [
+    "T1"
+   ],
+   "limit_pools": [
+    "SHOP_DISC"
+   ],
+   "precedence": 2
+  },
+  {
+   "id": "TRENDY_1",
+   "label": "트렌디숍 1% 적립",
+   "kind": "POINT",
+   "unit": "BIG_POINT",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.01
+   },
+   "targets": [
+    {
+     "category": "CONVENIENCE",
+     "merchants": [
+      "편의점"
+     ],
+     "channel": "OFFLINE"
+    },
+    {
+     "category": "VARIETY_STORE",
+     "merchants": [
+      "올리브영"
+     ],
+     "channel": "OFFLINE"
+    },
+    {
+     "category": "FASHION",
+     "merchants": [
+      "유니클로",
+      "자라",
+      "H&M",
+      "8SECONDS"
+     ],
+     "channel": "OFFLINE"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "라이프스타일 옵션 패키지(택1): 쇼핑 업종 7% 할인 또는 1% 적립, 커피 스타벅스 50% 또는 커피전문점 30%",
+   "source_page": 2,
+   "service_group": "라이프스타일",
+   "option_choices": [
+    "PKG1",
+    "PKG2",
+    "PKG4",
+    "PKG5"
+   ],
+   "precedence": 1
+  },
+  {
+   "id": "STARBUCKS_50",
+   "label": "스타벅스 50% 할인",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.5
+   },
+   "targets": [
+    {
+     "category": "CAFE",
+     "merchants": [
+      "스타벅스"
+     ],
+     "channel": "OFFLINE",
+     "exclusions_text": "사이렌오더 포함, 상품권·충전 제외"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "라이프스타일 옵션 패키지(택1): 쇼핑 업종 7% 할인 또는 1% 적립, 커피 스타벅스 50% 또는 커피전문점 30%",
+   "source_page": 2,
+   "service_group": "라이프스타일",
+   "option_choices": [
+    "PKG1",
+    "PKG2",
+    "PKG3"
+   ],
+   "required_tiers": [
+    "T1"
+   ],
+   "limit_pools": [
+    "COFFEE_DISC"
+   ],
+   "precedence": 2
+  },
+  {
+   "id": "COFFEE_30",
+   "label": "커피전문점 30% 할인",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.3
+   },
+   "targets": [
+    {
+     "category": "CAFE",
+     "merchants": [
+      "스타벅스",
+      "투썸플레이스",
+      "카페베네",
+      "탐앤탐스",
+      "커피빈",
+      "엔제리너스",
+      "할리스",
+      "파스쿠찌",
+      "아티제",
+      "폴 바셋"
+     ],
+     "channel": "OFFLINE"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "라이프스타일 옵션 패키지(택1): 쇼핑 업종 7% 할인 또는 1% 적립, 커피 스타벅스 50% 또는 커피전문점 30%",
+   "source_page": 2,
+   "service_group": "라이프스타일",
+   "option_choices": [
+    "PKG4",
+    "PKG5",
+    "PKG6"
+   ],
+   "required_tiers": [
+    "T1"
+   ],
+   "limit_pools": [
+    "COFFEE_DISC"
+   ],
+   "precedence": 2
+  },
+  {
+   "id": "OVERSEAS_POINT",
+   "label": "해외 1.3% 적립",
+   "kind": "POINT",
+   "unit": "BIG_POINT",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.013
+   },
+   "targets": [
+    {
+     "category": "OVERSEAS",
+     "merchants": [
+      "해외 가맹점 및 해외 직접구매"
+     ],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "전월 이용금액에 관계없이, 적립한도 없이 해외 1.3% 빅포인트",
+   "source_page": 2,
+   "requires_overseas_card": true
+  }
+ ],
+ "unmodeled": [],
+ "review": {
+  "status": "DRAFT",
+  "reviewer": null,
+  "notes": [
+   "6개 패키지 × 업종 행렬을 업종별 혜택 + option_choices로 풀어 씀",
+   "한 페이지 3단 편집이라 텍스트 추출 순서가 심하게 섞임 → 이미지 확인 필수"
+  ]
+ }
+}

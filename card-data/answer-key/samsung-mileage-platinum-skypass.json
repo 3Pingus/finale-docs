@@ -1,0 +1,260 @@
+{
+ "schema_version": "0.3",
+ "card_id": "samsung-mileage-platinum-skypass",
+ "issuer": "SAMSUNG",
+ "name": "삼성카드 & MILEAGE PLATINUM (스카이패스)",
+ "card_type": "CREDIT",
+ "source": {
+  "doc_title": "삼성카드 & MILEAGE PLATINUM (스카이패스) 이용안내장",
+  "url": null,
+  "review_no": "제2025-C1a-00297호",
+  "review_date": "2025-01-09",
+  "doc_basis_date": null,
+  "launch_date": "2015-12-30",
+  "service_guarantee_years": 5
+ },
+ "annual_fee": [
+  {
+   "brand": "AMEX",
+   "overseas": true,
+   "total": 49000,
+   "base": null,
+   "affiliate": null,
+   "family_card": null
+  },
+  {
+   "brand": "LOCAL",
+   "overseas": false,
+   "total": 47000,
+   "base": null,
+   "affiliate": null,
+   "family_card": null
+  }
+ ],
+ "reward_units": [
+  {
+   "code": "SKYPASS_MILE",
+   "krw_value": 1.0,
+   "basis": "MVP 1:1 일괄(12/10 변경, 이전 팀 가정값 15원). 설명서에 원화 환산 기준 없음 — 화면에 가정임을 표시",
+   "type": "MILEAGE",
+   "program": "SKYPASS"
+  }
+ ],
+ "prev_month_spend": {
+  "applies": false,
+  "basis": null,
+  "excluded": [],
+  "excludes_benefited_tx": {
+   "enabled": false,
+   "benefit_ids": null
+  },
+  "new_member_grace": null,
+  "raw_text": "전월 이용금액에 관계없이 적립"
+ },
+ "tiers": [],
+ "options": [
+  {
+   "id": "SPECIAL",
+   "label": "특별 적립 옵션(택1)",
+   "choices": [
+    {
+     "id": "OVERSEAS_TYPE",
+     "label": "해외형"
+    },
+    {
+     "id": "DOMESTIC_TYPE",
+     "label": "국내형"
+    }
+   ],
+   "change_rule": "매월 변경 신청, 다음 달 1일 반영"
+  }
+ ],
+ "global_benefit_exclusions": [
+  "INTEREST_FREE_INSTALLMENT",
+  "BENEFITED_TX",
+  "SOCIAL_INSURANCE",
+  "TAX",
+  "PUBLIC_DUES",
+  "TUITION_UNIV",
+  "PUBLIC_TRANSIT",
+  "EXPRESS_BUS",
+  "HIGHWAY_TOLL",
+  "GIFT_PREPAID_CARD"
+ ],
+ "stacking": {
+  "mode": "PRIORITY",
+  "raw_text": "특별 적립처는 2마일(기본 1마일 대체), 통합 월 2,000마일 초과 시 기본 적립"
+ },
+ "limit_pools": [
+  {
+   "id": "SPECIAL",
+   "label": "특별 적립 통합 월 한도",
+   "period": "MONTH",
+   "unit": "SKYPASS_MILE",
+   "cap_by_tier": {
+    "*": 2000
+   },
+   "on_exceed": "FALLBACK_TO_BASE"
+  }
+ ],
+ "benefits": [
+  {
+   "id": "BASE",
+   "label": "기본 1,000원당 1마일",
+   "kind": "MILEAGE",
+   "unit": "SKYPASS_MILE",
+   "calc": {
+    "method": "PER_UNIT_AMOUNT",
+    "per_amount": 1000,
+    "amount": 1,
+    "rounding": "ROUND_HALF_UP_PER_TX"
+   },
+   "targets": [
+    {
+     "category": "ALL",
+     "merchants": [],
+     "channel": "ANY",
+     "exclusions_text": "택시는 적립 대상(빅포인트 제외 대상이지만 이 카드는 적립)"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "전월 이용금액에 관계없이, 적립한도 없이 모든 가맹점 1,000원당 1마일리지. 결제건당 1,000원으로 나눈 뒤 반올림",
+   "source_page": 2
+  },
+  {
+   "id": "SP_OVERSEAS",
+   "label": "해외형 1,000원당 2마일",
+   "kind": "MILEAGE",
+   "unit": "SKYPASS_MILE",
+   "calc": {
+    "method": "PER_UNIT_AMOUNT",
+    "per_amount": 1000,
+    "amount": 2,
+    "rounding": "ROUND_HALF_UP_PER_TX"
+   },
+   "targets": [
+    {
+     "category": "OVERSEAS",
+     "merchants": [
+      "해외 가맹점 및 해외 직접구매"
+     ],
+     "channel": "ANY",
+     "exclusions_text": "국내 PG 경유 해외 결제 제외"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "해외형 선택 시 1,000원당 2마일리지, 통합 월 2,000마일",
+   "source_page": 2,
+   "option_choices": [
+    "OVERSEAS_TYPE"
+   ],
+   "requires_overseas_card": true,
+   "limit_pools": [
+    "SPECIAL"
+   ],
+   "precedence": 1,
+   "overrides": [
+    "BASE"
+   ]
+  },
+  {
+   "id": "SP_DOMESTIC",
+   "label": "국내형 1,000원당 2마일",
+   "kind": "MILEAGE",
+   "unit": "SKYPASS_MILE",
+   "calc": {
+    "method": "PER_UNIT_AMOUNT",
+    "per_amount": 1000,
+    "amount": 2,
+    "rounding": "ROUND_HALF_UP_PER_TX"
+   },
+   "targets": [
+    {
+     "category": "DEPARTMENT",
+     "merchants": [
+      "신세계",
+      "롯데",
+      "현대",
+      "갤러리아",
+      "동아",
+      "대구백화점",
+      "AK플라자",
+      "NC 대전유성점"
+     ],
+     "channel": "ANY",
+     "exclusions_text": "일부 임대매장·식품매장 제외"
+    },
+    {
+     "category": "FUEL",
+     "merchants": [
+      "SK에너지",
+      "GS칼텍스",
+      "현대오일뱅크",
+      "S-OIL",
+      "알뜰주유소"
+     ],
+     "channel": "ANY"
+    },
+    {
+     "category": "LPG",
+     "merchants": [
+      "LPG충전소"
+     ],
+     "channel": "ANY"
+    },
+    {
+     "category": "CAFE",
+     "merchants": [
+      "스타벅스",
+      "카페베네",
+      "커피빈",
+      "할리스커피 등"
+     ],
+     "channel": "ANY"
+    },
+    {
+     "category": "CONVENIENCE",
+     "merchants": [
+      "CU",
+      "GS25",
+      "세븐일레븐 등"
+     ],
+     "channel": "ANY"
+    },
+    {
+     "category": "TAXI",
+     "merchants": [],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "국내형 선택 시 백화점·주유·커피·편의점·택시 1,000원당 2마일리지, 통합 월 2,000마일",
+   "source_page": 2,
+   "option_choices": [
+    "DOMESTIC_TYPE"
+   ],
+   "limit_pools": [
+    "SPECIAL"
+   ],
+   "precedence": 1,
+   "overrides": [
+    "BASE"
+   ]
+  }
+ ],
+ "unmodeled": [
+  {
+   "label": "아멕스 PLATINUM 국제브랜드 서비스",
+   "reason": "브랜드사 별도 안내장 소관",
+   "raw_text": null
+  }
+ ],
+ "review": {
+  "status": "DRAFT",
+  "reviewer": null,
+  "notes": [
+   "마일리지는 원화 가치가 설명서에 없어 팀 가정값이 필요 → 추천 순위가 가정값에 따라 바뀜",
+   "PDF 텍스트 레이어가 다단 편집으로 섞임(옵션 표는 이미지로 재확인 권장)"
+  ]
+ }
+}

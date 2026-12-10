@@ -1,0 +1,1238 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "finale/card_benefit.schema.json",
+  "title": "핀알래 카드 혜택 조건 JSON (v0.4, 12/6 확정: 이용액 합계 기준 혜택)",
+  "description": "카드사 상품설명서 1개 = 문서 1개. 모든 카드사가 같은 스키마를 쓰고, 카드사별 차이는 category_map(용어 → 공통 코드)과 추출 프로필에서 흡수한다.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "card_id",
+    "issuer",
+    "name",
+    "card_type",
+    "source",
+    "annual_fee",
+    "reward_units",
+    "prev_month_spend",
+    "tiers",
+    "benefits"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "0.1",
+        "0.2",
+        "0.3",
+        "0.4"
+      ]
+    },
+    "card_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "issuer": {
+      "enum": [
+        "SHINHAN",
+        "SAMSUNG",
+        "HYUNDAI",
+        "KB",
+        "LOTTE",
+        "WOORI",
+        "HANA",
+        "BC",
+        "NH",
+        "IBK",
+        "KDB",
+        "OTHER"
+      ]
+    },
+    "name": {
+      "type": "string"
+    },
+    "card_type": {
+      "enum": [
+        "CREDIT",
+        "CHECK"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "doc_title",
+        "review_no",
+        "review_date"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "doc_title": {
+          "type": "string"
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "review_no": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "(v0.2) 신용카드는 여신금융협회 심의필, 체크카드는 카드사 준법감시인 심의필 번호. 없으면 null(KB 등) — 버전 키"
+        },
+        "review_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "doc_basis_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "가이드북 '00년 0월 기준' 등"
+        },
+        "launch_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "service_guarantee_years": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "부가서비스 축소·폐지 없이 유지되는 기간(3년/5년)"
+        }
+      }
+    },
+    "annual_fee": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "brand",
+          "total"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "brand": {
+            "type": "string",
+            "description": "LOCAL, VISA, MASTERCARD, AMEX, S&, ..."
+          },
+          "overseas": {
+            "type": "boolean"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "base": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "affiliate": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "family_card": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "reward_units": {
+      "type": "array",
+      "description": "혜택 단위. (v0.3) 원화 환산 비율은 카드가 아니라 reward_programs 표에서 가져온다",
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "krw_value",
+          "basis"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "krw_value": {
+            "type": "number",
+            "description": "(v0.3) 카드 문서 안의 참고값. 계산은 reward_programs의 krw_value를 우선한다(MVP는 전부 1.0)"
+          },
+          "basis": {
+            "type": "string",
+            "description": "환산 근거(설명서 문구 또는 팀이 정한 가정)"
+          },
+          "type": {
+            "enum": [
+              "KRW",
+              "POINT",
+              "MILEAGE"
+            ],
+            "description": "(v0.3) 혜택 단위 종류. 추천 화면의 '포인트·마일리지 포함' 체크박스가 POINT·MILEAGE를 켜고 끈다"
+          },
+          "program": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "(v0.3) 포인트·마일리지 종류 코드(reward_programs.program). KRW면 null. 예: SKYPASS, MY_SHINHAN_POINT, M_POINT"
+          }
+        }
+      }
+    },
+    "prev_month_spend": {
+      "type": "object",
+      "required": [
+        "applies",
+        "excluded"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "applies": {
+          "type": "boolean",
+          "description": "전월실적 개념 자체가 없는 카드는 false"
+        },
+        "basis": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "excluded": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/category"
+          }
+        },
+        "excludes_benefited_tx": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "benefit_ids": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "description": "null이면 모든 혜택 적용분"
+            }
+          }
+        },
+        "new_member_grace": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "until": {
+              "type": "string",
+              "description": "예: ISSUE_MONTH_PLUS_1"
+            },
+            "assumed_tier": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "note": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "cap_override": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": {
+                "type": "number"
+              },
+              "description": "(v0.2) 유예기간에만 쓰는 한도 {pool_id: 금액}. KB NEED Edu 5천, YOU Prime 영역별 2,500"
+            }
+          }
+        },
+        "raw_text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "window": {
+          "enum": [
+            "PREV_MONTH",
+            "PREV_3M_AVG",
+            "PREV_12M",
+            "CUMULATIVE_SINCE_ISSUE",
+            "THIS_WEEK_WEEKDAYS"
+          ],
+          "default": "PREV_MONTH",
+          "description": "(v0.2) 실적을 재는 기간. 삼성 체크 '직전 3개월 월평균', 누적 300만 단계 등"
+        },
+        "scope": {
+          "enum": [
+            "ALL",
+            "DOMESTIC_ONLY",
+            "THIS_CARD_ONLY"
+          ],
+          "default": "ALL",
+          "description": "(v0.2) 신한 SOL트래블 '전월 국내 이용금액', 체크카드는 해당 카드 이용분만"
+        }
+      }
+    },
+    "tiers": {
+      "type": "array",
+      "description": "전월실적 구간. min 이상 max 미만(max null = 상한 없음). 서비스마다 경계가 다르면 모든 경계를 합쳐 잘게 나눈다.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "min",
+          "max"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "min": {
+            "type": "integer"
+          },
+          "max": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "options": {
+      "type": "array",
+      "description": "택1 선택형 혜택(삼성 SELECT, taptap 패키지 등). 추천 엔진이 사용자에게 가장 유리한 선택지를 고른다.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "choices"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "label"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "change_rule": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "selection": {
+            "enum": [
+              "USER",
+              "AUTO_TOP_SPEND",
+              "AT_ISSUE"
+            ],
+            "default": "USER",
+            "description": "(v0.2) AUTO_TOP_SPEND=삼성 iD ON 자동 맞춤, AT_ISSUE=노리2 KB Pay/Global·삼성 & CASHBACK/POINT처럼 발급 때 정하는 에디션"
+          }
+        }
+      }
+    },
+    "global_benefit_exclusions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/category"
+      }
+    },
+    "stacking": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "ADDITIVE",
+            "MAX_ONLY",
+            "PRIORITY"
+          ],
+          "description": "한 거래에 여러 혜택이 걸릴 때: 모두 / 가장 큰 것 / precedence 높은 것"
+        },
+        "raw_text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "limit_pools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "period",
+          "unit",
+          "cap_by_tier"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "period": {
+            "enum": [
+              "DAY",
+              "WEEK",
+              "MONTH",
+              "HALF_YEAR",
+              "YEAR"
+            ]
+          },
+          "unit": {
+            "type": "string"
+          },
+          "measure": {
+            "enum": [
+              "BENEFIT",
+              "ELIGIBLE_AMOUNT"
+            ],
+            "default": "BENEFIT"
+          },
+          "cap_by_tier": {
+            "type": "object",
+            "description": "tier id → 한도. 키 '*' = 모든 구간 공통. null = 한도 없음",
+            "additionalProperties": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          },
+          "parent_pool": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "상위 통합 한도(예: 서비스별 한도 위의 월 최대 혜택 한도)"
+          },
+          "on_exceed": {
+            "enum": [
+              "STOP",
+              "FALLBACK_TO_BASE",
+              "FALLBACK_TO_BENEFIT"
+            ],
+            "default": "STOP"
+          },
+          "cap_by_month": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {
+              "type": "object"
+            },
+            "description": "(v0.2) 특정 달 한도 {\"5\": {tier: cap}}. 신한 Point Plan+ 5·12월 상향"
+          },
+          "fallback_benefit_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "(v0.2) FALLBACK_TO_BENEFIT일 때 넘어갈 혜택. 하나 MOVING 모드 한도 소진 후 2배 적립"
+          }
+        }
+      }
+    },
+    "benefits": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/benefit"
+      }
+    },
+    "unmodeled": {
+      "type": "array",
+      "description": "추천 계산에 넣지 않는 혜택(정비·테마파크 현장 할인 등). 화면 표시용으로만 보존",
+      "items": {
+        "type": "object",
+        "required": [
+          "label",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "raw_text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "DRAFT",
+            "REVIEWED"
+          ]
+        },
+        "reviewer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "eligibility": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "min_age": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "student_only": {
+          "type": "boolean",
+          "default": false
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "description": "(v0.2) 발급 자격. 추천 전에 거르는 용도"
+    }
+  },
+  "$defs": {
+    "category": {
+      "type": "string",
+      "description": "공통 업종·제외 코드. 카드사별 용어는 category_map에서 이 코드로 매핑",
+      "enum": [
+        "ALL",
+        "ALL_DOMESTIC",
+        "OVERSEAS",
+        "CAFE",
+        "RESTAURANT",
+        "CONVENIENCE",
+        "MART",
+        "SUPERMARKET_SSM",
+        "DEPARTMENT",
+        "OUTLET",
+        "VARIETY_STORE",
+        "FASHION",
+        "ONLINE_SHOPPING",
+        "DELIVERY_APP",
+        "BOOKSTORE",
+        "PERFORMANCE_TICKET",
+        "BOTTLE_SHOP",
+        "MOVIE",
+        "THEME_PARK",
+        "FUEL",
+        "LPG",
+        "EV_CHARGING",
+        "CAR_SHARING",
+        "PARKING",
+        "TAXI",
+        "PUBLIC_TRANSIT",
+        "TRAIN",
+        "EXPRESS_BUS",
+        "HIGHWAY_TOLL",
+        "CAR_MAINTENANCE",
+        "HOSPITAL_PHARMACY",
+        "VET",
+        "BEAUTY_SALON",
+        "LAUNDRY",
+        "FITNESS",
+        "TELECOM_MOBILE",
+        "TELECOM_INTERNET",
+        "UTILITY_ELEC",
+        "UTILITY_GAS",
+        "WATER",
+        "TV_FEE",
+        "APT_FEE",
+        "RENT",
+        "DIGITAL_SUBSCRIPTION",
+        "MEMBERSHIP",
+        "EDU_ACADEMY",
+        "EDU_ONLINE",
+        "EDU_STUDY_MATERIAL",
+        "HEALTH_FOOD_DELIVERY",
+        "TAX",
+        "SOCIAL_INSURANCE",
+        "PUBLIC_DUES",
+        "TUITION_SCHOOL",
+        "TUITION_UNIV",
+        "KINDERGARTEN",
+        "CASH_ADVANCE",
+        "CARD_LOAN",
+        "ANNUAL_FEE",
+        "FEES_INTEREST",
+        "BRAND_FEE",
+        "GIFT_PREPAID_CARD",
+        "VOUCHER_E_MONEY",
+        "INTEREST_FREE_INSTALLMENT",
+        "BENEFITED_TX",
+        "OTHER_PROMOTION_TX",
+        "POINT_PAID_PORTION",
+        "CANCELLED_TX",
+        "SIMPLE_PAY_PG",
+        "AUTOPAY_FEE"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "category"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/category"
+        },
+        "merchants": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "비어 있으면 업종 전체"
+        },
+        "channel": {
+          "oneOf": [
+            {
+              "enum": [
+                "ANY",
+                "OFFLINE",
+                "ONLINE",
+                "ONLINE_OFFICIAL",
+                "APP_OFFICIAL",
+                "AUTOPAY",
+                "APP_IN_APP_PAY",
+                "IN_APP_STORE",
+                "KIOSK",
+                "PG_MERCHANT"
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "ANY",
+                  "OFFLINE",
+                  "ONLINE",
+                  "ONLINE_OFFICIAL",
+                  "APP_OFFICIAL",
+                  "AUTOPAY",
+                  "APP_IN_APP_PAY",
+                  "IN_APP_STORE",
+                  "KIOSK",
+                  "PG_MERCHANT"
+                ]
+              }
+            }
+          ],
+          "default": "ANY",
+          "description": "(v0.2) 하나 이상 허용"
+        },
+        "exclusions_text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "channel_exclude": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "ANY",
+              "OFFLINE",
+              "ONLINE",
+              "ONLINE_OFFICIAL",
+              "APP_OFFICIAL",
+              "AUTOPAY",
+              "APP_IN_APP_PAY",
+              "IN_APP_STORE",
+              "KIOSK",
+              "PG_MERCHANT"
+            ]
+          },
+          "description": "(v0.2) 인앱결제·키오스크·PG 가맹점 제외 등"
+        },
+        "merchant_overrides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "merchants": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "min_tx_amount": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          },
+          "description": "(v0.2) 가맹점별 조건 예외. 우리 DAILY 다이소는 건당 3만 조건 없음"
+        },
+        "merchant_list_source": {
+          "enum": [
+            "DOC",
+            "ISSUER_SITE",
+            "EXTERNAL"
+          ],
+          "default": "DOC",
+          "description": "(v0.2) EXTERNAL = 푸딘코 선정 맛집처럼 외부가 정하고 바뀌는 목록"
+        }
+      }
+    },
+    "benefit": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "kind",
+        "unit",
+        "calc",
+        "targets",
+        "evaluability",
+        "raw_text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "service_group": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "설명서상의 묶음 이름(Time Plan, SELECT 서비스 1 등)"
+        },
+        "option_choices": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "이 혜택이 켜지는 선택지 id들. null = 선택과 무관"
+        },
+        "kind": {
+          "enum": [
+            "DISCOUNT",
+            "POINT",
+            "MILEAGE",
+            "CASHBACK",
+            "FEE_WAIVER"
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "description": "reward_units.code"
+        },
+        "calc": {
+          "type": "object",
+          "required": [
+            "method"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "method": {
+              "enum": [
+                "PERCENT",
+                "FIXED_PER_TX",
+                "PER_UNIT_AMOUNT",
+                "PER_LITER",
+                "FIXED_PER_PERIOD",
+                "RATE_BY_TX_AMOUNT"
+              ]
+            },
+            "rate": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "amount": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "per_amount": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "PER_UNIT_AMOUNT: per_amount원당 amount 단위"
+            },
+            "amount_by_tier": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "rounding": {
+              "enum": [
+                "NONE",
+                "ROUND_HALF_UP_PER_TX",
+                "FLOOR_PER_TX"
+              ],
+              "default": "NONE"
+            },
+            "bands": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "min",
+                  "rate"
+                ],
+                "properties": {
+                  "min": {
+                    "type": "integer"
+                  },
+                  "max": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "rate": {
+                    "type": "number"
+                  }
+                }
+              },
+              "description": "(v0.2) RATE_BY_TX_AMOUNT: 건당 결제금액 구간별 비율. 신한 Point Plan+ 0.7~3%"
+            },
+            "basis": {
+              "enum": [
+                "PER_TX",
+                "CURRENT_MONTH_TOTAL",
+                "PREV_MONTH_TOTAL"
+              ],
+              "default": "PER_TX",
+              "description": "(v0.4) 무엇을 기준으로 계산하나. PER_TX=거래 한 건, CURRENT_MONTH_TOTAL=이번 달 이용액 합계(BC 에어마스터, 신한 처음), PREV_MONTH_TOTAL=전월 이용 실적 합계(신한 Discount Plan+). v0.2의 MONTHLY_TOTAL은 CURRENT_MONTH_TOTAL로 바뀜"
+            }
+          }
+        },
+        "targets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/target"
+          }
+        },
+        "required_tiers": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "null = 전월실적 무관"
+        },
+        "requires_overseas_card": {
+          "type": "boolean",
+          "default": false
+        },
+        "conditions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "time_window": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "start": {
+                  "type": "string"
+                },
+                "end": {
+                  "type": "string"
+                }
+              }
+            },
+            "days_of_week": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "enum": [
+                  "MON",
+                  "TUE",
+                  "WED",
+                  "THU",
+                  "FRI",
+                  "SAT",
+                  "SUN"
+                ]
+              }
+            },
+            "days_of_month": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "integer"
+              }
+            },
+            "min_tx_amount": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "prev_year_spend_min": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "user_action": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "목표 소비 설정, 즉시결제, 자동납부 연결 등 사용자가 해야 하는 행동"
+            },
+            "payment_methods": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "include": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "ANY_SIMPLE_PAY",
+                      "APPLE_PAY",
+                      "SAMSUNG_PAY",
+                      "NAVER_PAY",
+                      "KAKAO_PAY",
+                      "TOSS_PAY",
+                      "PAYCO",
+                      "SSG_PAY",
+                      "SMILE_PAY",
+                      "COUPAY",
+                      "L_PAY",
+                      "11PAY",
+                      "KB_PAY",
+                      "SOL_PAY",
+                      "WON_PAY",
+                      "HANA_PAY",
+                      "PAYBOOK",
+                      "HYUNDAI_PAY",
+                      "SAMSUNG_CARD_APP",
+                      "OTHER"
+                    ]
+                  }
+                },
+                "exclude": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "ANY_SIMPLE_PAY",
+                      "APPLE_PAY",
+                      "SAMSUNG_PAY",
+                      "NAVER_PAY",
+                      "KAKAO_PAY",
+                      "TOSS_PAY",
+                      "PAYCO",
+                      "SSG_PAY",
+                      "SMILE_PAY",
+                      "COUPAY",
+                      "L_PAY",
+                      "11PAY",
+                      "KB_PAY",
+                      "SOL_PAY",
+                      "WON_PAY",
+                      "HANA_PAY",
+                      "PAYBOOK",
+                      "HYUNDAI_PAY",
+                      "SAMSUNG_CARD_APP",
+                      "OTHER"
+                    ]
+                  }
+                },
+                "reclassify_to_category": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "BC On&Off: 간편결제로 내면 '온라인/간편결제' 영역으로 계산"
+                }
+              },
+              "description": "(v0.2) 결제수단 조건. 7개 카드사 16장에서 등장"
+            },
+            "billing_type": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "enum": [
+                  "ONE_TIME",
+                  "RECURRING_SUBSCRIPTION",
+                  "AUTOPAY_BILL",
+                  "INSTALLMENT"
+                ]
+              },
+              "description": "(v0.2) 정기결제·자동납부만 인정 등"
+            },
+            "prerequisite_payment": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "category": {
+                  "type": "string"
+                },
+                "merchants": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "effect_period": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "예: NEXT_MONTH, NEXT_12_MONTHS"
+                }
+              },
+              "description": "(v0.2) 먼저 이 카드로 결제해야 열리는 혜택. 롯데 Paris: 멤버십 구독료를 정상가로 결제하면 다음 달 쇼핑몰 +3%"
+            },
+            "streak_days": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "description": "(v0.2) 연속 N일 이용 시. 하나 MOVING '3일 쓰면 2배'. 거래 날짜가 있어야 계산"
+            },
+            "grace_applies": {
+              "type": "boolean",
+              "default": true,
+              "description": "(v0.2) 신규 발급 유예가 이 혜택에도 적용되는지. KB Pay 추가할인은 false"
+            }
+          }
+        },
+        "per_tx": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "max_eligible_amount": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "max_benefit": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "per_day": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "per_month": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "per_year": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "scope": {
+              "enum": [
+                "PER_TARGET",
+                "SHARED"
+              ],
+              "default": "PER_TARGET"
+            }
+          }
+        },
+        "limit_pools": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "precedence": {
+          "type": "integer",
+          "default": 0,
+          "description": "stacking=PRIORITY일 때 큰 값이 먼저"
+        },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "이 혜택이 적용되면 꺼지는 혜택 id"
+        },
+        "stacks_with_others": {
+          "type": "boolean",
+          "default": false,
+          "description": "stacking 규칙과 별개로 다른 혜택과 중복 적용(연 1회 캐시백 등)"
+        },
+        "multipliers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "factor": {
+                "type": "number"
+              },
+              "days_of_month": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "applies_to": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "evaluability": {
+          "enum": [
+            "CALCULABLE",
+            "NEEDS_TX_DETAIL",
+            "USER_ACTION",
+            "NOT_CALCULABLE"
+          ]
+        },
+        "raw_text": {
+          "type": "string",
+          "description": "원문 근거(검수 대조용)"
+        },
+        "source_page": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

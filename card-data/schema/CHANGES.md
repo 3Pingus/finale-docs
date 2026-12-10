@@ -1,0 +1,49 @@
+# 카드 JSON 스키마 v0.4 변경 내용 (12/6 확정)
+
+> 출처: 노션 "자료 조사" 페이지의 "스키마 v0.4 변경안 (12/6): 이용액 합계 기준 혜택" 절을 옮김 (12/9 기준).
+> `card_benefit.schema.v0.4.json`은 v0.3 스키마에 아래 세 가지만 적용해 만든 파일이다.
+
+## 바뀐 것 (v0.3 → v0.4)
+1. `$defs.category` enum에서 `PREV_MONTH_SPEND`를 뺌. 공통 업종 코드(`category` 테이블)에도 넣지 않음.
+2. `benefit.calc.basis` enum을 `PER_TX` / `CURRENT_MONTH_TOTAL` / `PREV_MONTH_TOTAL`로 바꿈. v0.2의 `MONTHLY_TOTAL`은 `CURRENT_MONTH_TOTAL`로 이름만 바뀜(기본값은 그대로 `PER_TX`).
+3. `schema_version` enum에 `0.4` 추가.
+
+## 바꾼 이유
+- `PREV_MONTH_SPEND`는 "어느 업종에서 썼나"가 아니라 "얼마를 썼나"를 뜻하는 기준값이라 업종 코드와 성격이 다름. 업종 코드 사이에 있으면 프로필 업종 입력이나 `category_map`에서 업종처럼 잘못 쓰일 수 있음.
+- 이용액 합계 기준 혜택은 전월·이번 달 기준이 섞여 있어 계산 방법 쪽(`calc.basis`)에 두는 것이 자연스러움.
+- 50장 중 "전월실적 금액의 n%" 혜택은 0장. 이용액 합계 기준 혜택은 3장뿐.
+
+## 해당 카드 3장 (50장 중)
+| 카드 | 혜택 | calc.basis |
+|---|---|---|
+| 신한 Discount Plan+ | 전월 150만원 이상 3천원, 180만원 이상 5천원 캐시백 (구간별 정액) | `PREV_MONTH_TOTAL` |
+| 신한 처음 | 이번 달 이용액이 월초에 정한 목표 ±5만원이면 5,000P | `CURRENT_MONTH_TOTAL` |
+| BC 바로 에어마스터 | 이번 달 이용액 100만원당 200마일 | `CURRENT_MONTH_TOTAL` |
+
+대상 범위(`targets`)는 실제 업종 범위로 쓴다. 보통 `ALL_DOMESTIC`이고, DB에서는 `benefit_target`에 그대로 들어간다.
+
+## 예시: 신한 Discount Plan+ Monthly 리워드
+```json
+// v0.3
+{"calc": {"method": "FIXED_PER_PERIOD", "amount_by_tier": {"T4": 3000, "T5": 5000}},
+ "targets": [{"category": "PREV_MONTH_SPEND", "merchants": [], "channel": "ANY"}],
+ "required_tiers": ["T4", "T5"]}
+
+// v0.4
+{"calc": {"method": "FIXED_PER_PERIOD", "basis": "PREV_MONTH_TOTAL",
+          "amount_by_tier": {"T4": 3000, "T5": 5000}},
+ "targets": [{"category": "ALL_DOMESTIC", "merchants": [], "channel": "ANY"}],
+ "required_tiers": ["T4", "T5"]}
+```
+
+## 예시: BC 바로 에어마스터 "월 이용 100만원당 200마일"
+```json
+{"calc": {"method": "PER_UNIT_AMOUNT", "amount": 200, "per_amount": 1000000,
+          "basis": "CURRENT_MONTH_TOTAL"}}
+```
+
+## 12/8~12/9 결정으로 남은 일 (D4·I3)
+- **`is_airline` 필드 추가:** 카드 단위 boolean. 아직 이 스키마에 없다(스키마가 `additionalProperties: false`라 지금 정답지에 넣으면 검증에 실패함). D4에서 v0.4에 필드를 추가하고 정답지 13장에 값을 넣는다. 기준: 항공사 제휴 카드로 소개되거나 기본 적립이 항공 마일리지뿐이면 `true`, 포인트·마일 선택형은 `false`. 정답지 13장 중에서는 `samsung-mileage-platinum-skypass`만 `true`.
+- **환산값:** 12/10에 모든 포인트·마일리지를 1원으로 정했다(`SKYPASS` 포함, 12/8의 15원에서 변경). DB seed(`db/seed_common_code.sql`)가 기준이고, 카드 JSON의 `reward_units[].krw_value`는 참고값이다.
+- **정답지 고치기:** 신한 Discount Plan+(`PREV_MONTH_SPEND` 사용)와 신한 처음(`ALL`로 표현)을 위 형식으로 고친다. 에어마스터는 정답지에 없으니 추출할 때 이 형식으로 쓴다.
+- **포인트 단위 표기:** 정답지의 `unit` 코드(`MYSHINHAN_P`, `SKYPASS_MILE` 등)는 DB의 `reward_program_code`와 다르다. 연결은 `reward_units[].program`으로 하며, 적재기(I5)는 `program` 값을 `reward_program_code`로 넣는다.

@@ -1,0 +1,389 @@
+{
+ "schema_version": "0.3",
+ "card_id": "woori-wibee-travel-check",
+ "issuer": "WOORI",
+ "name": "위비트래블 체크카드",
+ "card_type": "CHECK",
+ "source": {
+  "doc_title": "위비트래블 체크카드 상품안내장",
+  "url": null,
+  "review_no": null,
+  "review_date": null,
+  "doc_basis_date": "2024-12",
+  "launch_date": "2024-05-27",
+  "service_guarantee_years": 3
+ },
+ "annual_fee": [
+  {
+   "brand": "MASTERCARD",
+   "overseas": true,
+   "total": 0,
+   "base": 0,
+   "affiliate": 0,
+   "family_card": null
+  }
+ ],
+ "reward_units": [
+  {
+   "code": "KRW",
+   "krw_value": 1.0,
+   "basis": "결제일할인/캐시백",
+   "type": "KRW",
+   "program": null
+  }
+ ],
+ "prev_month_spend": {
+  "applies": true,
+  "basis": "전월 1일~말일 국내 가맹점 이용실적",
+  "excluded": [
+   "CASH_ADVANCE",
+   "CARD_LOAN",
+   "ANNUAL_FEE",
+   "FEES_INTEREST",
+   "GIFT_PREPAID_CARD",
+   "VOUCHER_E_MONEY",
+   "TAX",
+   "APT_FEE",
+   "CANCELLED_TX"
+  ],
+  "excludes_benefited_tx": {
+   "enabled": false,
+   "benefit_ids": null
+  },
+  "new_member_grace": {
+   "until": "ISSUE_MONTH_PLUS_1",
+   "assumed_tier": "T1",
+   "note": "수령등록일·사용개시일 중 빠른 날 다음달 말까지"
+  }
+ },
+ "tiers": [
+  {
+   "id": "T0",
+   "min": 0,
+   "max": 200000
+  },
+  {
+   "id": "T1",
+   "min": 200000,
+   "max": 500000
+  },
+  {
+   "id": "T2",
+   "min": 500000,
+   "max": 700000
+  },
+  {
+   "id": "T3",
+   "min": 700000,
+   "max": null
+  }
+ ],
+ "options": [],
+ "global_benefit_exclusions": [
+  "GIFT_PREPAID_CARD"
+ ],
+ "stacking": {
+  "mode": "MAX_ONLY",
+  "raw_text": null
+ },
+ "limit_pools": [
+  {
+   "id": "TOTAL",
+   "label": "통합 월 캐시백",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "T1": 10000,
+    "T2": 20000,
+    "T3": 30000
+   }
+  },
+  {
+   "id": "OVS",
+   "label": "해외",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "T1": 2000,
+    "T2": 4000,
+    "T3": 6000
+   },
+   "parent_pool": "TOTAL"
+  },
+  {
+   "id": "SHOP",
+   "label": "쇼핑",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "T1": 2000,
+    "T2": 4000,
+    "T3": 6000
+   },
+   "parent_pool": "TOTAL"
+  },
+  {
+   "id": "FOOD",
+   "label": "푸드",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "T1": 3000,
+    "T2": 6000,
+    "T3": 9000
+   },
+   "parent_pool": "TOTAL"
+  },
+  {
+   "id": "DAILY",
+   "label": "일상",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "T1": 3000,
+    "T2": 6000,
+    "T3": 9000
+   },
+   "parent_pool": "TOTAL"
+  }
+ ],
+ "benefits": [
+  {
+   "id": "FEE_BRAND",
+   "label": "해외 국제브랜드 수수료 1% 면제",
+   "kind": "FEE_WAIVER",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.01
+   },
+   "targets": [
+    {
+     "category": "OVERSEAS",
+     "merchants": [],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "국제브랜드 수수료(Mastercard 1%) 면제",
+   "required_tiers": null,
+   "stacks_with_others": true
+  },
+  {
+   "id": "FEE_SVC",
+   "label": "해외서비스 수수료 건당 US$0.5 면제",
+   "kind": "FEE_WAIVER",
+   "unit": "KRW",
+   "calc": {
+    "method": "FIXED_PER_TX",
+    "amount": 700
+   },
+   "targets": [
+    {
+     "category": "OVERSEAS",
+     "merchants": [],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "해외서비스 수수료(거래 건당 US$0.5) 면제 — 원화 환산은 환율 가정",
+   "required_tiers": null,
+   "stacks_with_others": true
+  },
+  {
+   "id": "OVS",
+   "label": "해외 5%",
+   "kind": "CASHBACK",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.05
+   },
+   "targets": [
+    {
+     "category": "OVERSEAS",
+     "merchants": [],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "해외 5% 캐시백, 건당 최대 1천원",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "conditions": {
+    "payment_methods": {
+     "include": [],
+     "exclude": [
+      "WON_PAY",
+      "NAVER_PAY"
+     ]
+    }
+   },
+   "per_tx": {
+    "max_benefit": 1000
+   },
+   "limit_pools": [
+    "OVS",
+    "TOTAL"
+   ]
+  },
+  {
+   "id": "SHOP",
+   "label": "쇼핑 5%",
+   "kind": "CASHBACK",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.05
+   },
+   "targets": [
+    {
+     "category": "ONLINE_SHOPPING",
+     "merchants": [
+      "쿠팡",
+      "무신사",
+      "29CM"
+     ],
+     "channel": "ONLINE_OFFICIAL"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "쿠팡, 무신사, 29CM 공식 앱·홈페이지 온라인 결제",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "conditions": {
+    "payment_methods": {
+     "include": [],
+     "exclude": [
+      "WON_PAY",
+      "NAVER_PAY"
+     ]
+    }
+   },
+   "per_tx": {
+    "max_benefit": 1000
+   },
+   "limit_pools": [
+    "SHOP",
+    "TOTAL"
+   ]
+  },
+  {
+   "id": "FOOD",
+   "label": "푸드 5%",
+   "kind": "CASHBACK",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.05
+   },
+   "targets": [
+    {
+     "category": "CAFE",
+     "merchants": [
+      "스타벅스"
+     ],
+     "channel": "APP_OFFICIAL"
+    },
+    {
+     "category": "DELIVERY_APP",
+     "merchants": [
+      "배달의민족",
+      "쿠팡이츠",
+      "컬리"
+     ],
+     "channel": "ONLINE"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "스타벅스 사이렌오더, 배달의민족·쿠팡이츠·컬리",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "conditions": {
+    "payment_methods": {
+     "include": [],
+     "exclude": [
+      "WON_PAY",
+      "NAVER_PAY"
+     ]
+    }
+   },
+   "per_tx": {
+    "max_benefit": 1000
+   },
+   "limit_pools": [
+    "FOOD",
+    "TOTAL"
+   ]
+  },
+  {
+   "id": "DAILY",
+   "label": "일상 5%",
+   "kind": "CASHBACK",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.05
+   },
+   "targets": [
+    {
+     "category": "BEAUTY_SALON",
+     "merchants": [
+      "올리브영"
+     ],
+     "channel": "OFFLINE"
+    },
+    {
+     "category": "TELECOM_MOBILE",
+     "merchants": [],
+     "channel": "AUTOPAY"
+    },
+    {
+     "category": "PUBLIC_TRANSIT",
+     "merchants": [],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "올리브영 오프라인, 이동통신 자동납부, 대중교통",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "conditions": {
+    "payment_methods": {
+     "include": [],
+     "exclude": [
+      "WON_PAY",
+      "NAVER_PAY"
+     ]
+    }
+   },
+   "per_tx": {
+    "max_benefit": 1000
+   },
+   "limit_pools": [
+    "DAILY",
+    "TOTAL"
+   ]
+  }
+ ],
+ "unmodeled": [],
+ "review": {
+  "status": "DRAFT",
+  "reviewer": null,
+  "notes": [
+   "일상 영역 대상 가맹점은 PDF 칼럼이 섞여 일부만 확인"
+  ]
+ }
+}

@@ -1,0 +1,266 @@
+[
+ {
+  "name": "사회초년생 · 포인트·마일리지 포함 ON",
+  "overseas_card": true,
+  "opt_in_actions": false,
+  "lines": [
+   {
+    "label": "점심 식당",
+    "category": "RESTAURANT",
+    "amount": 220000,
+    "count": 20,
+    "channel": "offline",
+    "time": "day"
+   },
+   {
+    "label": "스타벅스",
+    "category": "CAFE",
+    "merchant": "스타벅스",
+    "amount": 60000,
+    "count": 12,
+    "channel": "offline",
+    "time": "day"
+   },
+   {
+    "label": "편의점(퇴근길)",
+    "category": "CONVENIENCE",
+    "merchant": "GS25",
+    "amount": 50000,
+    "count": 10,
+    "channel": "offline",
+    "time": "night"
+   },
+   {
+    "label": "배달앱 저녁",
+    "category": "DELIVERY_APP",
+    "merchant": "배달의민족",
+    "amount": 90000,
+    "count": 4,
+    "channel": "online",
+    "time": "night"
+   },
+   {
+    "label": "쿠팡",
+    "category": "ONLINE_SHOPPING",
+    "merchant": "쿠팡",
+    "amount": 150000,
+    "count": 5,
+    "channel": "online",
+    "time": "any"
+   },
+   {
+    "label": "주말 마트",
+    "category": "MART",
+    "merchant": "이마트",
+    "amount": 120000,
+    "count": 2,
+    "channel": "offline",
+    "weekend": true
+   },
+   {
+    "label": "대중교통",
+    "category": "PUBLIC_TRANSIT",
+    "amount": 65000,
+    "count": 1
+   },
+   {
+    "label": "택시",
+    "category": "TAXI",
+    "amount": 40000,
+    "count": 3,
+    "time": "night"
+   },
+   {
+    "label": "휴대폰 요금",
+    "category": "TELECOM_MOBILE",
+    "merchant": "SKT",
+    "amount": 65000,
+    "count": 1,
+    "autopay": true
+   },
+   {
+    "label": "넷플릭스",
+    "category": "DIGITAL_SUBSCRIPTION",
+    "merchant": "넷플릭스",
+    "amount": 13500,
+    "count": 1,
+    "autopay": true
+   },
+   {
+    "label": "쿠팡 와우",
+    "category": "MEMBERSHIP",
+    "merchant": "쿠팡 와우 멤버십",
+    "amount": 7890,
+    "count": 1,
+    "autopay": true
+   },
+   {
+    "label": "올리브영",
+    "category": "VARIETY_STORE",
+    "merchant": "올리브영",
+    "amount": 40000,
+    "count": 2,
+    "channel": "offline"
+   },
+   {
+    "label": "병원/약국",
+    "category": "HOSPITAL_PHARMACY",
+    "amount": 30000,
+    "count": 2,
+    "channel": "offline"
+   },
+   {
+    "label": "헬스장",
+    "category": "FITNESS",
+    "amount": 60000,
+    "count": 1
+   },
+   {
+    "label": "영화",
+    "category": "MOVIE",
+    "merchant": "CGV",
+    "amount": 30000,
+    "count": 2
+   },
+   {
+    "label": "기타 국내 결제",
+    "category": "ALL_DOMESTIC",
+    "amount": 120000,
+    "count": 6
+   }
+  ],
+  "include_points": true
+ },
+ {
+  "name": "사회초년생 · 포인트·마일리지 포함 OFF",
+  "overseas_card": true,
+  "opt_in_actions": false,
+  "lines": [
+   {
+    "label": "점심 식당",
+    "category": "RESTAURANT",
+    "amount": 220000,
+    "count": 20,
+    "channel": "offline",
+    "time": "day"
+   },
+   {
+    "label": "스타벅스",
+    "category": "CAFE",
+    "merchant": "스타벅스",
+    "amount": 60000,
+    "count": 12,
+    "channel": "offline",
+    "time": "day"
+   },
+   {
+    "label": "편의점(퇴근길)",
+    "category": "CONVENIENCE",
+    "merchant": "GS25",
+    "amount": 50000,
+    "count": 10,
+    "channel": "offline",
+    "time": "night"
+   },
+   {
+    "label": "배달앱 저녁",
+    "category": "DELIVERY_APP",
+    "merchant": "배달의민족",
+    "amount": 90000,
+    "count": 4,
+    "channel": "online",
+    "time": "night"
+   },
+   {
+    "label": "쿠팡",
+    "category": "ONLINE_SHOPPING",
+    "merchant": "쿠팡",
+    "amount": 150000,
+    "count": 5,
+    "channel": "online",
+    "time": "any"
+   },
+   {
+    "label": "주말 마트",
+    "category": "MART",
+    "merchant": "이마트",
+    "amount": 120000,
+    "count": 2,
+    "channel": "offline",
+    "weekend": true
+   },
+   {
+    "label": "대중교통",
+    "category": "PUBLIC_TRANSIT",
+    "amount": 65000,
+    "count": 1
+   },
+   {
+    "label": "택시",
+    "category": "TAXI",
+    "amount": 40000,
+    "count": 3,
+    "time": "night"
+   },
+   {
+    "label": "휴대폰 요금",
+    "category": "TELECOM_MOBILE",
+    "merchant": "SKT",
+    "amount": 65000,
+    "count": 1,
+    "autopay": true
+   },
+   {
+    "label": "넷플릭스",
+    "category": "DIGITAL_SUBSCRIPTION",
+    "merchant": "넷플릭스",
+    "amount": 13500,
+    "count": 1,
+    "autopay": true
+   },
+   {
+    "label": "쿠팡 와우",
+    "category": "MEMBERSHIP",
+    "merchant": "쿠팡 와우 멤버십",
+    "amount": 7890,
+    "count": 1,
+    "autopay": true
+   },
+   {
+    "label": "올리브영",
+    "category": "VARIETY_STORE",
+    "merchant": "올리브영",
+    "amount": 40000,
+    "count": 2,
+    "channel": "offline"
+   },
+   {
+    "label": "병원/약국",
+    "category": "HOSPITAL_PHARMACY",
+    "amount": 30000,
+    "count": 2,
+    "channel": "offline"
+   },
+   {
+    "label": "헬스장",
+    "category": "FITNESS",
+    "amount": 60000,
+    "count": 1
+   },
+   {
+    "label": "영화",
+    "category": "MOVIE",
+    "merchant": "CGV",
+    "amount": 30000,
+    "count": 2
+   },
+   {
+    "label": "기타 국내 결제",
+    "category": "ALL_DOMESTIC",
+    "amount": 120000,
+    "count": 6
+   }
+  ],
+  "include_points": false
+ }
+]

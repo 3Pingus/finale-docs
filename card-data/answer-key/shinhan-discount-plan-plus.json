@@ -1,0 +1,897 @@
+{
+ "schema_version": "0.3",
+ "card_id": "shinhan-discount-plan-plus",
+ "issuer": "SHINHAN",
+ "name": "신한카드 Discount Plan+",
+ "card_type": "CREDIT",
+ "source": {
+  "doc_title": "신한카드 Discount Plan+ 상품안내장",
+  "url": null,
+  "review_no": "제2026-C1a-14748호",
+  "review_date": "2026-09-23",
+  "doc_basis_date": null,
+  "launch_date": "2025-03-24",
+  "service_guarantee_years": 3
+ },
+ "annual_fee": [
+  {
+   "brand": "LOCAL",
+   "overseas": false,
+   "total": 50000,
+   "base": 7000,
+   "affiliate": 43000,
+   "family_card": 0
+  },
+  {
+   "brand": "MASTERCARD",
+   "overseas": true,
+   "total": 50000,
+   "base": 7000,
+   "affiliate": 43000,
+   "family_card": 0
+  }
+ ],
+ "reward_units": [
+  {
+   "code": "KRW",
+   "krw_value": 1.0,
+   "basis": "청구할인",
+   "type": "KRW",
+   "program": null
+  }
+ ],
+ "prev_month_spend": {
+  "applies": true,
+  "basis": "전월 1일~말일 일시불+할부(본인+가족 통합)",
+  "excluded": [
+   "CASH_ADVANCE",
+   "CARD_LOAN",
+   "ANNUAL_FEE",
+   "FEES_INTEREST",
+   "GIFT_PREPAID_CARD",
+   "TAX",
+   "PUBLIC_DUES",
+   "SOCIAL_INSURANCE",
+   "KINDERGARTEN",
+   "TUITION_SCHOOL",
+   "TUITION_UNIV",
+   "APT_FEE",
+   "UTILITY_GAS",
+   "UTILITY_ELEC",
+   "TV_FEE",
+   "WATER",
+   "VOUCHER_E_MONEY",
+   "CANCELLED_TX",
+   "TRAIN"
+  ],
+  "excludes_benefited_tx": {
+   "enabled": false,
+   "benefit_ids": null
+  },
+  "new_member_grace": {
+   "until": "ISSUE_MONTH_PLUS_1",
+   "assumed_tier": "T1",
+   "note": "영화·정비·테마파크는 실적 무관"
+  },
+  "raw_text": "전월(전년도) 이용금액 제외 대상: 단기/장기카드대출, 연회비·수수료·이자, 기프트/선불카드, 지방세·국세·지방세외수입·환경개선부담금, 4대보험, 스쿨뱅킹·대학등록금, 관리비·도시가스·전기·TV수신료·수도, 상품권/선불전자지급수단, 포인트/캐시 충전, 거래취소, 철도"
+ },
+ "tiers": [
+  {
+   "id": "T1",
+   "min": 400000,
+   "max": 800000
+  },
+  {
+   "id": "T2",
+   "min": 800000,
+   "max": 1200000
+  },
+  {
+   "id": "T3",
+   "min": 1200000,
+   "max": 1500000
+  },
+  {
+   "id": "T4",
+   "min": 1500000,
+   "max": 1800000
+  },
+  {
+   "id": "T5",
+   "min": 1800000,
+   "max": null
+  }
+ ],
+ "options": [],
+ "global_benefit_exclusions": [
+  "CASH_ADVANCE",
+  "CARD_LOAN",
+  "ANNUAL_FEE",
+  "FEES_INTEREST",
+  "GIFT_PREPAID_CARD",
+  "POINT_PAID_PORTION",
+  "INTEREST_FREE_INSTALLMENT",
+  "VOUCHER_E_MONEY",
+  "OTHER_PROMOTION_TX",
+  "CANCELLED_TX",
+  "SIMPLE_PAY_PG"
+ ],
+ "stacking": {
+  "mode": "PRIORITY",
+  "raw_text": "카페 대상 가맹점이 음식점 업종이면 카페 할인만 적용 / 배달앱 주문 시 카페·음식점·편의점 할인 미적용"
+ },
+ "limit_pools": [
+  {
+   "id": "TOTAL",
+   "label": "월 최대 혜택 한도",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "T1": 30000,
+    "T2": 50000,
+    "T3": 70000,
+    "T4": 73000,
+    "T5": 100000
+   }
+  },
+  {
+   "id": "TIME",
+   "label": "Time Plan",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "T1": 5000,
+    "T2": 10000,
+    "T3": 15000,
+    "T4": 15000,
+    "T5": 20000
+   },
+   "parent_pool": "TOTAL"
+  },
+  {
+   "id": "DAILY",
+   "label": "Daily Plan",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "T1": 15000,
+    "T2": 25000,
+    "T3": 35000,
+    "T4": 35000,
+    "T5": 50000
+   },
+   "parent_pool": "TOTAL"
+  },
+  {
+   "id": "SUBS",
+   "label": "Monthly Plan 정기결제",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "T1": 5000,
+    "T2": 10000,
+    "T3": 15000,
+    "T4": 15000,
+    "T5": 20000
+   },
+   "parent_pool": "TOTAL"
+  },
+  {
+   "id": "MOVIE",
+   "label": "Monthly Plan 영화예매",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "*": 5000
+   },
+   "parent_pool": "TOTAL"
+  },
+  {
+   "id": "REWARD",
+   "label": "Monthly 리워드",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "T4": 3000,
+    "T5": 5000
+   },
+   "parent_pool": "TOTAL"
+  }
+ ],
+ "benefits": [
+  {
+   "id": "TP_CAFE",
+   "label": "DAY 카페 10%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.1
+   },
+   "targets": [
+    {
+     "category": "CAFE",
+     "merchants": [
+      "스타벅스",
+      "투썸플레이스",
+      "폴바셋",
+      "커피빈",
+      "메가MGC커피",
+      "이디야"
+     ],
+     "channel": "OFFLINE",
+     "exclusions_text": "사이렌오더 등 스마트오더 포함, 백화점·공항 등 임대매장 제외"
+    }
+   ],
+   "evaluability": "NEEDS_TX_DETAIL",
+   "raw_text": "DAY(승인 07:00~15:00) 카페 10% 결제일할인, 영역별 일 1회, 1회 1만원까지",
+   "source_page": 3,
+   "service_group": "Time Plan",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5"
+   ],
+   "conditions": {
+    "time_window": {
+     "start": "07:00",
+     "end": "15:00"
+    }
+   },
+   "counts": {
+    "per_day": 1,
+    "scope": "PER_TARGET"
+   },
+   "per_tx": {
+    "max_eligible_amount": 10000,
+    "max_benefit": null
+   },
+   "limit_pools": [
+    "TIME"
+   ],
+   "precedence": 2,
+   "multipliers": [
+    {
+     "factor": 2,
+     "days_of_month": [
+      1
+     ],
+     "applies_to": "서비스(Time/Daily)별 매월 1일 첫 할인 거래 1건"
+    }
+   ]
+  },
+  {
+   "id": "TP_RESTAURANT",
+   "label": "DAY 음식점 10%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.1
+   },
+   "targets": [
+    {
+     "category": "RESTAURANT",
+     "merchants": [],
+     "channel": "OFFLINE",
+     "exclusions_text": "한식·일식·양식·중식·일반대중음식·패스트푸드·뷔페, 임대매장 제외"
+    }
+   ],
+   "evaluability": "NEEDS_TX_DETAIL",
+   "raw_text": "DAY(승인 07:00~15:00) 음식점 10%, 일 1회, 1회 1만원까지",
+   "source_page": 3,
+   "service_group": "Time Plan",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5"
+   ],
+   "conditions": {
+    "time_window": {
+     "start": "07:00",
+     "end": "15:00"
+    }
+   },
+   "counts": {
+    "per_day": 1,
+    "scope": "PER_TARGET"
+   },
+   "per_tx": {
+    "max_eligible_amount": 10000,
+    "max_benefit": null
+   },
+   "limit_pools": [
+    "TIME"
+   ],
+   "precedence": 1,
+   "multipliers": [
+    {
+     "factor": 2,
+     "days_of_month": [
+      1
+     ],
+     "applies_to": "서비스(Time/Daily)별 매월 1일 첫 할인 거래 1건"
+    }
+   ]
+  },
+  {
+   "id": "TP_NIGHT",
+   "label": "NIGHT 편의점·배달앱 10%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.1
+   },
+   "targets": [
+    {
+     "category": "CONVENIENCE",
+     "merchants": [
+      "CU",
+      "GS25",
+      "세븐일레븐",
+      "이마트24"
+     ],
+     "channel": "OFFLINE"
+    },
+    {
+     "category": "DELIVERY_APP",
+     "merchants": [
+      "배달의민족",
+      "요기요",
+      "쿠팡이츠",
+      "땡겨요"
+     ],
+     "channel": "APP_IN_APP_PAY",
+     "exclusions_text": "현장결제 제외"
+    }
+   ],
+   "evaluability": "NEEDS_TX_DETAIL",
+   "raw_text": "NIGHT(승인 18:00~22:00) 편의점/배달앱 10%, 영역별 일 1회, 1회 1만원까지",
+   "source_page": 3,
+   "service_group": "Time Plan",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5"
+   ],
+   "conditions": {
+    "time_window": {
+     "start": "18:00",
+     "end": "22:00"
+    }
+   },
+   "counts": {
+    "per_day": 1,
+    "scope": "PER_TARGET"
+   },
+   "per_tx": {
+    "max_eligible_amount": 10000,
+    "max_benefit": null
+   },
+   "limit_pools": [
+    "TIME"
+   ],
+   "multipliers": [
+    {
+     "factor": 2,
+     "days_of_month": [
+      1
+     ],
+     "applies_to": "서비스(Time/Daily)별 매월 1일 첫 할인 거래 1건"
+    }
+   ]
+  },
+  {
+   "id": "DP_SHOP",
+   "label": "쇼핑 10%(마트·온라인쇼핑·아울렛·잡화)",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.1
+   },
+   "targets": [
+    {
+     "category": "MART",
+     "merchants": [
+      "이마트",
+      "트레이더스 홀세일 클럽",
+      "롯데마트"
+     ],
+     "channel": "OFFLINE",
+     "exclusions_text": "SSM·주차·문화센터·임대매장 제외"
+    },
+    {
+     "category": "ONLINE_SHOPPING",
+     "merchants": [
+      "네이버플러스 스토어",
+      "쿠팡",
+      "SSG.COM",
+      "무신사",
+      "29CM"
+     ],
+     "channel": "ONLINE_OFFICIAL",
+     "exclusions_text": "멤버십 요금·쿠팡이츠 제외"
+    },
+    {
+     "category": "OUTLET",
+     "merchants": [
+      "신세계사이먼 프리미엄아울렛",
+      "현대 프리미엄 아울렛",
+      "롯데 프리미엄 아울렛"
+     ],
+     "channel": "OFFLINE"
+    },
+    {
+     "category": "VARIETY_STORE",
+     "merchants": [
+      "올리브영",
+      "다이소(오프라인)"
+     ],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "NEEDS_TX_DETAIL",
+   "raw_text": "영역별 일 1회·월 5회, 할인 전 1회 5만원까지 10% 결제일할인",
+   "source_page": 3,
+   "service_group": "Daily Plan",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5"
+   ],
+   "limit_pools": [
+    "DAILY"
+   ],
+   "multipliers": [
+    {
+     "factor": 2,
+     "days_of_month": [
+      1
+     ],
+     "applies_to": "서비스(Time/Daily)별 매월 1일 첫 할인 거래 1건"
+    }
+   ],
+   "counts": {
+    "per_day": 1,
+    "per_month": 5,
+    "scope": "PER_TARGET"
+   },
+   "per_tx": {
+    "max_eligible_amount": 50000,
+    "max_benefit": null
+   }
+  },
+  {
+   "id": "DP_MOVE",
+   "label": "이동 5%(주유·카셰어링·주차·택시)",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.05
+   },
+   "targets": [
+    {
+     "category": "FUEL",
+     "merchants": [
+      "SK에너지",
+      "GS칼텍스",
+      "HD현대오일뱅크",
+      "S-OIL"
+     ],
+     "channel": "ANY",
+     "exclusions_text": "LPG 제외"
+    },
+    {
+     "category": "CAR_SHARING",
+     "merchants": [
+      "쏘카"
+     ],
+     "channel": "ANY"
+    },
+    {
+     "category": "PARKING",
+     "merchants": [
+      "주차장 업종",
+      "카카오T 주차"
+     ],
+     "channel": "ANY"
+    },
+    {
+     "category": "TAXI",
+     "merchants": [
+      "택시 업종",
+      "카카오T 택시"
+     ],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "NEEDS_TX_DETAIL",
+   "raw_text": "영역별 일 1회·월 5회, 1회 5만원까지 5%",
+   "source_page": 4,
+   "service_group": "Daily Plan",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5"
+   ],
+   "limit_pools": [
+    "DAILY"
+   ],
+   "multipliers": [
+    {
+     "factor": 2,
+     "days_of_month": [
+      1
+     ],
+     "applies_to": "서비스(Time/Daily)별 매월 1일 첫 할인 거래 1건"
+    }
+   ],
+   "counts": {
+    "per_day": 1,
+    "per_month": 5,
+    "scope": "PER_TARGET"
+   },
+   "per_tx": {
+    "max_eligible_amount": 50000,
+    "max_benefit": null
+   }
+  },
+  {
+   "id": "DP_LIFE",
+   "label": "생활 5%(해외·병원약국·미용실·온라인서점)",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.05
+   },
+   "targets": [
+    {
+     "category": "OVERSEAS",
+     "merchants": [
+      "해외 일시불"
+     ],
+     "channel": "ANY",
+     "exclusions_text": "할부 전환·국내 PG 결제·현금인출 제외, Plan Day 미적용"
+    },
+    {
+     "category": "HOSPITAL_PHARMACY",
+     "merchants": [],
+     "channel": "ANY"
+    },
+    {
+     "category": "BEAUTY_SALON",
+     "merchants": [],
+     "channel": "ANY"
+    },
+    {
+     "category": "BOOKSTORE",
+     "merchants": [
+      "교보문고",
+      "YES24"
+     ],
+     "channel": "ONLINE_OFFICIAL"
+    }
+   ],
+   "evaluability": "NEEDS_TX_DETAIL",
+   "raw_text": "영역별 일 1회·월 5회, 1회 5만원까지 5%",
+   "source_page": 4,
+   "service_group": "Daily Plan",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5"
+   ],
+   "limit_pools": [
+    "DAILY"
+   ],
+   "multipliers": [
+    {
+     "factor": 2,
+     "days_of_month": [
+      1
+     ],
+     "applies_to": "서비스(Time/Daily)별 매월 1일 첫 할인 거래 1건"
+    }
+   ],
+   "counts": {
+    "per_day": 1,
+    "per_month": 5,
+    "scope": "PER_TARGET"
+   },
+   "per_tx": {
+    "max_eligible_amount": 50000,
+    "max_benefit": null
+   }
+  },
+  {
+   "id": "MP_BILL",
+   "label": "정기결제 공과금 10%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.1
+   },
+   "targets": [
+    {
+     "category": "APT_FEE",
+     "merchants": [],
+     "channel": "AUTOPAY"
+    },
+    {
+     "category": "UTILITY_GAS",
+     "merchants": [],
+     "channel": "AUTOPAY"
+    },
+    {
+     "category": "UTILITY_ELEC",
+     "merchants": [],
+     "channel": "AUTOPAY"
+    },
+    {
+     "category": "TELECOM_MOBILE",
+     "merchants": [
+      "SKT",
+      "KT",
+      "LGU+"
+     ],
+     "channel": "AUTOPAY",
+     "exclusions_text": "통신요금 월 1회, 알뜰폰·결합상품 제외"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "자동납부 시 공과금 10%, 1회 5만원까지(통신요금 월 1회)",
+   "source_page": 5,
+   "service_group": "Monthly Plan",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5"
+   ],
+   "per_tx": {
+    "max_eligible_amount": 50000,
+    "max_benefit": null
+   },
+   "limit_pools": [
+    "SUBS"
+   ]
+  },
+  {
+   "id": "MP_SUBS",
+   "label": "디지털구독·멤버십 20%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.2
+   },
+   "targets": [
+    {
+     "category": "DIGITAL_SUBSCRIPTION",
+     "merchants": [
+      "넷플릭스",
+      "유튜브 프리미엄(PC 결제)",
+      "티빙",
+      "디즈니플러스",
+      "밀리의서재"
+     ],
+     "channel": "AUTOPAY",
+     "exclusions_text": "인앱결제 제외"
+    },
+    {
+     "category": "MEMBERSHIP",
+     "merchants": [
+      "네이버플러스 멤버십",
+      "쿠팡 와우 멤버십"
+     ],
+     "channel": "AUTOPAY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "공식 홈페이지 정기결제 시 20%, 1회 1만원까지, 횟수 제한 없음",
+   "source_page": 5,
+   "service_group": "Monthly Plan",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5"
+   ],
+   "per_tx": {
+    "max_eligible_amount": 10000,
+    "max_benefit": null
+   },
+   "limit_pools": [
+    "SUBS"
+   ]
+  },
+  {
+   "id": "MP_FITNESS",
+   "label": "피트니스 5%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.05
+   },
+   "targets": [
+    {
+     "category": "FITNESS",
+     "merchants": [
+      "스포츠센터/레포츠클럽",
+      "테니스장",
+      "수영장",
+      "실내/외 골프장 업종"
+     ],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "NEEDS_TX_DETAIL",
+   "raw_text": "일 1회, 1회 10만원까지 5%",
+   "source_page": 5,
+   "service_group": "Monthly Plan",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5"
+   ],
+   "counts": {
+    "per_day": 1
+   },
+   "per_tx": {
+    "max_eligible_amount": 100000,
+    "max_benefit": null
+   },
+   "limit_pools": [
+    "SUBS"
+   ]
+  },
+  {
+   "id": "MP_MOVIE",
+   "label": "영화 예매 5천원",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "FIXED_PER_TX",
+    "amount": 5000
+   },
+   "targets": [
+    {
+     "category": "MOVIE",
+     "merchants": [
+      "CGV",
+      "롯데시네마"
+     ],
+     "channel": "ANY",
+     "exclusions_text": "예매권·상품권·매점·통신사 경유 예매 제외"
+    }
+   ],
+   "evaluability": "NEEDS_TX_DETAIL",
+   "raw_text": "할인 전 1회 1만2천원 이상 결제 시 5천원 할인(월 1회)",
+   "source_page": 6,
+   "service_group": "Monthly Plan",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5"
+   ],
+   "conditions": {
+    "min_tx_amount": 12000
+   },
+   "counts": {
+    "per_month": 1
+   },
+   "limit_pools": [
+    "MOVIE"
+   ]
+  },
+  {
+   "id": "MP_REWARD",
+   "label": "Monthly 리워드 캐시백",
+   "kind": "CASHBACK",
+   "unit": "KRW",
+   "calc": {
+    "method": "FIXED_PER_PERIOD",
+    "amount_by_tier": {
+     "T4": 3000,
+     "T5": 5000
+    }
+   },
+   "targets": [
+    {
+     "category": "PREV_MONTH_SPEND",
+     "merchants": [],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "전월 150만원 이상 3천원, 180만원 이상 5천원 캐시백(중복 없음), 다다음달 20일 지급",
+   "source_page": 6,
+   "service_group": "Monthly Plan",
+   "required_tiers": [
+    "T4",
+    "T5"
+   ],
+   "limit_pools": [
+    "REWARD"
+   ]
+  },
+  {
+   "id": "AP_GROCERY",
+   "label": "장보기 3만원 캐시백(연 1회)",
+   "kind": "CASHBACK",
+   "unit": "KRW",
+   "calc": {
+    "method": "FIXED_PER_TX",
+    "amount": 30000
+   },
+   "targets": [
+    {
+     "category": "MART",
+     "merchants": [
+      "이마트",
+      "트레이더스 홀세일 클럽",
+      "롯데마트"
+     ],
+     "channel": "OFFLINE"
+    }
+   ],
+   "evaluability": "NEEDS_TX_DETAIL",
+   "raw_text": "마트 3만원 이상 결제 시 3만원 캐시백, 연회비 청구 주기 연 1회. 발급 초년도는 실적 무관, 2차년도부터 전년도 1,000만원 이상",
+   "source_page": 6,
+   "service_group": "Annual Plan",
+   "conditions": {
+    "min_tx_amount": 30000,
+    "prev_year_spend_min": 10000000
+   },
+   "counts": {
+    "per_year": 1
+   },
+   "stacks_with_others": true
+  }
+ ],
+ "unmodeled": [
+  {
+   "label": "스피드메이트 정비 현장 할인",
+   "reason": "차량 정비 수요·차종 정보가 프로필에 없음",
+   "raw_text": "전월 30만원 이상, 통합 월 1회·연 3회"
+  },
+  {
+   "label": "테마파크 할인(에버랜드·롯데월드 50%, 캐리비안베이 30%)",
+   "reason": "연 3회 이벤트성 이용, 월 소비 패턴으로 추정 불가",
+   "raw_text": null
+  }
+ ],
+ "review": {
+  "status": "DRAFT",
+  "reviewer": null,
+  "notes": [
+   "서비스별 한도 위에 '월 최대 혜택 한도'가 한 겹 더 있음 → parent_pool",
+   "Monthly 리워드 때문에 120~180만 구간이 150만에서 한 번 더 쪼개짐 → 구간을 5개로 정규화",
+   "텍스트 레이어에 표가 없어 페이지 이미지로 읽음"
+  ]
+ }
+}

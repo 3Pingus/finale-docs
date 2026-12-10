@@ -1,0 +1,112 @@
+{
+ "schema_version": "0.3",
+ "card_id": "hyundai-zero-e3-discount",
+ "issuer": "HYUNDAI",
+ "name": "현대카드ZERO Edition3(할인형)",
+ "card_type": "CREDIT",
+ "source": {
+  "doc_title": "현대카드ZERO Edition3(할인형) 가이드북",
+  "url": "https://www.hyundaicard.com/cpc/cr/CPCCR0201_01.hc?cardWcd=ZROE3",
+  "review_no": "제2024-C1a-12814호",
+  "review_date": "2024-10-17",
+  "doc_basis_date": "2026-01",
+  "launch_date": "2024-01-05",
+  "service_guarantee_years": 3
+ },
+ "annual_fee": [
+  {
+   "brand": "VISA/AMEX/LOCAL",
+   "overseas": true,
+   "total": 15000,
+   "base": 10000,
+   "affiliate": 5000,
+   "family_card": 5000
+  }
+ ],
+ "reward_units": [
+  {
+   "code": "KRW",
+   "krw_value": 1.0,
+   "basis": "청구할인",
+   "type": "KRW",
+   "program": null
+  }
+ ],
+ "prev_month_spend": {
+  "applies": false,
+  "basis": null,
+  "excluded": [],
+  "excludes_benefited_tx": {
+   "enabled": false,
+   "benefit_ids": null
+  },
+  "new_member_grace": null,
+  "raw_text": "실적·한도 제한 없음"
+ },
+ "tiers": [],
+ "options": [],
+ "global_benefit_exclusions": [
+  "CARD_LOAN",
+  "CASH_ADVANCE",
+  "ANNUAL_FEE",
+  "FEES_INTEREST",
+  "BRAND_FEE",
+  "TAX",
+  "PUBLIC_DUES",
+  "WATER",
+  "UTILITY_ELEC",
+  "UTILITY_GAS",
+  "APT_FEE",
+  "AUTOPAY_FEE",
+  "TUITION_SCHOOL",
+  "KINDERGARTEN",
+  "TUITION_UNIV",
+  "VOUCHER_E_MONEY",
+  "GIFT_PREPAID_CARD",
+  "SOCIAL_INSURANCE",
+  "HIGHWAY_TOLL",
+  "EXPRESS_BUS",
+  "BENEFITED_TX",
+  "INTEREST_FREE_INSTALLMENT"
+ ],
+ "stacking": {
+  "mode": "ADDITIVE",
+  "raw_text": null
+ },
+ "limit_pools": [],
+ "benefits": [
+  {
+   "id": "BASE",
+   "label": "국내외 가맹점 0.8%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.008
+   },
+   "targets": [
+    {
+     "category": "ALL",
+     "merchants": [],
+     "channel": "ANY",
+     "exclusions_text": "해외는 국내외겸용 카드만"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "실적·한도 제한 없이 국내외 가맹점 이용 금액의 0.8% 청구 할인",
+   "source_page": 4
+  }
+ ],
+ "unmodeled": [
+  {
+   "label": "긴급할인/M 긴급적립(선지급 포인트 서비스)",
+   "reason": "할인이 아니라 상환해야 하는 부채 — 혜택 계산에서 제외",
+   "raw_text": "최대 50만, 24개월 상환"
+  }
+ ],
+ "review": {
+  "status": "DRAFT",
+  "reviewer": null,
+  "notes": []
+ }
+}

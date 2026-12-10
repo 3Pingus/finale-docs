@@ -1,7 +1,18 @@
 -- =====================================================================
--- 핀알래 MVP 통합 DDL (PostgreSQL 16 실행용) · 2026-12-06
--- 테이블·칼럼·타입은 팀 최종본(핀알래MVP.sql) 그대로. 아래쪽에 PK·FK·UNIQUE·CHECK·인덱스·트리거 추가
--- ERDCloud 가져오기에는 erdcloud_import_with_relations.sql 을 쓸 것
+-- 핀알래 MVP 통합 DDL v2 (PostgreSQL 16 실행용) · 2026-12-09
+-- 기준: finale_mvp_pg16_full.sql (12/6 팀 최종 16테이블) + 12/8~12/9 확정 변경 + D6 DB 세부 3건
+--   [ERD 변경] card.is_airline / recommendation.mode, include_reward 삭제 /
+--              recommendation_item: list_type, reward_benefit(포인트·마일 통합), result_benefit(total_benefit 이름 변경),
+--              annual_fee_applied, net_benefit(생성 칼럼), display_summary, UNIQUE(recommendation_id, list_type, rank_order) /
+--              profile_payment.usage_status / profile_payment_share(신규)
+--   [D6] ① benefit_payment_method.condition_type CHECK (INCLUDE, EXCLUDE)
+--        ② 대리키 ID는 모두 bigint GENERATED ALWAYS AS IDENTITY
+--           (예외: card.card_id 문자열 슬러그, profile.profile_id UUID, 공통 코드 문자열 PK — 기존 결정 유지)
+--        ③ card_benefit CHECK 제약 (허용값, kind·unit_type 짝, 원화 ↔ reward_program_code, rule 형태)
+--   [12/10] profile.month_spend·profile_spend.pay_amount 1억 원 이하 CHECK 추가 (입력 상한, 13장 7번)
+--   공통 코드 seed는 C_common_code_ddl_v0.4.sql (12/10: 모든 포인트·마일리지 1:1, SKYPASS도 1.0)
+-- ERDCloud는 시각화용(12/9 결정). 이 파일이 기준 스키마이고, erdcloud_import_with_relations.sql은 12/6 기준이라 v2 변경이 없음
+--   (12/10 이전 문구: "ERDCloud 가져오기에는 erdcloud_import_with_relations.sql 을 쓸 것 (v2 변경은 아직 그 파일에 없음)")
 -- =====================================================================
 
 CREATE TABLE "card" (
@@ -9,12 +20,15 @@ CREATE TABLE "card" (
 	"issuer_code"	varchar(20)		NOT NULL,
 	"name"	text		NOT NULL,
 	"card_type"	text		NOT NULL,
+	"is_airline"	boolean		NOT NULL,
 	"current_version_id"	bigint		NULL
 );
 
 COMMENT ON COLUMN "card"."issuer_code" IS 'C 공통 코드의 card_issuer 기본 키와 FK 연결 예정';
 
 COMMENT ON COLUMN "card"."card_type" IS '허용값: CREDIT, CHECK (DB 생성 시 CHECK 제약조건 추가)';
+
+COMMENT ON COLUMN "card"."is_airline" IS '항공 카드 여부(결과 화면 탭 구분). 기본값 없음: 적재 때 반드시 값을 넣어야 함. 기준: 항공사 제휴 카드이거나 기본 적립이 항공 마일리지뿐이면 true';
 
 CREATE TABLE "profile_spend" (
 	"profile_id"	uuid		NOT NULL,
@@ -84,39 +98,54 @@ COMMENT ON COLUMN "card_benefit"."rule" IS '혜택 계산 규칙';
 COMMENT ON COLUMN "card_benefit"."version_id" IS '이 혜택이 속한 카드 버전';
 
 CREATE TABLE "recommendation" (
-	"recommendation_id"	Integer		NOT NULL,
+	"recommendation_id"	bigint		NOT NULL,
 	"request_time"	timestamptz		NOT NULL,
-	"include_reward"	Boolean	DEFAULT false	NOT NULL,
+	"mode"	varchar(10)	DEFAULT 'SIMPLE'	NOT NULL,
 	"profile_id"	uuid		NOT NULL
 );
 
-COMMENT ON COLUMN "recommendation"."recommendation_id" IS 'unique';
+COMMENT ON COLUMN "recommendation"."recommendation_id" IS '추천 ID (bigint IDENTITY)';
+
+COMMENT ON COLUMN "recommendation"."mode" IS '추천 모드: SIMPLE(간편) / DETAILED(상세). include_reward는 list_type으로 대체되어 삭제';
 
 CREATE TABLE "recommendation_item" (
-	"item_id"	Integer		NOT NULL,
+	"item_id"	bigint		NOT NULL,
+	"list_type"	varchar(30)		NOT NULL,
 	"rank_order"	Integer		NOT NULL,
 	"card_id"	varchar(60)		NOT NULL,
 	"card_version_id"	bigint		NOT NULL,
 	"applied_conditions"	Jsonb		NOT NULL,
 	"non_applied_conditions"	Jsonb		NOT NULL,
-	"total_benefit"	BigInt		NOT NULL,
 	"krw_benefit"	BigInt	DEFAULT 0	NOT NULL,
-	"point_benefit"	BigInt	DEFAULT 0	NOT NULL,
-	"mileage_benefit"	BigInt	DEFAULT 0	NOT NULL,
-	"recommendation_id"	Integer		NOT NULL
+	"reward_benefit"	BigInt	DEFAULT 0	NOT NULL,
+	"result_benefit"	BigInt		NOT NULL,
+	"annual_fee_applied"	integer		NOT NULL,
+	"net_benefit"	bigint	GENERATED ALWAYS AS ("result_benefit" - round("annual_fee_applied" / 12.0)::bigint) STORED,
+	"display_summary"	jsonb	DEFAULT '{}'::jsonb	NOT NULL,
+	"recommendation_id"	bigint		NOT NULL
 );
 
-COMMENT ON COLUMN "recommendation_item"."item_id" IS 'UNIQUE (recommendation_id, rank_order)';
+COMMENT ON COLUMN "recommendation_item"."item_id" IS '추천 항목 ID (bigint IDENTITY)';
 
-COMMENT ON COLUMN "recommendation_item"."rank_order" IS 'UNIQUE (recommendation_id, rank_order)';
+COMMENT ON COLUMN "recommendation_item"."list_type" IS '목록 종류: GENERAL_WITH_REWARD(일반·합산 포함) / GENERAL_CASH_ONLY(일반·원화만) / AIRLINE(항공). 추천 한 번에 세 목록을 미리 저장';
+
+COMMENT ON COLUMN "recommendation_item"."reward_benefit" IS '포인트·마일리지를 원화로 환산한 합계 (point_benefit + mileage_benefit 통합)';
+
+COMMENT ON COLUMN "recommendation_item"."result_benefit" IS '그 list_type 기준 월 최종 혜택 (total_benefit에서 이름 변경). CASH_ONLY = krw_benefit, 그 외 = krw_benefit + reward_benefit';
+
+COMMENT ON COLUMN "recommendation_item"."annual_fee_applied" IS '계산에 쓴 연회비 스냅샷 (브랜드별 연회비 중 최댓값)';
+
+COMMENT ON COLUMN "recommendation_item"."net_benefit" IS '월평균 순혜택 = result_benefit - round(연회비/12). 생성 칼럼이라 INSERT에서 빼야 함';
+
+COMMENT ON COLUMN "recommendation_item"."display_summary" IS '화면 표시용 값: max_additional, tier_upside, prev_month{status, applied_tier, upside_tier}';
+
+COMMENT ON COLUMN "recommendation_item"."rank_order" IS '목록 안 순위(1부터). UNIQUE (recommendation_id, list_type, rank_order)';
 
 COMMENT ON COLUMN "recommendation_item"."card_id" IS 'card 외래키';
 
 COMMENT ON COLUMN "recommendation_item"."card_version_id" IS '외래키';
 
-COMMENT ON COLUMN "recommendation_item"."point_benefit" IS 'krw 환산';
-
-COMMENT ON COLUMN "recommendation_item"."recommendation_id" IS 'unique';
+COMMENT ON COLUMN "recommendation_item"."recommendation_id" IS 'recommendation 외래키';
 
 CREATE TABLE "profile" (
 	"profile_id"	uuid		NOT NULL,
@@ -192,8 +221,22 @@ COMMENT ON COLUMN "benefit_payment_method"."benefit_id" IS '혜택 ID';
 
 CREATE TABLE "profile_payment" (
 	"payment_method_code"	varchar(30)		NOT NULL,
-	"profile_id"	uuid		NOT NULL
+	"profile_id"	uuid		NOT NULL,
+	"usage_status"	varchar(10)		NOT NULL
 );
+
+COMMENT ON COLUMN "profile_payment"."usage_status" IS 'USED(사용) / NOT_USED(사용 안 함). 행이 없으면 미입력(UNKNOWN)';
+
+CREATE TABLE "profile_payment_share" (
+	"profile_id"	uuid		NOT NULL,
+	"category_code"	varchar(40)		NOT NULL,
+	"payment_method_code"	varchar(30)		NOT NULL,
+	"share_pct"	smallint		NOT NULL
+);
+
+COMMENT ON TABLE "profile_payment_share" IS '상세 추천: 업종별 결제수단 결제 비중. (profile_id, category_code)별 합계 100 이하는 서버에서 검사';
+
+COMMENT ON COLUMN "profile_payment_share"."share_pct" IS '비중(%) 0~100';
 
 COMMENT ON COLUMN "profile_payment"."payment_method_code" IS 'payment_method 외래키';
 
@@ -353,6 +396,7 @@ ALTER TABLE "member" ADD CONSTRAINT "PK_MEMBER" PRIMARY KEY ("member_id");
 ALTER TABLE "profile" ADD CONSTRAINT "PK_PROFILE" PRIMARY KEY ("profile_id");
 ALTER TABLE "profile_spend" ADD CONSTRAINT "PK_PROFILE_SPEND" PRIMARY KEY ("profile_id", "category_code");
 ALTER TABLE "profile_payment" ADD CONSTRAINT "PK_PROFILE_PAYMENT" PRIMARY KEY ("profile_id", "payment_method_code");
+ALTER TABLE "profile_payment_share" ADD CONSTRAINT "PK_PROFILE_PAYMENT_SHARE" PRIMARY KEY ("profile_id", "category_code", "payment_method_code");
 ALTER TABLE "recommendation" ADD CONSTRAINT "PK_RECOMMENDATION" PRIMARY KEY ("recommendation_id");
 ALTER TABLE "recommendation_item" ADD CONSTRAINT "PK_RECOMMENDATION_ITEM" PRIMARY KEY ("item_id");
 
@@ -360,7 +404,7 @@ ALTER TABLE "recommendation_item" ADD CONSTRAINT "PK_RECOMMENDATION_ITEM" PRIMAR
 ALTER TABLE "card_version" ADD CONSTRAINT "UQ_card_version_card_version_no" UNIQUE ("card_id", "version_no");
 ALTER TABLE "card_version" ADD CONSTRAINT "UQ_card_version_id_card" UNIQUE ("version_id", "card_id");  -- 복합 FK 대상
 ALTER TABLE "card_benefit" ADD CONSTRAINT "UQ_card_benefit_version_code" UNIQUE ("version_id", "benefit_code");
-ALTER TABLE "recommendation_item" ADD CONSTRAINT "UQ_recommendation_item_rank" UNIQUE ("recommendation_id", "rank_order");
+ALTER TABLE "recommendation_item" ADD CONSTRAINT "UQ_recommendation_item_rank" UNIQUE ("recommendation_id", "list_type", "rank_order");
 
 -- C 공통 코드 내부
 ALTER TABLE "category" ADD CONSTRAINT "FK_category_TO_category_1" FOREIGN KEY ("parent_code") REFERENCES "category" ("category_code");
@@ -387,6 +431,9 @@ ALTER TABLE "profile_spend" ADD CONSTRAINT "FK_profile_TO_profile_spend_1" FOREI
 ALTER TABLE "profile_spend" ADD CONSTRAINT "FK_category_TO_profile_spend_1" FOREIGN KEY ("category_code") REFERENCES "category" ("category_code");
 ALTER TABLE "profile_payment" ADD CONSTRAINT "FK_profile_TO_profile_payment_1" FOREIGN KEY ("profile_id") REFERENCES "profile" ("profile_id") ON DELETE CASCADE;
 ALTER TABLE "profile_payment" ADD CONSTRAINT "FK_payment_method_TO_profile_payment_1" FOREIGN KEY ("payment_method_code") REFERENCES "payment_method" ("payment_method_code");
+ALTER TABLE "profile_payment_share" ADD CONSTRAINT "FK_profile_TO_profile_payment_share_1" FOREIGN KEY ("profile_id") REFERENCES "profile" ("profile_id") ON DELETE CASCADE;
+ALTER TABLE "profile_payment_share" ADD CONSTRAINT "FK_category_TO_profile_payment_share_1" FOREIGN KEY ("category_code") REFERENCES "category" ("category_code");
+ALTER TABLE "profile_payment_share" ADD CONSTRAINT "FK_payment_method_TO_profile_payment_share_1" FOREIGN KEY ("payment_method_code") REFERENCES "payment_method" ("payment_method_code");
 ALTER TABLE "recommendation" ADD CONSTRAINT "FK_profile_TO_recommendation_1" FOREIGN KEY ("profile_id") REFERENCES "profile" ("profile_id") ON DELETE CASCADE;
 ALTER TABLE "recommendation_item" ADD CONSTRAINT "FK_recommendation_TO_recommendation_item_1" FOREIGN KEY ("recommendation_id") REFERENCES "recommendation" ("recommendation_id") ON DELETE CASCADE;
 ALTER TABLE "recommendation_item" ADD CONSTRAINT "FK_card_TO_recommendation_item_1" FOREIGN KEY ("card_id") REFERENCES "card" ("card_id");
@@ -409,12 +456,47 @@ ALTER TABLE "card_version" ADD CONSTRAINT "CK_card_version_version_no" CHECK ("v
 ALTER TABLE "profile" ADD CONSTRAINT "CK_profile_age" CHECK ("profile_age" >= 0);
 ALTER TABLE "profile" ADD CONSTRAINT "CK_profile_month_spend" CHECK ("month_spend" >= 0);
 ALTER TABLE "profile_spend" ADD CONSTRAINT "CK_profile_spend_nonneg" CHECK ("pay_count" >= 0 AND "pay_amount" >= 0);
+-- 12/10: 입력 상한 월 1억 원(설계 문서 13장 7번). 프론트·서버 400 검증의 마지막 방어선
+ALTER TABLE "profile" ADD CONSTRAINT "CK_profile_month_spend_max" CHECK ("month_spend" <= 100000000);
+ALTER TABLE "profile_spend" ADD CONSTRAINT "CK_profile_spend_amount_max" CHECK ("pay_amount" <= 100000000);
 ALTER TABLE "recommendation_item" ADD CONSTRAINT "CK_recommendation_item_rank" CHECK ("rank_order" >= 1);
--- 허용값이 아직 정해지지 않아 주석으로만 둠 (값 확정 후 주석 해제)
--- ALTER TABLE "benefit_payment_method" ADD CONSTRAINT "CK_bpm_condition_type" CHECK ("condition_type" IN ('INCLUDE', 'EXCLUDE'));
+-- v2 (12/8~12/9 확정 변경)
+ALTER TABLE "recommendation" ADD CONSTRAINT "CK_recommendation_mode" CHECK ("mode" IN ('SIMPLE', 'DETAILED'));
+ALTER TABLE "recommendation_item" ADD CONSTRAINT "CK_recommendation_item_list_type" CHECK ("list_type" IN ('GENERAL_WITH_REWARD', 'GENERAL_CASH_ONLY', 'AIRLINE'));
+ALTER TABLE "recommendation_item" ADD CONSTRAINT "CK_recommendation_item_amounts" CHECK ("krw_benefit" >= 0 AND "reward_benefit" >= 0 AND "annual_fee_applied" >= 0);
+-- result_benefit은 목록 기준과 맞아야 함 (원화만 목록이면 원화 합계, 나머지는 원화 + 환산 합계)
+ALTER TABLE "recommendation_item" ADD CONSTRAINT "CK_recommendation_item_result" CHECK (
+    ("list_type" = 'GENERAL_CASH_ONLY' AND "result_benefit" = "krw_benefit")
+    OR ("list_type" <> 'GENERAL_CASH_ONLY' AND "result_benefit" = "krw_benefit" + "reward_benefit"));
+ALTER TABLE "recommendation_item" ADD CONSTRAINT "CK_recommendation_item_display_summary" CHECK (jsonb_typeof("display_summary") = 'object');
+ALTER TABLE "profile_payment" ADD CONSTRAINT "CK_profile_payment_usage_status" CHECK ("usage_status" IN ('USED', 'NOT_USED'));
+ALTER TABLE "profile_payment_share" ADD CONSTRAINT "CK_profile_payment_share_pct" CHECK ("share_pct" BETWEEN 0 AND 100);
+-- D6 ① condition_type 허용값 (12/9 확정)
+ALTER TABLE "benefit_payment_method" ADD CONSTRAINT "CK_bpm_condition_type" CHECK ("condition_type" IN ('INCLUDE', 'EXCLUDE'));
+-- D6 ③ card_benefit CHECK (12/9 확정). 허용값은 카드 JSON 스키마 v0.3/v0.4 enum과 같음
+ALTER TABLE "card_benefit" ADD CONSTRAINT "CK_card_benefit_kind" CHECK ("kind" IN ('DISCOUNT', 'POINT', 'MILEAGE', 'CASHBACK', 'FEE_WAIVER'));
+ALTER TABLE "card_benefit" ADD CONSTRAINT "CK_card_benefit_unit_type" CHECK ("unit_type" IN ('KRW', 'POINT', 'MILEAGE'));
+ALTER TABLE "card_benefit" ADD CONSTRAINT "CK_card_benefit_evaluability" CHECK ("evaluability" IN ('CALCULABLE', 'NEEDS_TX_DETAIL', 'USER_ACTION', 'NOT_CALCULABLE'));
+-- 혜택 종류와 단위의 짝: 할인·캐시백·수수료 면제는 원화, 포인트는 포인트, 마일리지는 마일 (정답지 13장 87개 혜택 모두 이 짝)
+ALTER TABLE "card_benefit" ADD CONSTRAINT "CK_card_benefit_kind_unit" CHECK (
+    ("kind" IN ('DISCOUNT', 'CASHBACK', 'FEE_WAIVER') AND "unit_type" = 'KRW')
+    OR ("kind" = 'POINT' AND "unit_type" = 'POINT')
+    OR ("kind" = 'MILEAGE' AND "unit_type" = 'MILEAGE'));
+-- 원화 혜택은 보상 프로그램이 없고, 포인트·마일리지 혜택은 반드시 있음 (환산값을 reward_program에서 찾기 위해)
+ALTER TABLE "card_benefit" ADD CONSTRAINT "CK_card_benefit_reward_program" CHECK (
+    ("unit_type" = 'KRW' AND "reward_program_code" IS NULL)
+    OR ("unit_type" <> 'KRW' AND "reward_program_code" IS NOT NULL));
+ALTER TABLE "card_benefit" ADD CONSTRAINT "CK_card_benefit_rule_object" CHECK (jsonb_typeof("rule") = 'object');
+ALTER TABLE "card_benefit" ADD CONSTRAINT "CK_card_benefit_text" CHECK (length(btrim("benefit_code")) > 0 AND length(btrim("label")) > 0 AND length(btrim("raw_text")) > 0);
 
--- 칼럼 코멘트에 적힌 IDENTITY
+-- D6 ② 대리키 ID는 모두 bigint GENERATED ALWAYS AS IDENTITY (12/9 확정)
+-- 적재기가 원래 ID를 그대로 넣어야 할 때는 INSERT ... OVERRIDING SYSTEM VALUE 사용
 ALTER TABLE "card_version" ALTER COLUMN "version_id" ADD GENERATED ALWAYS AS IDENTITY;
+ALTER TABLE "card_benefit" ALTER COLUMN "benefit_id" ADD GENERATED ALWAYS AS IDENTITY;
+ALTER TABLE "benefit_target" ALTER COLUMN "target_id" ADD GENERATED ALWAYS AS IDENTITY;
+ALTER TABLE "member" ALTER COLUMN "member_id" ADD GENERATED ALWAYS AS IDENTITY;
+ALTER TABLE "recommendation" ALTER COLUMN "recommendation_id" ADD GENERATED ALWAYS AS IDENTITY;
+ALTER TABLE "recommendation_item" ALTER COLUMN "item_id" ADD GENERATED ALWAYS AS IDENTITY;
 
 -- FK 조회용 인덱스 (PK 앞자리와 겹치지 않는 FK 칼럼)
 CREATE INDEX "IX_profile_owner_token" ON "profile" ("owner_token");
@@ -426,6 +508,8 @@ CREATE INDEX "IX_benefit_target_category" ON "benefit_target" ("category_code");
 CREATE INDEX "IX_bpm_payment_method" ON "benefit_payment_method" ("payment_method_code");
 CREATE INDEX "IX_profile_spend_category" ON "profile_spend" ("category_code");
 CREATE INDEX "IX_profile_payment_method" ON "profile_payment" ("payment_method_code");
+CREATE INDEX "IX_profile_payment_share_category" ON "profile_payment_share" ("category_code");
+CREATE INDEX "IX_profile_payment_share_method" ON "profile_payment_share" ("payment_method_code");
 CREATE INDEX "IX_recommendation_profile" ON "recommendation" ("profile_id");
 CREATE INDEX "IX_recommendation_item_card_version" ON "recommendation_item" ("card_version_id", "card_id");
 CREATE INDEX "IX_category_parent" ON "category" ("parent_code");
