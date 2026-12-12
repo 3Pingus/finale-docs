@@ -159,7 +159,7 @@
 
 - 21번 연회비 미확인 카드: 카드 정보를 적재할 때 연회비가 확인되지 않은(null) 카드는 DB에 넣지 않음 → 3.8, 6.3, 8.5, 13장. 이전에는 "연회비 확인 필요" 표시 후 순혜택 정렬 맨 아래였음
   - `db/schema.sql`: `CK_card_version_annual_fee_detail`(비어 있지 않은 배열, 모든 항목 `total`이 0 이상 숫자), `CK_card_version_annual_fee_nonneg` 추가, 연회비 칼럼 주석 추가. `annual_fee_domestic`·`overseas`의 NULL은 "그 브랜드 없음"이라 NOT NULL로 바꾸지 않음. PG16 검증(정상 배열 통과, `[]`·`total` null·`total` 빠짐·음수·객체 거부)
-  - 적재기(I5)도 같은 규칙으로 거부. 카드 JSON 스키마 v0.4는 이미 `annual_fee` 최소 1개·`total` 정수 필수라 스키마 변경 없음
+  - 적재기(I5)도 같은 규칙으로 거부. 카드 JSON 스키마 v0.4는 이미 `annual_fee` 최소 1개·`total` 정수 필수라 스키마 변경 없음 → 같은 날 전수 검사 뒤 Linus 결정으로 `total`에 `minimum: 0` 추가(아래 "v0.2.21 보완")
   - 3.8의 "연회비 미확인 카드는 토글을 켜면 제외"는 생길 수 없는 경우가 되어 정리함
 
 ## v0.2.21 (12/12 팀 결정)
@@ -168,3 +168,10 @@
   - `db/schema.sql`에서 `recommendation.extra_filters` 칼럼·COMMENT·`CK_recommendation_extra_filters` CHECK 삭제(머리말에 이력 남김). PG16 재검증
   - 이유: 값이 정해지지 않은 필터의 자리만 1차에 두면 쓰지 않는 칼럼이 생김. 2차에서 필터가 정해지면 그때 칼럼을 추가
   - v0.2.18의 "칼럼 3개 추가"는 이제 `card_type`·`no_annual_fee_only` 2개
+
+### v0.2.21 보완 (12/12 전수 검사, 결정 변경 없음)
+
+- 20번(결제 건수 필수)이 입력 흐름 설명에 빠져 있던 곳을 맞춤: 2장 2단계, 3.3(건수 입력 문단 추가), 10장 1차 구현 목록, 11장 결론
+- 13장 19번에 "일부 브랜드만 무료인 카드가 빠지는 한계는 MVP 범위 밖"(3.8과 노션 사본에 이미 있음)을 함께 적음
+- 총정리 11장 참고 문서의 설계 문서 버전을 v0.2.21로 고침(이전: v0.2.20)
+- (같은 날 Linus 결정) 21번 보강: 카드 JSON 스키마 v0.4의 `annual_fee[].total`에 `minimum: 0` 추가. DB CHECK와 별개로 추출·검수(I3·I4) 단계에서 카드·값 단위로 먼저 걸러내기 위함 → 6.3, 13장 21번, 총정리 5.6, `db/card_version_mapping.md`, `card-data/schema/CHANGES.md`. 정답지 13장 모두 `annual_fee` 검증 통과(v0.4 전체 검증 결과는 이전과 같음: `shinhan-discount-plan-plus` 1장만 `PREV_MONTH_SPEND`로 실패)
