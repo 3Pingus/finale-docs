@@ -384,7 +384,7 @@ jobs:
           # token: ${{ secrets.DOCS_READ_TOKEN }}   # finale-docs가 비공개가 되면 (3장)
 
       # 4) 카드 JSON 검증 (검수 완료 카드)
-      #    - 스키마: 같은 docs 커밋의 v0.4.1 (is_airline 필수, D4에서 만든 뒤 이 단계를 켬)
+      #    - 스키마: 같은 docs 커밋의 v0.4.1 (is_airline 필수, 12/12 finale-docs에 추가됨)
       #    - 적재 조건: review.status가 REVIEWED이고 reviewer가 있어야 함 (DB의 card_version 검수 칼럼으로 들어감)
       - name: Validate card JSON
         run: |
@@ -808,8 +808,8 @@ jobs:
 
 ```text
 finale-docs/card-data/
-  schema/card_benefit.schema.v0.4.json     # 현재 최신. D4에서 is_airline을 추가한 v0.4.1을 옆에 추가 (JSON Schema만 파일 이름에 버전)
-  answer-key/*.json                        # 정답지 13장. I3에서 v0.4.1 형식으로 그 자리에서 고침 (이력은 git)
+  schema/card_benefit.schema.v0.4.1.json   # 현재 최신(v0.4 + is_airline 필수, 12/12 추가). v0.4·v0.3은 이전 형식 (JSON Schema만 파일 이름에 버전)
+  answer-key/*.json                        # 정답지 13장. 12/12 v0.4.1 형식으로 그 자리에서 고침 (이력은 git), cards/에도 같은 파일
   cards/*.json                             # 검수 끝난 카드만 (I3·I4). 이 폴더만 DB에 적재
 ```
 
@@ -843,7 +843,7 @@ LLM 추출 결과(검수 전, `DRAFT`)는 `card-data/cards/`에 넣지 않는다
 | ③ | `card`와 `card_version`이 서로 참조한다(`card.current_version_id` ↔ `card_version.card_id`) | 새 카드는 `card`를 `current_version_id = NULL`로 넣고 → `card_version` 넣고 → `card.current_version_id` 갱신 (`finale-docs` `db/card_version_mapping.md`와 같음) | 확정 사항 정리 |
 | ④ | 대리키가 `GENERATED ALWAYS AS IDENTITY`, `recommendation_item.net_benefit`은 생성 칼럼 | 적재기·MyBatis INSERT에서 빼고 `useGeneratedKeys`로 새 ID를 받는다(총정리 8.3) | 확정 사항 정리 |
 | ⑤ | `card_version.review_status`는 `DRAFT`/`REVIEWED`, `card.current_version_id`는 REVIEWED 행만 가리켜야 함(서버 검사) | `card-data/cards/`의 JSON은 CI에서 `review.status = REVIEWED`를 확인(4.2)하고, 적재기는 `review_status`·`reviewer`·`reviewed_at`·`review_notes`를 채운다 | 확정 사항 정리 |
-| ⑥ | `is_airline`은 `card`에 기본값 없이 NOT NULL | 스키마 v0.4.1에서 필수로 두고 CI가 먼저 거른다. DB가 마지막 방어선 | D4에서 스키마 반영 |
+| ⑥ | `is_airline`은 `card`에 기본값 없이 NOT NULL | 스키마 v0.4.1에서 필수로 두고 CI가 먼저 거른다. DB가 마지막 방어선 | 12/12 스키마 v0.4.1 반영 |
 
 ## 5. 모니터링·로그
 

@@ -1,0 +1,702 @@
+{
+ "schema_version": "0.4.1",
+ "card_id": "kb-nori2-check",
+ "issuer": "KB",
+ "name": "KB국민 노리2 체크카드",
+ "card_type": "CHECK",
+ "is_airline": false,
+ "source": {
+  "doc_title": "KB국민 노리2 체크카드 상품설명서",
+  "url": "https://img2.kbcard.com/obj/card/download/07964__prdctOpmn_20260716.pdf",
+  "review_no": null,
+  "review_date": null,
+  "doc_basis_date": "2026-07-16",
+  "launch_date": null,
+  "service_guarantee_years": null
+ },
+ "annual_fee": [
+  {
+   "brand": "ALL",
+   "overseas": true,
+   "total": 0,
+   "base": 0,
+   "affiliate": 0,
+   "family_card": null
+  }
+ ],
+ "reward_units": [
+  {
+   "code": "KRW",
+   "krw_value": 1.0,
+   "basis": "결제일할인/캐시백",
+   "type": "KRW",
+   "program": null
+  }
+ ],
+ "prev_month_spend": {
+  "applies": true,
+  "basis": "전월 1일~말일 일시불+할부",
+  "excluded": [
+   "CASH_ADVANCE",
+   "CARD_LOAN",
+   "ANNUAL_FEE",
+   "FEES_INTEREST",
+   "GIFT_PREPAID_CARD",
+   "VOUCHER_E_MONEY",
+   "TAX",
+   "APT_FEE",
+   "CANCELLED_TX",
+   "PUBLIC_TRANSIT",
+   "HIGHWAY_TOLL"
+  ],
+  "excludes_benefited_tx": {
+   "enabled": false,
+   "benefit_ids": null
+  },
+  "new_member_grace": null
+ },
+ "tiers": [
+  {
+   "id": "T0",
+   "min": 0,
+   "max": 200000
+  },
+  {
+   "id": "T1a",
+   "min": 200000,
+   "max": 300000
+  },
+  {
+   "id": "T1b",
+   "min": 300000,
+   "max": 400000
+  },
+  {
+   "id": "T2",
+   "min": 400000,
+   "max": 600000
+  },
+  {
+   "id": "T3",
+   "min": 600000,
+   "max": 800000
+  },
+  {
+   "id": "T4",
+   "min": 800000,
+   "max": null
+  }
+ ],
+ "options": [
+  {
+   "id": "EDITION",
+   "label": "발급 에디션",
+   "selection": "AT_ISSUE",
+   "change_rule": "발급 시 선택",
+   "choices": [
+    {
+     "id": "KBPAY",
+     "label": "노리2 체크(KB Pay)"
+    },
+    {
+     "id": "GLOBAL",
+     "label": "노리2 체크(Global)"
+    }
+   ]
+  }
+ ],
+ "global_benefit_exclusions": [],
+ "stacking": {
+  "mode": "MAX_ONLY",
+  "raw_text": "KB Pay 혜택은 일상혜택과 중복 적용 가능"
+ },
+ "limit_pools": [
+  {
+   "id": "TOTAL",
+   "label": "월간 통합할인한도",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "T0": 3000,
+    "T1a": 20000,
+    "T1b": 20000,
+    "T2": 30000,
+    "T3": 40000,
+    "T4": 50000
+   }
+  },
+  {
+   "id": "COFFEE",
+   "label": "커피",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "*": 3000
+   }
+  },
+  {
+   "id": "MOBILE",
+   "label": "모바일",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "*": 5000
+   }
+  },
+  {
+   "id": "CULTURE",
+   "label": "문화",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "*": 7000
+   }
+  },
+  {
+   "id": "BEAUTY",
+   "label": "뷰티",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "*": 2000
+   }
+  },
+  {
+   "id": "CVS",
+   "label": "편의점",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "*": 2000
+   }
+  },
+  {
+   "id": "KBP_OFF",
+   "label": "KB Pay 오프라인",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "*": 3000
+   }
+  },
+  {
+   "id": "KBP_ON",
+   "label": "KB Pay 온라인",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "*": 2000
+   }
+  },
+  {
+   "id": "GLB",
+   "label": "해외",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "*": 5000
+   }
+  }
+ ],
+ "benefits": [
+  {
+   "id": "COFFEE",
+   "label": "커피 10%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.1
+   },
+   "targets": [
+    {
+     "category": "CAFE",
+     "merchants": [
+      "스타벅스",
+      "커피빈"
+     ],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "일상혜택 [커피]할인은 전월실적 없이도 제공",
+   "required_tiers": null,
+   "limit_pools": [
+    "COFFEE",
+    "TOTAL"
+   ]
+  },
+  {
+   "id": "MOBILE",
+   "label": "앱마켓 10%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.1
+   },
+   "targets": [
+    {
+     "category": "DIGITAL_SUBSCRIPTION",
+     "merchants": [
+      "구글플레이스토어",
+      "앱스토어"
+     ],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "모바일 10% 월 5만원 이용분까지",
+   "required_tiers": [
+    "T1a",
+    "T1b",
+    "T2",
+    "T3",
+    "T4"
+   ],
+   "limit_pools": [
+    "MOBILE",
+    "TOTAL"
+   ]
+  },
+  {
+   "id": "CULTURE",
+   "label": "인터파크티켓 10%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.1
+   },
+   "targets": [
+    {
+     "category": "PERFORMANCE_TICKET",
+     "merchants": [
+      "인터파크티켓"
+     ],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "문화 10% 월 7만원 이용분까지",
+   "required_tiers": [
+    "T1a",
+    "T1b",
+    "T2",
+    "T3",
+    "T4"
+   ],
+   "limit_pools": [
+    "CULTURE",
+    "TOTAL"
+   ]
+  },
+  {
+   "id": "BEAUTY",
+   "label": "올리브영·미용실 5%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.05
+   },
+   "targets": [
+    {
+     "category": "BEAUTY_SALON",
+     "merchants": [
+      "올리브영"
+     ],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "뷰티 5% 월 4만원 이용분까지",
+   "required_tiers": [
+    "T1a",
+    "T1b",
+    "T2",
+    "T3",
+    "T4"
+   ],
+   "limit_pools": [
+    "BEAUTY",
+    "TOTAL"
+   ]
+  },
+  {
+   "id": "CVS",
+   "label": "편의점 5%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.05
+   },
+   "targets": [
+    {
+     "category": "CONVENIENCE",
+     "merchants": [
+      "GS25",
+      "CU"
+     ],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "편의점 5% 월 4만원 이용분까지",
+   "required_tiers": [
+    "T1a",
+    "T1b",
+    "T2",
+    "T3",
+    "T4"
+   ],
+   "limit_pools": [
+    "CVS",
+    "TOTAL"
+   ]
+  },
+  {
+   "id": "SUBS",
+   "label": "구독 1,000원",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "FIXED_PER_TX",
+    "amount": 1000
+   },
+   "targets": [
+    {
+     "category": "DIGITAL_SUBSCRIPTION",
+     "merchants": [
+      "넷플릭스",
+      "유튜브프리미엄"
+     ],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "건당 1만원 이상 결제 시 (월 2회)",
+   "required_tiers": [
+    "T1a",
+    "T1b",
+    "T2",
+    "T3",
+    "T4"
+   ],
+   "conditions": {
+    "min_tx_amount": 10000
+   },
+   "counts": {
+    "per_month": 2
+   },
+   "limit_pools": [
+    "TOTAL"
+   ]
+  },
+  {
+   "id": "DELIV",
+   "label": "배달 1,000원",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "FIXED_PER_TX",
+    "amount": 1000
+   },
+   "targets": [
+    {
+     "category": "DELIVERY_APP",
+     "merchants": [
+      "배달의민족",
+      "요기요"
+     ],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "건당 1만원 이상 결제 시 (월 1회)",
+   "required_tiers": [
+    "T1a",
+    "T1b",
+    "T2",
+    "T3",
+    "T4"
+   ],
+   "conditions": {
+    "min_tx_amount": 10000
+   },
+   "counts": {
+    "per_month": 1
+   },
+   "limit_pools": [
+    "TOTAL"
+   ]
+  },
+  {
+   "id": "TEL",
+   "label": "이동통신 2,500원",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "FIXED_PER_TX",
+    "amount": 2500
+   },
+   "targets": [
+    {
+     "category": "TELECOM_MOBILE",
+     "merchants": [],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "건당 5만원 이상 결제 시 (월 1회)",
+   "required_tiers": [
+    "T1a",
+    "T1b",
+    "T2",
+    "T3",
+    "T4"
+   ],
+   "conditions": {
+    "min_tx_amount": 50000
+   },
+   "counts": {
+    "per_month": 1
+   },
+   "limit_pools": [
+    "TOTAL"
+   ]
+  },
+  {
+   "id": "MOVIE",
+   "label": "CGV 4,000원",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "FIXED_PER_TX",
+    "amount": 4000
+   },
+   "targets": [
+    {
+     "category": "MOVIE",
+     "merchants": [
+      "CGV"
+     ],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "건당 1만원 이상 결제 시 (월 2회)",
+   "required_tiers": [
+    "T1a",
+    "T1b",
+    "T2",
+    "T3",
+    "T4"
+   ],
+   "conditions": {
+    "min_tx_amount": 10000
+   },
+   "counts": {
+    "per_month": 2
+   },
+   "limit_pools": [
+    "TOTAL"
+   ]
+  },
+  {
+   "id": "PARK",
+   "label": "놀이공원 15,000원",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "FIXED_PER_TX",
+    "amount": 15000
+   },
+   "targets": [
+    {
+     "category": "THEME_PARK",
+     "merchants": [
+      "에버랜드",
+      "롯데월드"
+     ],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "당 3만원 이용 결제 시 (월 1회)",
+   "required_tiers": [
+    "T1a",
+    "T1b",
+    "T2",
+    "T3",
+    "T4"
+   ],
+   "conditions": {
+    "min_tx_amount": 30000
+   },
+   "counts": {
+    "per_month": 1
+   },
+   "limit_pools": [
+    "TOTAL"
+   ]
+  },
+  {
+   "id": "KBP_OFF",
+   "label": "KB Pay 오프라인 +2%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.02
+   },
+   "targets": [
+    {
+     "category": "ALL_DOMESTIC",
+     "merchants": [],
+     "channel": "OFFLINE"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "오프라인 KB Pay 결제 시 2% 추가 할인",
+   "option_choices": [
+    "KBPAY"
+   ],
+   "required_tiers": [
+    "T1b",
+    "T2",
+    "T3",
+    "T4"
+   ],
+   "conditions": {
+    "payment_methods": {
+     "include": [
+      "KB_PAY"
+     ],
+     "exclude": []
+    }
+   },
+   "stacks_with_others": true,
+   "limit_pools": [
+    "KBP_OFF",
+    "TOTAL"
+   ]
+  },
+  {
+   "id": "KBP_ON",
+   "label": "KB Pay 온라인 +2%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.02
+   },
+   "targets": [
+    {
+     "category": "ONLINE_SHOPPING",
+     "merchants": [],
+     "channel": "ONLINE"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "온라인 KB Pay 결제 시 2% 추가 할인",
+   "option_choices": [
+    "KBPAY"
+   ],
+   "required_tiers": [
+    "T1b",
+    "T2",
+    "T3",
+    "T4"
+   ],
+   "conditions": {
+    "payment_methods": {
+     "include": [
+      "KB_PAY"
+     ],
+     "exclude": []
+    }
+   },
+   "stacks_with_others": true,
+   "limit_pools": [
+    "KBP_ON",
+    "TOTAL"
+   ]
+  },
+  {
+   "id": "GLB",
+   "label": "해외 +2%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.02
+   },
+   "targets": [
+    {
+     "category": "OVERSEAS",
+     "merchants": [],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "해외가맹점 결제 시 2% 추가 할인",
+   "option_choices": [
+    "GLOBAL"
+   ],
+   "required_tiers": [
+    "T1b",
+    "T2",
+    "T3",
+    "T4"
+   ],
+   "requires_overseas_card": true,
+   "limit_pools": [
+    "GLB",
+    "TOTAL"
+   ]
+  },
+  {
+   "id": "LOUNGE",
+   "label": "공항라운지 연 1회",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "FIXED_PER_PERIOD",
+    "amount": null
+   },
+   "targets": [
+    {
+     "category": "OVERSEAS",
+     "merchants": [],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "NOT_CALCULABLE",
+   "raw_text": "전 세계 공항라운지 연 1회 무료 제공(본인만)",
+   "option_choices": [
+    "GLOBAL"
+   ],
+   "required_tiers": [
+    "T1b",
+    "T2",
+    "T3",
+    "T4"
+   ],
+   "counts": {
+    "per_year": 1
+   }
+  }
+ ],
+ "unmodeled": [],
+ "review": {
+  "status": "REVIEWED",
+  "reviewer": "김경찬",
+  "notes": [
+   "이미지 PDF",
+   "일상 영역 한도는 '월 N만원 이용분까지'를 할인액으로 환산",
+   "(12/12, 설계 13장 34번) 정답지는 사람이 끝까지 옮기고 계산까지 확인한 카드라 검수 완료로 봄. card-data/cards/에 같은 파일로 올림"
+  ]
+ }
+}

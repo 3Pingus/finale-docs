@@ -28,9 +28,9 @@
 | `db/schema.sql` | **기준 DB 스키마** (PostgreSQL 16, 17테이블) |
 | `db/seed_common_code.sql` | 공통 코드 seed (INSERT만) |
 | `db/card_version_mapping.md` | 카드 JSON 필드 → `card_version` 칼럼 대응 (D4·I5 참고) |
-| `card-data/schema/` | 카드 JSON Schema v0.4(최신)·v0.3(정답지 형식), 변경 내용 |
-| `card-data/answer-key/` | 정답지 13장(LLM 추출 정확도 측정용), 정답지 없는 카드들의 조건 메모 |
-| `card-data/cards/` | 검수가 끝난 카드 JSON을 둘 곳 (I3·I4) |
+| `card-data/schema/` | 카드 JSON Schema v0.4.1(최신, `is_airline` 필수)·v0.4·v0.3(이전 형식), 변경 내용 |
+| `card-data/answer-key/` | 정답지 13장(LLM 추출 정확도 측정용, v0.4.1), 정답지 없는 카드들의 조건 메모 |
+| `card-data/cards/` | 검수가 끝난 카드 JSON (v0.4.1). 이 폴더만 DB에 적재. 지금은 정답지 13장 (I3·I4) |
 | `tools/calc/` | 참고용 Python 계산기와 예시 프로필 |
 | `infra/` | 인프라 셋업(`setup.md`), 팀원용 기술·흐름도(`list.md`), 구성도(`architecture.drawio.png`) |
 | `.github/` | PR 템플릿, CODEOWNERS |
@@ -106,8 +106,8 @@ git push origin design-v0.2.29
 
 ## 주의할 점
 
-1. **정답지 13장은 v0.3 형식이다.** v0.4 스키마로는 `shinhan-discount-plan-plus.json` 1장이 `PREV_MONTH_SPEND` 때문에 실패한다. 신한 처음도 v0.4 형식(`calc.basis`)으로 고쳐야 한다. I3에서 고친다.
-2. **`is_airline`은 아직 스키마와 정답지에 없다.** D4에서 v0.4 스키마에 필드를 추가하고 정답지에 값을 넣는다(13장 중 `samsung-mileage-platinum-skypass`만 `true`).
+1. **정답지 13장은 v0.4.1 형식이고 `card-data/cards/`에도 같은 파일이 있다(12/12).** 정답지를 고치면 `cards/`의 같은 파일도 같은 PR에서 고친다(설계 13장 34번). `answer-key/`는 LLM 정확도 측정 기준, `cards/`는 적재 대상이다. (이전: v0.3 형식이라 `shinhan-discount-plan-plus.json`이 v0.4 검증에 실패했음)
+2. **`is_airline`은 스키마 v0.4.1의 필수 필드다(12/12).** 13장 중 `samsung-mileage-platinum-skypass`만 `true`. 새 카드 JSON은 v0.4.1로 검증한다(`check-jsonschema --schemafile card-data/schema/card_benefit.schema.v0.4.1.json card-data/cards/*.json`).
 3. **환산값은 DB seed가 기준이다.** 12/10부터 모든 포인트·마일리지를 1원으로 환산한다. `db/seed_common_code.sql`, `tools/calc/reward_programs.json`, 카드 JSON의 `krw_value`가 모두 1.0이다.
 4. **계산기는 참고용이다.** 추천 엔진(I6)은 총정리 5장 규칙대로 Java로 새로 만든다.
    - 실행: `cd tools/calc && python3 scripts/calc.py ../../card-data/answer-key sample_profiles_v03.json out.json`

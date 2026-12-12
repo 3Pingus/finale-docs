@@ -1,9 +1,10 @@
 {
- "schema_version": "0.3",
+ "schema_version": "0.4.1",
  "card_id": "samsung-mileage-platinum-skypass",
  "issuer": "SAMSUNG",
  "name": "삼성카드 & MILEAGE PLATINUM (스카이패스)",
  "card_type": "CREDIT",
+ "is_airline": true,
  "source": {
   "doc_title": "삼성카드 & MILEAGE PLATINUM (스카이패스) 이용안내장",
   "url": null,
@@ -250,11 +251,13 @@
   }
  ],
  "review": {
-  "status": "DRAFT",
-  "reviewer": null,
+  "status": "REVIEWED",
+  "reviewer": "김경찬",
   "notes": [
    "마일리지는 원화 가치가 설명서에 없어 팀 가정값이 필요 → 추천 순위가 가정값에 따라 바뀜",
-   "PDF 텍스트 레이어가 다단 편집으로 섞임(옵션 표는 이미지로 재확인 권장)"
+   "PDF 텍스트 레이어가 다단 편집으로 섞임(옵션 표는 이미지로 재확인 권장)",
+   "(12/12, 스키마 v0.4.1) is_airline true: 기본 적립이 대한항공 스카이패스 마일리지뿐 (12/8~12/9 결정 기준)",
+   "(12/12, 설계 13장 34번) 정답지는 사람이 끝까지 옮기고 계산까지 확인한 카드라 검수 완료로 봄. card-data/cards/에 같은 파일로 올림"
   ]
  }
 }
