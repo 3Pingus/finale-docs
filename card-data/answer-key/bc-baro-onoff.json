@@ -1,9 +1,10 @@
 {
- "schema_version": "0.4",
+ "schema_version": "0.4.1",
  "card_id": "bc-baro-onoff",
  "issuer": "BC",
  "name": "BC 바로 온앤오프 카드",
  "card_type": "CREDIT",
+ "is_airline": false,
  "source": {
   "doc_title": "BC 바로 On&Off 상품안내장",
   "url": null,

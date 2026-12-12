@@ -1,0 +1,461 @@
+{
+ "schema_version": "0.4.1",
+ "card_id": "shinhan-mr-life",
+ "issuer": "SHINHAN",
+ "name": "신한카드 Mr.Life",
+ "card_type": "CREDIT",
+ "is_airline": false,
+ "source": {
+  "doc_title": "신한카드 Mr.Life 상품안내장",
+  "url": null,
+  "review_no": "제2026-C1a-09920호",
+  "review_date": "2026-07-01",
+  "doc_basis_date": null,
+  "launch_date": "2015-09-03",
+  "service_guarantee_years": 5
+ },
+ "annual_fee": [
+  {
+   "brand": "S&",
+   "overseas": true,
+   "total": 15000,
+   "base": 5000,
+   "affiliate": 10000,
+   "family_card": null
+  },
+  {
+   "brand": "VISA",
+   "overseas": true,
+   "total": 18000,
+   "base": 5000,
+   "affiliate": 13000,
+   "family_card": null
+  }
+ ],
+ "reward_units": [
+  {
+   "code": "KRW",
+   "krw_value": 1.0,
+   "basis": "청구할인",
+   "type": "KRW",
+   "program": null
+  }
+ ],
+ "prev_month_spend": {
+  "applies": true,
+  "basis": "전월 1일~말일 일시불+할부(신판)",
+  "excluded": [
+   "CASH_ADVANCE",
+   "CARD_LOAN",
+   "ANNUAL_FEE",
+   "FEES_INTEREST",
+   "GIFT_PREPAID_CARD",
+   "CANCELLED_TX"
+  ],
+  "excludes_benefited_tx": {
+   "enabled": false,
+   "benefit_ids": null
+  },
+  "new_member_grace": {
+   "until": "ISSUE_MONTH_PLUS_1",
+   "assumed_tier": "T1",
+   "note": "카드사용 등록월 익월말까지 30~50만원 구간 한도"
+  },
+  "raw_text": "장·단기 카드 대출/연회비/각종수수료/이자/기프트카드 구매금액/선불카드 충전금액/거래취소금액은 전월 이용금액에서 제외"
+ },
+ "tiers": [
+  {
+   "id": "T0",
+   "min": 1,
+   "max": 300000
+  },
+  {
+   "id": "T1",
+   "min": 300000,
+   "max": 500000
+  },
+  {
+   "id": "T2",
+   "min": 500000,
+   "max": 1000000
+  },
+  {
+   "id": "T3",
+   "min": 1000000,
+   "max": null
+  }
+ ],
+ "options": [],
+ "global_benefit_exclusions": [],
+ "stacking": {
+  "mode": "MAX_ONLY",
+  "raw_text": "설명서에 중복 규칙 명시 없음, 보수적 가정(영역 간 대상 겹침 없음)"
+ },
+ "limit_pools": [
+  {
+   "id": "BILL",
+   "label": "월납 할인한도",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "T1": 3000,
+    "T2": 7000,
+    "T3": 10000
+   }
+  },
+  {
+   "id": "TIME",
+   "label": "Time 할인한도",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "T1": 10000,
+    "T2": 20000,
+    "T3": 30000
+   }
+  },
+  {
+   "id": "WEEKEND",
+   "label": "주유/쇼핑 할인한도",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "T1": 3000,
+    "T2": 7000,
+    "T3": 10000
+   }
+  },
+  {
+   "id": "FUEL_AMT",
+   "label": "주유 월 승인금액 30만원까지",
+   "period": "MONTH",
+   "unit": "KRW",
+   "measure": "ELIGIBLE_AMOUNT",
+   "cap_by_tier": {
+    "*": 300000
+   }
+  }
+ ],
+ "benefits": [
+  {
+   "id": "BILL",
+   "label": "공과금 10% 할인",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.1
+   },
+   "targets": [
+    {
+     "category": "UTILITY_ELEC",
+     "merchants": [],
+     "channel": "ANY"
+    },
+    {
+     "category": "UTILITY_GAS",
+     "merchants": [],
+     "channel": "ANY"
+    },
+    {
+     "category": "TELECOM_MOBILE",
+     "merchants": [
+      "SKT",
+      "LG U+",
+      "KT"
+     ],
+     "channel": "ANY",
+     "exclusions_text": "인터넷/집전화/이동통신요금/결합상품 포함"
+    },
+    {
+     "category": "TELECOM_INTERNET",
+     "merchants": [
+      "SKT",
+      "LG U+",
+      "KT"
+     ],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "전기요금·도시가스요금·SKT/LG U+/KT 통신요금 일 1회, 1회 승인금액 5만원까지 10% 할인(1회 최대 5천원)",
+   "source_page": 2,
+   "service_group": "월납 할인",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "counts": {
+    "per_day": 1,
+    "scope": "PER_TARGET"
+   },
+   "per_tx": {
+    "max_eligible_amount": 50000,
+    "max_benefit": 5000
+   },
+   "limit_pools": [
+    "BILL"
+   ]
+  },
+  {
+   "id": "ALLDAY",
+   "label": "편의점·병원/약국·세탁비 10% 할인",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.1
+   },
+   "targets": [
+    {
+     "category": "CONVENIENCE",
+     "merchants": [],
+     "channel": "ANY"
+    },
+    {
+     "category": "HOSPITAL_PHARMACY",
+     "merchants": [],
+     "channel": "ANY",
+     "exclusions_text": "동물병원 제외, 치과·한의원 포함"
+    },
+    {
+     "category": "LAUNDRY",
+     "merchants": [],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "NEEDS_TX_DETAIL",
+   "raw_text": "구분 영역별 각각 일 1회/월 5회, 1회 승인금액 1만원까지 할인(1회 최대 1천원)",
+   "source_page": 2,
+   "service_group": "Time 할인(All Day)",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "counts": {
+    "per_day": 1,
+    "per_month": 5,
+    "scope": "PER_TARGET"
+   },
+   "per_tx": {
+    "max_eligible_amount": 10000,
+    "max_benefit": 1000
+   },
+   "limit_pools": [
+    "TIME"
+   ]
+  },
+  {
+   "id": "NIGHT",
+   "label": "오후 9시~오전 9시 온라인쇼핑·택시·식음료 10% 할인",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.1
+   },
+   "targets": [
+    {
+     "category": "ONLINE_SHOPPING",
+     "merchants": [
+      "옥션",
+      "G마켓",
+      "AK몰",
+      "11번가",
+      "티켓몬스터",
+      "롯데홈쇼핑",
+      "쿠팡"
+     ],
+     "channel": "ONLINE_OFFICIAL"
+    },
+    {
+     "category": "TAXI",
+     "merchants": [],
+     "channel": "ANY",
+     "exclusions_text": "후불교통/비교통 카드 모두 적용"
+    },
+    {
+     "category": "RESTAURANT",
+     "merchants": [],
+     "channel": "ANY",
+     "exclusions_text": "한식·양식·일식·중식·뷔페·일반대중음식점·패스트푸드"
+    },
+    {
+     "category": "CAFE",
+     "merchants": [
+      "커피전문점 업종"
+     ],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "NEEDS_TX_DETAIL",
+   "raw_text": "승인시간 오후 9시~오전 9시, 구분 영역별 각각 일 1회/월 10회, 1회 승인금액 1만원까지 할인(1회 최대 1천원)",
+   "source_page": 2,
+   "service_group": "Time 할인(Night)",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "conditions": {
+    "time_window": {
+     "start": "21:00",
+     "end": "09:00"
+    }
+   },
+   "counts": {
+    "per_day": 1,
+    "per_month": 10,
+    "scope": "PER_TARGET"
+   },
+   "per_tx": {
+    "max_eligible_amount": 10000,
+    "max_benefit": 1000
+   },
+   "limit_pools": [
+    "TIME"
+   ]
+  },
+  {
+   "id": "WEEKEND_MART",
+   "label": "주말 할인마트 10% 할인",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.1
+   },
+   "targets": [
+    {
+     "category": "MART",
+     "merchants": [
+      "이마트",
+      "롯데마트",
+      "홈플러스"
+     ],
+     "channel": "ANY",
+     "exclusions_text": "기업형 슈퍼마켓/온라인몰 포함, 상품권 제외"
+    }
+   ],
+   "evaluability": "NEEDS_TX_DETAIL",
+   "raw_text": "토·일요일 일 1회, 1회 승인금액 5만원까지 할인(1회 최대 5천원)",
+   "source_page": 2,
+   "service_group": "주말 할인",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "conditions": {
+    "days_of_week": [
+     "SAT",
+     "SUN"
+    ]
+   },
+   "counts": {
+    "per_day": 1
+   },
+   "per_tx": {
+    "max_eligible_amount": 50000,
+    "max_benefit": 5000
+   },
+   "limit_pools": [
+    "WEEKEND"
+   ]
+  },
+  {
+   "id": "WEEKEND_FUEL",
+   "label": "주말 주유소 리터당 60원 할인",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PER_LITER",
+    "amount": 60
+   },
+   "targets": [
+    {
+     "category": "FUEL",
+     "merchants": [
+      "SK에너지",
+      "GS칼텍스",
+      "에이치디현대오일뱅크",
+      "S-Oil"
+     ],
+     "channel": "ANY",
+     "exclusions_text": "휘발유·등유·경유(LPG 제외)"
+    }
+   ],
+   "evaluability": "NEEDS_TX_DETAIL",
+   "raw_text": "토·일요일 일 1회, 1회 승인금액 10만원까지, 월 승인금액 30만원까지 리터당 60원",
+   "source_page": 2,
+   "service_group": "주말 할인",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "conditions": {
+    "days_of_week": [
+     "SAT",
+     "SUN"
+    ]
+   },
+   "counts": {
+    "per_day": 1
+   },
+   "per_tx": {
+    "max_eligible_amount": 100000,
+    "max_benefit": null
+   },
+   "limit_pools": [
+    "WEEKEND",
+    "FUEL_AMT"
+   ]
+  },
+  {
+   "id": "INTAKE",
+   "label": "인테이크몰 20% 할인",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.2
+   },
+   "targets": [
+    {
+     "category": "HEALTH_FOOD_DELIVERY",
+     "merchants": [
+      "인테이크(shopintake.com)"
+     ],
+     "channel": "ONLINE_OFFICIAL"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "전월 신판이용금액 유실적 고객 대상 20% 할인(월 4회), 신규 회원은 실적 무관",
+   "source_page": 2,
+   "service_group": "특화 서비스",
+   "required_tiers": [
+    "T0",
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "counts": {
+    "per_month": 4
+   }
+  }
+ ],
+ "unmodeled": [],
+ "review": {
+  "status": "REVIEWED",
+  "reviewer": "김경찬",
+  "notes": [
+   "원문 PDF 텍스트 레이어가 2단 편집으로 섞이고 서비스 표가 빠짐 → 페이지 이미지로 읽어 옮김",
+   "공과금 '일 1회'가 업종별인지 통합인지 원문이 모호 → PER_TARGET로 해석, 검수 필요",
+   "12/12 설계 13장 27번 검수 규칙: 중복 규칙 근거가 없어 stacking.mode ADDITIVE → MAX_ONLY(보수적 가정). 혜택 대상 업종이 서로 겹치지 않아 계산 결과는 같음",
+   "(12/12, 설계 13장 34번) 정답지는 사람이 끝까지 옮기고 계산까지 확인한 카드라 검수 완료로 봄. card-data/cards/에 같은 파일로 올림"
+  ]
+ }
+}

@@ -1,9 +1,10 @@
 {
- "schema_version": "0.4",
+ "schema_version": "0.4.1",
  "card_id": "woori-wibee-travel-check",
  "issuer": "WOORI",
  "name": "위비트래블 체크카드",
  "card_type": "CHECK",
+ "is_airline": false,
  "source": {
   "doc_title": "위비트래블 체크카드 상품안내장",
   "url": null,

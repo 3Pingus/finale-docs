@@ -1,9 +1,10 @@
 {
- "schema_version": "0.4",
+ "schema_version": "0.4.1",
  "card_id": "kb-nori2-check",
  "issuer": "KB",
  "name": "KB국민 노리2 체크카드",
  "card_type": "CHECK",
+ "is_airline": false,
  "source": {
   "doc_title": "KB국민 노리2 체크카드 상품설명서",
   "url": "https://img2.kbcard.com/obj/card/download/07964__prdctOpmn_20260716.pdf",

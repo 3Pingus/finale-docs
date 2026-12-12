@@ -1,9 +1,10 @@
 {
- "schema_version": "0.4",
+ "schema_version": "0.4.1",
  "card_id": "shinhan-cheoeum",
  "issuer": "SHINHAN",
  "name": "신한카드 처음",
  "card_type": "CREDIT",
+ "is_airline": false,
  "source": {
   "doc_title": "신한카드 처음 상품안내장",
   "url": null,
@@ -507,7 +508,7 @@
   "notes": [
    "계획소비 T2·T3 금액(5,500P)은 설정 500P+달성 5,000P 합산으로 해석, T1은 원문대로 최대 3천P",
    "소비관리 보너스는 프로필 입력이 아니라 사용자 행동에 달려 있음 → USER_ACTION으로 따로 표시",
-   "(12/12, 스키마 v0.4) 계획소비 적립: 이번 달 이용금액 기준이라 calc.basis CURRENT_MONTH_TOTAL. 대상은 원문 '이번 달 이용금액' 그대로 ALL 유지",
+   "(12/12, 스키마 v0.4·v0.4.1) 계획소비 적립: 이번 달 이용금액 기준이라 calc.basis CURRENT_MONTH_TOTAL. 대상은 원문 '이번 달 이용금액' 그대로 ALL 유지",
    "(12/12, 설계 13장 34번) 정답지는 사람이 끝까지 옮기고 계산까지 확인한 카드라 검수 완료로 봄. card-data/cards/에 같은 파일로 올림"
   ]
  }

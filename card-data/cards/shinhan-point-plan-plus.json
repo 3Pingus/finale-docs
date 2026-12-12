@@ -1,0 +1,431 @@
+{
+ "schema_version": "0.4.1",
+ "card_id": "shinhan-point-plan-plus",
+ "issuer": "SHINHAN",
+ "name": "신한카드 Point Plan+",
+ "card_type": "CREDIT",
+ "is_airline": false,
+ "source": {
+  "doc_title": "신한카드 Point Plan+ 상품안내장",
+  "url": null,
+  "review_no": "제2024-C1a-07648호",
+  "review_date": "2024-07-01",
+  "doc_basis_date": null,
+  "launch_date": "2024-06-20",
+  "service_guarantee_years": 3
+ },
+ "annual_fee": [
+  {
+   "brand": "LOCAL",
+   "overseas": false,
+   "total": 30000,
+   "base": 7000,
+   "affiliate": 23000,
+   "family_card": null
+  },
+  {
+   "brand": "VISA",
+   "overseas": true,
+   "total": 33000,
+   "base": 7000,
+   "affiliate": 26000,
+   "family_card": null
+  }
+ ],
+ "reward_units": [
+  {
+   "code": "MYSHINHAN_P",
+   "krw_value": 1.0,
+   "basis": "마이신한포인트 1P=1원",
+   "type": "POINT",
+   "program": "MY_SHINHAN_POINT"
+  }
+ ],
+ "prev_month_spend": {
+  "applies": true,
+  "basis": "전월 1일~말일 일시불+할부",
+  "excluded": [
+   "CASH_ADVANCE",
+   "CARD_LOAN",
+   "ANNUAL_FEE",
+   "FEES_INTEREST",
+   "GIFT_PREPAID_CARD",
+   "VOUCHER_E_MONEY",
+   "TAX",
+   "APT_FEE",
+   "CANCELLED_TX"
+  ],
+  "excludes_benefited_tx": {
+   "enabled": false,
+   "benefit_ids": null
+  },
+  "new_member_grace": null
+ },
+ "tiers": [
+  {
+   "id": "T0",
+   "min": 0,
+   "max": 400000
+  },
+  {
+   "id": "T1",
+   "min": 400000,
+   "max": 800000
+  },
+  {
+   "id": "T2",
+   "min": 800000,
+   "max": 1200000
+  },
+  {
+   "id": "T3",
+   "min": 1200000,
+   "max": null
+  }
+ ],
+ "options": [],
+ "global_benefit_exclusions": [
+  "INTEREST_FREE_INSTALLMENT",
+  "POINT_PAID_PORTION"
+ ],
+ "stacking": {
+  "mode": "ADDITIVE",
+  "raw_text": "공과금·통신·OTT 결제는 일상 생활비 적립 제외"
+ },
+ "limit_pools": [
+  {
+   "id": "DAILY",
+   "label": "일상 생활비",
+   "period": "MONTH",
+   "unit": "MYSHINHAN_P",
+   "cap_by_tier": {
+    "T1": 10000,
+    "T2": 30000,
+    "T3": 50000
+   },
+   "cap_by_month": {
+    "5": {
+     "T1": 20000,
+     "T2": 40000,
+     "T3": 60000
+    },
+    "12": {
+     "T1": 20000,
+     "T2": 40000,
+     "T3": 60000
+    }
+   }
+  },
+  {
+   "id": "WEEKEND",
+   "label": "주말 외식비",
+   "period": "MONTH",
+   "unit": "MYSHINHAN_P",
+   "cap_by_tier": {
+    "T0": 2000,
+    "T1": 5000,
+    "T2": 5000,
+    "T3": 5000
+   }
+  },
+  {
+   "id": "AUTO_UTIL",
+   "label": "자동납부 가스·전기",
+   "period": "MONTH",
+   "unit": "MYSHINHAN_P",
+   "cap_by_tier": {
+    "T1": 5000,
+    "T2": 5000,
+    "T3": 5000
+   }
+  },
+  {
+   "id": "AUTO_TEL",
+   "label": "자동납부 통신",
+   "period": "MONTH",
+   "unit": "MYSHINHAN_P",
+   "cap_by_tier": {
+    "T1": 5000,
+    "T2": 5000,
+    "T3": 5000
+   }
+  },
+  {
+   "id": "OTT",
+   "label": "OTT",
+   "period": "MONTH",
+   "unit": "MYSHINHAN_P",
+   "cap_by_tier": {
+    "T1": 1000,
+    "T2": 2000,
+    "T3": 2000
+   }
+  }
+ ],
+ "benefits": [
+  {
+   "id": "DOM",
+   "label": "국내 건당 금액별 0.7~3%",
+   "kind": "POINT",
+   "unit": "MYSHINHAN_P",
+   "calc": {
+    "method": "RATE_BY_TX_AMOUNT",
+    "bands": [
+     {
+      "min": 0,
+      "max": 30000,
+      "rate": 0.007
+     },
+     {
+      "min": 30000,
+      "max": 100000,
+      "rate": 0.01
+     },
+     {
+      "min": 100000,
+      "max": 300000,
+      "rate": 0.015
+     },
+     {
+      "min": 300000,
+      "max": 1000000,
+      "rate": 0.02
+     },
+     {
+      "min": 1000000,
+      "max": null,
+      "rate": 0.03
+     }
+    ]
+   },
+   "targets": [
+    {
+     "category": "ALL_DOMESTIC",
+     "merchants": [],
+     "channel": "ANY",
+     "exclusions_text": "도시가스·전기·이동통신·OTT 결제는 제외"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "건당 결제금액별 0.7~3% 포인트 적립",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "limit_pools": [
+    "DAILY"
+   ]
+  },
+  {
+   "id": "SOL",
+   "label": "SOL페이 결제 +0.5%",
+   "kind": "POINT",
+   "unit": "MYSHINHAN_P",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.005
+   },
+   "targets": [
+    {
+     "category": "ALL_DOMESTIC",
+     "merchants": [],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "신한 SOL페이 결제 시 0.5% 포인트 추가 적립",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "conditions": {
+    "payment_methods": {
+     "include": [
+      "SOL_PAY"
+     ],
+     "exclude": []
+    }
+   },
+   "limit_pools": [
+    "DAILY"
+   ],
+   "stacks_with_others": true
+  },
+  {
+   "id": "OVS",
+   "label": "해외 1%",
+   "kind": "POINT",
+   "unit": "MYSHINHAN_P",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.01
+   },
+   "targets": [
+    {
+     "category": "OVERSEAS",
+     "merchants": [],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "해외 결제금액 1% 포인트 적립",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "requires_overseas_card": true,
+   "limit_pools": [
+    "DAILY"
+   ]
+  },
+  {
+   "id": "WEEKEND",
+   "label": "주말 음식점·배달앱 건당 2만↑ 1천P",
+   "kind": "POINT",
+   "unit": "MYSHINHAN_P",
+   "calc": {
+    "method": "FIXED_PER_TX",
+    "amount": 1000
+   },
+   "targets": [
+    {
+     "category": "RESTAURANT",
+     "merchants": [],
+     "channel": "ANY"
+    },
+    {
+     "category": "DELIVERY_APP",
+     "merchants": [],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "주말(토/일) 음식점/배달앱 건당 2만원 이상 결제 시 1천 포인트",
+   "required_tiers": null,
+   "conditions": {
+    "days_of_week": [
+     "SAT",
+     "SUN"
+    ],
+    "min_tx_amount": 20000
+   },
+   "limit_pools": [
+    "WEEKEND"
+   ],
+   "stacks_with_others": true
+  },
+  {
+   "id": "AUTO_UTIL",
+   "label": "가스·전기 자동납부 2만원당 1천P",
+   "kind": "POINT",
+   "unit": "MYSHINHAN_P",
+   "calc": {
+    "method": "PER_UNIT_AMOUNT",
+    "amount": 1000,
+    "per_amount": 20000
+   },
+   "targets": [
+    {
+     "category": "UTILITY_GAS",
+     "merchants": [],
+     "channel": "AUTOPAY"
+    },
+    {
+     "category": "UTILITY_ELEC",
+     "merchants": [],
+     "channel": "AUTOPAY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "도시가스/전기요금 2만원당 1천 포인트",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "conditions": {
+    "billing_type": [
+     "AUTOPAY_BILL"
+    ]
+   },
+   "limit_pools": [
+    "AUTO_UTIL"
+   ]
+  },
+  {
+   "id": "AUTO_TEL",
+   "label": "통신 자동납부 2만원당 1천P",
+   "kind": "POINT",
+   "unit": "MYSHINHAN_P",
+   "calc": {
+    "method": "PER_UNIT_AMOUNT",
+    "amount": 1000,
+    "per_amount": 20000
+   },
+   "targets": [
+    {
+     "category": "TELECOM_MOBILE",
+     "merchants": [],
+     "channel": "AUTOPAY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "이동통신요금 2만원당 1천 포인트",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "conditions": {
+    "billing_type": [
+     "AUTOPAY_BILL"
+    ]
+   },
+   "limit_pools": [
+    "AUTO_TEL"
+   ]
+  },
+  {
+   "id": "OTT",
+   "label": "OTT 최대 2천P",
+   "kind": "POINT",
+   "unit": "MYSHINHAN_P",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 1.0
+   },
+   "targets": [
+    {
+     "category": "DIGITAL_SUBSCRIPTION",
+     "merchants": [
+      "넷플릭스",
+      "유튜브 프리미엄",
+      "티빙"
+     ],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "넷플릭스/유튜브 프리미엄/티빙 최대 2천 포인트",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "limit_pools": [
+    "OTT"
+   ]
+  }
+ ],
+ "unmodeled": [],
+ "review": {
+  "status": "REVIEWED",
+  "reviewer": "김경찬",
+  "notes": [
+   "(12/12, 설계 13장 34번) 정답지는 사람이 끝까지 옮기고 계산까지 확인한 카드라 검수 완료로 봄. card-data/cards/에 같은 파일로 올림"
+  ]
+ }
+}

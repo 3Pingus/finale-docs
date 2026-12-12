@@ -1,0 +1,191 @@
+{
+ "schema_version": "0.4.1",
+ "card_id": "hyundai-zero-up-discount",
+ "issuer": "HYUNDAI",
+ "name": "현대카드 ZERO Up(할인형)",
+ "card_type": "CREDIT",
+ "is_airline": false,
+ "source": {
+  "doc_title": "현대카드 ZERO Up(할인형) 가이드북",
+  "url": "https://www.hyundaicard.com/cpc/cr/CPCCR0201_01.hc?cardWcd=ZRUP",
+  "review_no": "제2026-C1a-07700호",
+  "review_date": "2026-05-27",
+  "doc_basis_date": "2026-06",
+  "launch_date": "2025-04-11",
+  "service_guarantee_years": 3
+ },
+ "annual_fee": [
+  {
+   "brand": "VISA/AMEX/LOCAL",
+   "overseas": true,
+   "total": 30000,
+   "base": 10000,
+   "affiliate": 20000,
+   "family_card": 10000
+  }
+ ],
+ "reward_units": [
+  {
+   "code": "KRW",
+   "krw_value": 1.0,
+   "basis": "청구할인",
+   "type": "KRW",
+   "program": null
+  }
+ ],
+ "prev_month_spend": {
+  "applies": false,
+  "basis": null,
+  "excluded": [],
+  "excludes_benefited_tx": {
+   "enabled": false,
+   "benefit_ids": null
+  },
+  "new_member_grace": null,
+  "raw_text": "실적 조건 및 할인 한도 없음"
+ },
+ "tiers": [],
+ "options": [],
+ "global_benefit_exclusions": [
+  "CARD_LOAN",
+  "CASH_ADVANCE",
+  "ANNUAL_FEE",
+  "FEES_INTEREST",
+  "BRAND_FEE",
+  "TAX",
+  "PUBLIC_DUES",
+  "WATER",
+  "UTILITY_ELEC",
+  "UTILITY_GAS",
+  "APT_FEE",
+  "AUTOPAY_FEE",
+  "TUITION_SCHOOL",
+  "KINDERGARTEN",
+  "TUITION_UNIV",
+  "VOUCHER_E_MONEY",
+  "GIFT_PREPAID_CARD",
+  "SOCIAL_INSURANCE",
+  "HIGHWAY_TOLL",
+  "EXPRESS_BUS",
+  "BENEFITED_TX",
+  "INTEREST_FREE_INSTALLMENT",
+  "TV_FEE",
+  "RENT"
+ ],
+ "stacking": {
+  "mode": "PRIORITY",
+  "raw_text": "추가 혜택 가맹점 이용 시 추가 혜택 우선 적용되며 기본 혜택과 중복 적용되지 않음"
+ },
+ "limit_pools": [],
+ "benefits": [
+  {
+   "id": "BASE",
+   "label": "국내외 가맹점 0.8%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.008
+   },
+   "targets": [
+    {
+     "category": "ALL",
+     "merchants": [],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "실적·한도 제한 없이 국내외 가맹점 0.8% 청구 할인",
+   "source_page": 4
+  },
+  {
+   "id": "PLUS",
+   "label": "10만원 이상 결제 시 1.6%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.016
+   },
+   "targets": [
+    {
+     "category": "ONLINE_SHOPPING",
+     "merchants": [
+      "네이버플러스 스토어",
+      "쿠팡",
+      "SSG.COM",
+      "G마켓",
+      "옥션"
+     ],
+     "channel": "ONLINE_OFFICIAL",
+     "exclusions_text": "쿠팡이츠 제외"
+    },
+    {
+     "category": "MART",
+     "merchants": [
+      "이마트",
+      "농협하나로마트",
+      "롯데마트"
+     ],
+     "channel": "OFFLINE",
+     "exclusions_text": "SSM·주차장·문화센터·임대매장 제외"
+    },
+    {
+     "category": "EDU_ACADEMY",
+     "merchants": [
+      "학원/유치원 업종"
+     ],
+     "channel": "ANY"
+    },
+    {
+     "category": "FUEL",
+     "merchants": [
+      "주유 업종"
+     ],
+     "channel": "ANY",
+     "exclusions_text": "LPG·수소·전기차 충전소 제외"
+    },
+    {
+     "category": "TELECOM_MOBILE",
+     "merchants": [
+      "SKT",
+      "KT",
+      "LG U+"
+     ],
+     "channel": "AUTOPAY",
+     "exclusions_text": "비정기 결제·알뜰폰·결합상품 제외"
+    }
+   ],
+   "evaluability": "NEEDS_TX_DETAIL",
+   "raw_text": "온라인몰·대형마트·교육·주유·이동통신 요금 10만원 이상 단일 결제 시 1.6%(국내 가맹점 한정)",
+   "source_page": 4,
+   "conditions": {
+    "min_tx_amount": 100000
+   },
+   "precedence": 1,
+   "overrides": [
+    "BASE"
+   ]
+  }
+ ],
+ "unmodeled": [
+  {
+   "label": "긴급할인/M 긴급적립(선지급 포인트 서비스)",
+   "reason": "할인이 아니라 상환해야 하는 부채 — 혜택 계산에서 제외",
+   "raw_text": "최대 50만, 24개월 상환"
+  },
+  {
+   "label": "메탈 플레이트",
+   "reason": "혜택 아님(발급 수수료 10만원)",
+   "raw_text": null
+  }
+ ],
+ "review": {
+  "status": "REVIEWED",
+  "reviewer": "김경찬",
+  "notes": [
+   "10만원 이상 '단일 결제' 조건 → 업종별 결제 건수·금액 분포가 있어야 계산 가능",
+   "(12/12, 설계 13장 34번) 정답지는 사람이 끝까지 옮기고 계산까지 확인한 카드라 검수 완료로 봄. card-data/cards/에 같은 파일로 올림"
+  ]
+ }
+}
