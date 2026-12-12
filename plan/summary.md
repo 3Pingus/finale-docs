@@ -400,7 +400,7 @@
 
 | 문서 | 위치 |
 |:---|:---|
-| 카드 추천 프로세스 및 혜택 계산 설계 v0.2.20 (세부 규칙·예시) | `plan/design.md` |
+| 카드 추천 프로세스 및 혜택 계산 설계 v0.2.21 (세부 규칙·예시) | `plan/design.md` |
 | 위 문서 변경 내역 | `plan/design-changelog.md` |
 | 팀원 초안 원본 (v0.1) | `plan/original/v0.1.md` |
 | 2~5단계 작업 배분 12/6 제안 원본 (기록용, 9장이 최신이고 세부 범위도 9.5에 통합) | `plan/original/stage2-5_assignment_1206.md` |
