@@ -139,3 +139,11 @@
 
 - 7번 입력 금액 상한을 DB에서도 막음: `profile.month_spend`·`profile_spend.pay_amount`에 1억 원 이하 CHECK(`CK_profile_month_spend_max`, `CK_profile_spend_amount_max`) → 3.4, 8.5, 13장. `erd/finale_mvp_pg16_full_v2.sql`에 추가하고 PG16에서 검증(1억은 통과, 1억 1원은 거부)
 - 이유: 프론트·서버 400 검증을 거치지 않은 적재·이관에도 같은 규칙이 걸리도록, `card_benefit` CHECK처럼 DB를 마지막 방어선으로 둠
+
+## v0.2.18 (12/12 팀 결정)
+
+- 18번 추천 조건 저장 위치: 와이어프레임 ①-3의 추천 조건(신용/체크/전체, 연회비 조건, 기타 필터)을 저장할 칼럼이 어느 테이블에도 없었음 → `recommendation`에 `card_type`(CREDIT/CHECK/ALL, 기본 ALL), `no_annual_fee_only`(boolean, 기본 false), `extra_filters`(JSONB 객체, 기본 `{}`) 추가 → 2장, 3.8(신설), 8.1, 8.5, 10장, 13장
+  - 이유: `profile`은 재사용하는 사람 정보이고 조건은 요청마다 바뀜. 결과(`recommendation_item`)가 그 조건으로 걸러지므로 같은 행에 있어야 재현 가능. `mode`와 같은 성격. 조건 재사용·프리셋 요구가 없어 별도 조건 테이블은 두지 않음
+  - `db/schema.sql`에 칼럼·COMMENT·CHECK(`CK_recommendation_card_type`, `CK_recommendation_extra_filters`) 추가, PG16에서 검증(기본값 ALL/false/{}, `DEBIT`·`[]`·NULL 거부, 17테이블 유지)
+- 19번 연회비 조건: "상관없음 / 1만 / 3만 / 5만 원" 선택지 → "연회비 없는 카드만" 온오프 토글(MVP 최소 범위). 필터이며 정렬 기준이 아님 → 2장, 3.8, 5.1, 12장, 13장
+  - "연회비 0원"은 6.3의 적용 연회비(브랜드별 최댓값) 기준, 연회비 미확인 카드는 토글을 켜면 제외

@@ -10,6 +10,8 @@
 --           (예외: card.card_id 문자열 슬러그, profile.profile_id UUID, 공통 코드 문자열 PK — 기존 결정 유지)
 --        ③ card_benefit CHECK 제약 (허용값, kind·unit_type 짝, 원화 ↔ reward_program_code, rule 형태)
 --   [12/10] profile.month_spend·profile_spend.pay_amount 1억 원 이하 CHECK 추가 (입력 상한, 13장 7번)
+--   [12/12] recommendation에 추천 조건 칼럼 추가: card_type(CREDIT/CHECK/ALL), no_annual_fee_only(연회비 없는 카드만 토글),
+--           extra_filters(기타 필터 JSONB, 값 미확정) (설계 문서 3.8, 13장 18·19번)
 --   공통 코드 seed는 C_common_code_ddl_v0.4.sql (12/10: 모든 포인트·마일리지 1:1, SKYPASS도 1.0)
 -- ERDCloud는 시각화용(12/9 결정). 이 파일이 기준 스키마이고, erdcloud_import_with_relations.sql은 12/6 기준이라 v2 변경이 없음
 --   (12/10 이전 문구: "ERDCloud 가져오기에는 erdcloud_import_with_relations.sql 을 쓸 것 (v2 변경은 아직 그 파일에 없음)")
@@ -101,12 +103,21 @@ CREATE TABLE "recommendation" (
 	"recommendation_id"	bigint		NOT NULL,
 	"request_time"	timestamptz		NOT NULL,
 	"mode"	varchar(10)	DEFAULT 'SIMPLE'	NOT NULL,
+	"card_type"	varchar(10)	DEFAULT 'ALL'	NOT NULL,
+	"no_annual_fee_only"	boolean	DEFAULT false	NOT NULL,
+	"extra_filters"	jsonb	DEFAULT '{}'::jsonb	NOT NULL,
 	"profile_id"	uuid		NOT NULL
 );
 
 COMMENT ON COLUMN "recommendation"."recommendation_id" IS '추천 ID (bigint IDENTITY)';
 
 COMMENT ON COLUMN "recommendation"."mode" IS '추천 모드: SIMPLE(간편) / DETAILED(상세). include_reward는 list_type으로 대체되어 삭제';
+
+COMMENT ON COLUMN "recommendation"."card_type" IS '추천 조건(12/12): 카드 종류 필터 CREDIT(신용) / CHECK(체크) / ALL(전체, 기본값)';
+
+COMMENT ON COLUMN "recommendation"."no_annual_fee_only" IS '추천 조건(12/12): true = 연회비 0원 카드만(적용 연회비 기준, 미확인 카드 제외), false = 연회비 있는 카드도 포함(기본값). 필터이며 정렬 기준 아님. 이전 와이어프레임의 상관없음/1만/3만/5만원 선택지를 대체';
+
+COMMENT ON COLUMN "recommendation"."extra_filters" IS '추천 조건(12/12): 기타 필터. 값이 정해지지 않아 JSON 객체로 두고, 확정되면 칼럼으로 승격. 기본값 {}';
 
 CREATE TABLE "recommendation_item" (
 	"item_id"	bigint		NOT NULL,
@@ -462,6 +473,8 @@ ALTER TABLE "profile_spend" ADD CONSTRAINT "CK_profile_spend_amount_max" CHECK (
 ALTER TABLE "recommendation_item" ADD CONSTRAINT "CK_recommendation_item_rank" CHECK ("rank_order" >= 1);
 -- v2 (12/8~12/9 확정 변경)
 ALTER TABLE "recommendation" ADD CONSTRAINT "CK_recommendation_mode" CHECK ("mode" IN ('SIMPLE', 'DETAILED'));
+ALTER TABLE "recommendation" ADD CONSTRAINT "CK_recommendation_card_type" CHECK ("card_type" IN ('CREDIT', 'CHECK', 'ALL'));
+ALTER TABLE "recommendation" ADD CONSTRAINT "CK_recommendation_extra_filters" CHECK (jsonb_typeof("extra_filters") = 'object');
 ALTER TABLE "recommendation_item" ADD CONSTRAINT "CK_recommendation_item_list_type" CHECK ("list_type" IN ('GENERAL_WITH_REWARD', 'GENERAL_CASH_ONLY', 'AIRLINE'));
 ALTER TABLE "recommendation_item" ADD CONSTRAINT "CK_recommendation_item_amounts" CHECK ("krw_benefit" >= 0 AND "reward_benefit" >= 0 AND "annual_fee_applied" >= 0);
 -- result_benefit은 목록 기준과 맞아야 함 (원화만 목록이면 원화 합계, 나머지는 원화 + 환산 합계)
