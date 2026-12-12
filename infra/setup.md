@@ -16,7 +16,7 @@
 - `v1.5` (12/11): 가독성 개편 (목차 추가, 긴 표 분리, 중복 문구 정리, 파일명 `setup.md` 고정)
 - `v1.6` (12/11): 설명 문장을 자연스러운 한국어로 전면 다듬기
 - `v1.7` (12/12): 최신 `main`(설계 v0.2.28·seed v0.5) 반영 — 비회원 90일 보관(조회 포함 연장), 매일 03:00 KST 인프라 cron 파기 및 파기 전용 DB 계정(`purge_*`) 추가
-- `v1.8` (12/12, 팀장 쪽 수정): `finale-docs` README 규칙과 맞춤 — 브랜치 접두어 4개(`docs/`·`schema/`·`data/`·`tools/`), API 명세 위치 `api/` 확정, LLM 추출 스크립트 위치 `tools/extract/`(README 위치표 추가). 카드 검수·적재 경로 확정 반영(DRAFT는 저장소·DB 밖, 설계 13장 33번)
+- `v1.8` (12/12, 팀장 쪽 수정): `finale-docs` README 규칙과 맞춤 — 브랜치 접두어 4개(`docs/`·`schema/`·`data/`·`tools/`), API 명세 위치 `api/` 확정, LLM 추출 스크립트 위치 `tools/extract/`(README 위치표 추가). 카드 검수·적재 경로 확정 반영(DRAFT는 저장소·DB 밖, 설계 13장 33번), 4.8 ①②(`source_hash`, `current_version_id` NULL 제외) 확정(34번)
 
 </details>
 
@@ -838,8 +838,8 @@ LLM 추출 결과(검수 전, `DRAFT`)는 `card-data/cards/`에 넣지 않는다
 
 | # | 내용 | 제안 | 결정 |
 |:-:|:---|:---|:---|
-| ① | 멱등 판단에 쓸 칼럼이 없다. `card_version.extracted_json`은 LLM 원본(정확도 측정용)이라 검수 후 JSON과 다르다 | `card_version`에 `source_hash text`(검수 JSON을 정규화한 SHA-256)를 추가하는 `V3` 마이그레이션. 적재기는 현재 버전의 해시와 비교 | I5 설계 때 강석경과 **[미정]** |
-| ② | `card`에 사용 여부(`is_active`) 칼럼이 없다. `card_issuer`·`category`·`payment_method`에는 있다 | DDL 변경 없이 **`card.current_version_id = NULL`이면 추천 제외**로 약속(추천 엔진도 이 조건으로 거름). 칼럼이 낫다고 보면 `V3`에 `card.is_active` 추가 | I5·I6 설계 때 강석경과 **[미정]** |
+| ① | 멱등 판단에 쓸 칼럼이 없다. `card_version.extracted_json`은 LLM 원본(정확도 측정용)이라 검수 후 JSON과 다르다 | `card_version`에 `source_hash text`(검수 JSON을 정규화한 SHA-256)를 추가하는 `V3` 마이그레이션. 적재기는 현재 버전의 해시와 비교 | **12/12 확정** (설계 13장 34번, `db/schema.sql`에 반영: `V1`에 포함) |
+| ② | `card`에 사용 여부(`is_active`) 칼럼이 없다. `card_issuer`·`category`·`payment_method`에는 있다 | DDL 변경 없이 **`card.current_version_id = NULL`이면 추천 제외**로 약속(추천 엔진도 이 조건으로 거름). 칼럼이 낫다고 보면 `V3`에 `card.is_active` 추가 | **12/12 확정** (설계 13장 34번, 칼럼 추가 없음) |
 | ③ | `card`와 `card_version`이 서로 참조한다(`card.current_version_id` ↔ `card_version.card_id`) | 새 카드는 `card`를 `current_version_id = NULL`로 넣고 → `card_version` 넣고 → `card.current_version_id` 갱신 (`finale-docs` `db/card_version_mapping.md`와 같음) | 확정 사항 정리 |
 | ④ | 대리키가 `GENERATED ALWAYS AS IDENTITY`, `recommendation_item.net_benefit`은 생성 칼럼 | 적재기·MyBatis INSERT에서 빼고 `useGeneratedKeys`로 새 ID를 받는다(총정리 8.3) | 확정 사항 정리 |
 | ⑤ | `card_version.review_status`는 `DRAFT`/`REVIEWED`, `card.current_version_id`는 REVIEWED 행만 가리켜야 함(서버 검사) | `card-data/cards/`의 JSON은 CI에서 `review.status = REVIEWED`를 확인(4.2)하고, 적재기는 `review_status`·`reviewer`·`reviewed_at`·`review_notes`를 채운다 | 확정 사항 정리 |
@@ -1154,8 +1154,6 @@ jobs:
 | Mattermost 연동 | **후순위·선택** — 우선 Discord만 연결 후, 필요 시 웹훅 권한 확보 뒤 추가 | Discord 연동 후 (필요 시) |
 | 적재기(`I5`) 실행 규격 | 4.8의 약속 4가지(`--finale.job=load-cards` 등) | I5 (강석경 협의) |
 | `owner_token` 쿠키 속성 | 만료 **90일(`Max-Age=7776000`)·사용 시 연장**은 12/12 확정. `HttpOnly; Secure; SameSite=Lax; Path=/` 및 **`Domain` 미지정**은 D2 확인 중 | D2 (강석경 검토 중) |
-| 카드 적재 멱등 판단 | `card_version.source_hash` 칼럼 추가(`V3`) | I5 (강석경, 4.8 ①) |
-| 카드 추천 제외 표시 | `card.current_version_id = NULL` 약속 (DDL 변경 없음) | I5·I6 (강석경, 4.8 ②) |
 
 ## 9. 버전 관리 (최신 유지)
 

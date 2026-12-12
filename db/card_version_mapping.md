@@ -9,6 +9,7 @@
 > - 아래 "추가 제약"의 REVIEWED이면 `reviewer`·`reviewed_at` NOT NULL CHECK는 기준 스키마에 없음(서버에서 검사)
 > - 문자열 타입: `schema_version`·`review_no`·`doc_basis_date`·`reviewer`는 기준 스키마에서 text
 > - (12/12, 설계 13장 33번) 검수는 `finale-docs` PR에서 끝나고 적재기는 `card-data/cards/`의 검수 완료 JSON만 넣는다. 그래서 적재되는 행은 모두 `review_status = REVIEWED`이고 `extracted_json`(LLM 원본)은 MVP에서 비워 둔다(DRAFT 행이 생기지 않음)
+> - (12/12, 설계 13장 34번) 기준 스키마에 `source_hash`(검수 완료 JSON 정규화 SHA-256) 칼럼이 추가됨. 이 표에는 없음. 적재기가 채우고 가장 최근 버전과 비교해 같으면 새 행을 만들지 않음. `card-data/cards/`에서 빠진 카드는 `card.current_version_id`를 NULL로 둠
 
 ## 칼럼
 

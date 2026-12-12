@@ -1,6 +1,6 @@
 # 핀알래 카드 추천 프로세스 및 혜택 계산 설계
 
-> 버전: v0.2.30 (2026-12-12, 검수 의견 반영 수정본 + 12/8~12/12 팀 결정 반영. 이전: v0.2.18~v0.2.29 같은 날, v0.2.17 2026-12-10)  
+> 버전: v0.2.31 (2026-12-12, 검수 의견 반영 수정본 + 12/8~12/12 팀 결정 반영. 이전: v0.2.18~v0.2.30 같은 날, v0.2.17 2026-12-10)  
 > 정리 기준: 2026-12-06~2026-12-08  
 > 목적: 핀알래 MVP의 사용자 이용 흐름, 소비 정보 입력 UX, 혜택 계산 및 추천 순위 정책 정리  
 > 참고: 카드 A·B·C·D·X와 금액은 계산 설명을 위한 가상 예시이며 실제 카드 상품 정보가 아니다.  
@@ -332,7 +332,7 @@ B안(현재 여러 카드에 나눠 쓰는 전체 소비액)은 카드별 소비
 
 한 카드에 대해 아래 순서로 계산한다. 핵심은 **적용할 혜택 확정 → 혜택별 금액 계산 → 중복·우선순위 정리 → 한도 적용** 순서다. 한도는 중복 정리가 끝난 뒤 남은 혜택에만 적용해야 공유 한도와 중복 규칙이 올바르게 반영된다.
 
-1.  **카드 기본 조건 확인:** 신용·체크카드 조건, 연회비 필터("연회비 없는 카드만" 토글, 3.8), 발급 자격(나이·학생 여부 등). 조건에 맞지 않는 카드는 추천 대상에서 제외
+1.  **카드 기본 조건 확인:** 추천 대상은 `card.current_version_id`가 있는 카드뿐이다(NULL이면 제외, 12/12 13장 34번). 신용·체크카드 조건, 연회비 필터("연회비 없는 카드만" 토글, 3.8), 발급 자격(나이·학생 여부 등). 조건에 맞지 않는 카드는 추천 대상에서 제외
 2.  **전월실적 판정 및 적용 구간 결정:** 카드별 L·U 계산(3.6) 후 3.7 규칙으로 기본 계산 구간과 상향 시나리오 구간 결정
 3.  **적용할 혜택 확정:**
     - 결정된 구간의 혜택과 구간 무관 혜택을 모은다.
@@ -674,6 +674,7 @@ public enum RecommendationMode {
 - **적재:** 백엔드가 고정한 `finale-docs` 커밋(`cards.ref`)의 `card-data/cards/`를 배포 때 적재기(I5)가 DB에 반영한다. dev에서 검증한 카드 세트가 릴리스 때 prod에 그대로 들어간다(`infra/setup.md` 4.8).
 - **DRAFT:** LLM 추출 결과(검수 전)는 저장소와 DB에 넣지 않는다. 그래서 DB에 들어가는 `card_version` 행은 모두 `review_status = REVIEWED`이고, `extracted_json`은 MVP에서 비워 둔다(칼럼은 그대로, 정리는 MVP 이후). LLM 정확도는 I3에서 정답지 13장으로 측정해 결과만 남긴다.
 - **관리용 API·화면 없음:** 관리용 카드 적재·검수 API(D2)와 관리용 검수 화면(I9)은 만들지 않는다.
+- **버전 판단·빠진 카드 [12/12 Linus 결정, 13장 34번]:** 적재기는 검수 완료 JSON을 정규화(키 정렬·공백 제거)한 SHA-256을 `card_version.source_hash`에 넣고, 그 카드의 가장 최근 `version_no` 행과 비교한다. 같으면 새 행을 만들지 않고, 다르면 `version_no + 1` 행을 만들어 `current_version_id`를 옮긴다. `card-data/cards/`에서 빠진 카드는 지우지 않고 `current_version_id`를 NULL로 둔다. NULL인 카드는 추천 대상과 카드 목록에서 빠지고(5.1 1단계), 저장된 추천 결과는 `recommendation_item.card_version_id`로 그 시점 버전을 계속 가리킨다. 다시 들어온 카드가 가장 최근 버전과 같으면 `current_version_id`만 되돌린다.
 - (이전: 총정리 9.5에 D2 ⑥ "관리용 카드 적재·검수" API와 I9 관리용 검수 화면(선택)이 있어, DB 안에서 DRAFT → REVIEWED로 검수하는 구조가 열려 있었음)
 
 ### 8.4 MVP에서 후순위로 둘 복잡한 조건
@@ -935,3 +936,4 @@ MVP에서는 예상 소비액을 기준으로 실적 충족 가능성을 추정�
 | 31 | 비회원 데이터 보관 기간 | 마지막 사용일로부터 90일(사용할 때마다 연장). `profile.last_used_at` NOT NULL DEFAULT now() 추가, `owner_token` 쿠키가 붙은 모든 요청(조회 포함) 때 그 토큰의 프로필을 하루 한 번까지 갱신(v0.2.27 이전: 프로필을 읽거나 쓰는 요청만). `owner_token` 쿠키 만료도 90일, 같은 요청 때 연장. 인프라 cron이 매일 03:00(KST)(v0.2.27 이전: 백엔드 스케줄러) 90일 지난 비회원 프로필 삭제, 딸린 데이터는 ON DELETE CASCADE로 함께 삭제. 회원 프로필은 대상 아님. 실행 위치·접속 정보는 32번(앱 EC2 호스트 cron, SSM Parameter Store) (이전: 90일 결정이 저장소에 빠져 있었고 쿠키 만료 기간 미정) | **12/12 확정** | 1차 구현 전 (DDL 반영 완료) | 8.6 |
 | 32 | 인프라 구성 (D5) | `infra/setup.md`(v1.7)·`infra/list.md`·`infra/architecture.drawio.png` 기준으로 확정. 인프라 기획은 인프라 담당이 정한다(12/12 Linus). 요지: DB 마이그레이션 Flyway(`db/schema.sql`·seed를 `V1`·`V2`로 시작), RDS PostgreSQL 16 1대에 `finale_dev`·`finale_prod`, 앱 EC2 dev·prod + 모니터링 EC2(모두 `t3.small`), 배포 GitHub Actions(OIDC) + ECR + SSM Run Command, 프론트 S3 + CloudFront, 시크릿 SSM Parameter Store, 도메인 구매 안 함(`*.cloudfront.net`), 모니터링 Alloy·Prometheus·Loki·Grafana + CloudWatch, 알림 Discord. 남은 협의는 `infra/setup.md` 8장 (이전: 총정리 9.5 D5 "정할 것 (미정)") | **12/12 확정** | I1 전 | 8.6, `infra/` |
 | 33 | 카드 검수·적재 경로 | 검수는 `finale-docs` PR(`card-data/cards/`에 머지 = 검수 승인), 적재는 배포 때 적재기가 `cards.ref` 시점의 파일을 DB에 반영. DRAFT는 저장소·DB에 넣지 않아 `card_version`은 모두 REVIEWED, `extracted_json`은 MVP에서 비워 둠. 관리용 카드 적재·검수 API(D2)와 관리용 검수 화면(I9)은 만들지 않음. LLM 정확도는 정답지 13장으로만 측정 (이전: D2 ⑥ 관리용 적재·검수 API, I9 관리용 검수 화면(선택)) | **12/12 확정** | I5 전 | 8.3, `infra/setup.md` 4.8 |
+| 34 | 카드 버전 판단·빠진 카드 처리 | `card_version.source_hash`(검수 완료 JSON 정규화 SHA-256, NULL 허용·64자리 소문자 16진수 CHECK) 추가. 적재기는 가장 최근 버전과 해시를 비교해 같으면 건너뛰고 다르면 `version_no + 1`. `card-data/cards/`에서 빠진 카드는 `current_version_id = NULL`로 두고 추천 대상·카드 목록에서 제외(칼럼 추가 없음). 저장된 추천 결과는 `card_version_id`로 그 시점 버전 유지 (이전: `infra/setup.md` 4.8 ①② "I5 때 정함") | **12/12 확정** | I1 전 (DDL 반영 완료) | 5.1, 8.3, 8.5 |
