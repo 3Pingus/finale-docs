@@ -152,7 +152,7 @@ COMMENT ON COLUMN "recommendation_item"."annual_fee_applied" IS '계산에 쓴 �
 
 COMMENT ON COLUMN "recommendation_item"."net_benefit" IS '월평균 순혜택 = result_benefit - round(연회비/12). 생성 칼럼이라 INSERT에서 빼야 함';
 
-COMMENT ON COLUMN "recommendation_item"."display_summary" IS '화면 표시용 값: max_additional, tier_upside, prev_month{status, applied_tier, upside_tier}';
+COMMENT ON COLUMN "recommendation_item"."display_summary" IS '화면 표시용 값: max_additional, tier_upside, prev_month{status, applied_tier, tiers[{min, status}]} (전월실적 무관 카드는 prev_month null). 형식은 설계 8.5, 12/12에 upside_tier 대신 tiers';
 
 COMMENT ON COLUMN "recommendation_item"."rank_order" IS '목록 안 순위(1부터). UNIQUE (recommendation_id, list_type, rank_order)';
 
