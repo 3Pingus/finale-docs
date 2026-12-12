@@ -175,3 +175,10 @@
 - 13장 19번에 "일부 브랜드만 무료인 카드가 빠지는 한계는 MVP 범위 밖"(3.8과 노션 사본에 이미 있음)을 함께 적음
 - 총정리 11장 참고 문서의 설계 문서 버전을 v0.2.21로 고침(이전: v0.2.20)
 - (같은 날 Linus 결정) 21번 보강: 카드 JSON 스키마 v0.4의 `annual_fee[].total`에 `minimum: 0` 추가. DB CHECK와 별개로 추출·검수(I3·I4) 단계에서 카드·값 단위로 먼저 걸러내기 위함 → 6.3, 13장 21번, 총정리 5.6, `db/card_version_mapping.md`, `card-data/schema/CHANGES.md`. 정답지 13장 모두 `annual_fee` 검증 통과(v0.4 전체 검증 결과는 이전과 같음: `shinhan-discount-plan-plus` 1장만 `PREV_MONTH_SPEND`로 실패)
+
+## v0.2.22 (12/12 팀 결정)
+
+- 23번 "카드사 자체 앱" 결제수단: 코드는 카드사별로 따로 두고(`KB_PAY`, `SOL_PAY`, `WON_PAY`, `HANA_PAY`, `PAYBOOK`, `HYUNDAI_PAY`, `SAMSUNG_CARD_APP`) 화면에서만 묶음 → 4.2, 13장, 총정리 5.4
+  - 화면 묶음은 `payment_method`에서 `kind = SIMPLE_PAY`이고 `issuer_code`가 있는 행으로 만든다. 카드 혜택 조건과 프로필 입력은 카드사별 코드로 저장
+  - 이유: 확장성. 카드사·앱 페이가 늘어도 seed 행만 추가하면 되고, 정답지의 결제수단 조건도 이미 카드사별 코드(`KB_PAY`, `SOL_PAY`, `WON_PAY`, `PAYBOOK`)를 씀
+  - 같은 날 `db/seed_common_code.sql` v0.5에서 빠져 있던 `payment_method` INSERT를 복원함(코드 값 변경 없음)
