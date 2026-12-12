@@ -283,6 +283,7 @@
   - `card_version.source_hash text NULL` + `CK_card_version_source_hash`(NULL 또는 64자리 소문자 16진수). 적재기가 가장 최근 `version_no` 행과 비교해 같으면 건너뛰고 다르면 새 버전. 수동 적재 행만 NULL
   - `card.current_version_id` NULL = 추천 대상·카드 목록 제외(칼럼 추가 없음, 주석만). `card-data/cards/`에서 빠진 카드는 지우지 않고 NULL. 다시 들어와 최근 버전과 같으면 `current_version_id`만 되돌림
   - `extracted_json` 주석: MVP에서 비워 둠(33번)
+  - 정답지 13장(12/12 Linus 결정): I3에서 v0.4.1로 고친 뒤 `card-data/cards/`에도 같은 파일 이름으로 올림(적재기 첫 실행 전). `answer-key/`는 정확도 측정 기준으로 유지, 정답지를 고치면 `cards/`도 같은 PR에서 고침 → 설계 8.3·13장 34번, 총정리 9.4 대응 1·9.5 I3·I5, `infra/setup.md` 4.8
   - 기존 규칙과 대조: 카드 종류·연회비 토글·발급 자격 필터(5.1 1단계)는 현재 버전 기준 그대로, 연회비 미확인 적재 거부(21번)는 적재기 전체 롤백과 함께 동작, REVIEWED만 가리키는 규칙과 맞음, 저장된 추천 결과는 버전 ID로 유지, 90일 파기는 카드 쪽을 건드리지 않음, 참고용 계산기는 DB를 쓰지 않아 영향 없음
   - 이전: `infra/setup.md` 4.8 ①② 제안, "I5 때 강석경과 정함"
 - PG16 확인: 스키마·seed 실행 OK(17테이블), 해시 64자리 소문자 통과·짧은 값·대문자 거부·NULL 허용, `current_version_id`를 NULL로 바꿔도 그 버전을 가리키는 `recommendation_item` 유지, 비회원 90일 파기 후에도 `card_version` 유지
