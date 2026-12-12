@@ -393,7 +393,7 @@
     - 시크릿: DB 비밀번호·API 키는 SSM Parameter Store(SecureString), GitHub에는 알림 웹훅만. AWS 인증은 OIDC.
     - 90일 파기 cron: 앱 EC2(dev·prod 각각)의 호스트 cron, 접속 정보는 SSM(설계 8.6).
     - 모니터링·알림: Alloy·Prometheus·Loki(로그 14일)·Grafana + CloudWatch, 알림은 Discord.
-    - 남은 협의(적재기 실행 규격, 카드 적재 멱등 판단 등)는 `infra/setup.md` 8장.
+    - 남은 협의(적재기 실행 규격 등)는 `infra/setup.md` 8장. 카드 적재 멱등 판단·빠진 카드 처리는 12/12 설계 13장 34번으로 정함.
     - (이전, 미정이던 것: 마이그레이션 도구, AWS 구성, 환경 분리, 시크릿 보관 방법, 90일 파기 cron 실행 위치와 접속 정보 보관 방법)
 - **D6 DB 세부 3건 (완료):** 8.3 참고.
 
