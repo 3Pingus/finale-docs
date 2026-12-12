@@ -19,6 +19,7 @@
 --   [12/12] 연회비 미확인 카드는 적재하지 않음: CK_card_version_annual_fee_detail (비어 있지 않은 배열, 모든 항목 total이 0 이상 숫자),
 --           CK_card_version_annual_fee_nonneg (국내전용·해외겸용 연회비 0 이상) (설계 문서 6.3, 13장 21번)
 --   [12/12] payment_method.kind 허용값에서 PHYSICAL 삭제 (PHYSICAL_CARD 코드 없앰, "간편결제 안 씀"은 profile_payment.usage_status = NOT_USED, 설계 13장 24번)
+--   [12/12] display_summary 주석에 max_additional 값 형태(1원 이상 금액 또는 null) 명시. 칼럼·CHECK 변경 없음 (설계 v0.2.25, 13장 26번)
 --   공통 코드 seed는 C_common_code_ddl_v0.4.sql (12/10: 모든 포인트·마일리지 1:1, SKYPASS도 1.0)
 -- ERDCloud는 시각화용(12/9 결정). 이 파일이 기준 스키마이고, erdcloud_import_with_relations.sql은 12/6 기준이라 v2 변경이 없음
 --   (12/10 이전 문구: "ERDCloud 가져오기에는 erdcloud_import_with_relations.sql 을 쓸 것 (v2 변경은 아직 그 파일에 없음)")
@@ -152,7 +153,7 @@ COMMENT ON COLUMN "recommendation_item"."annual_fee_applied" IS '계산에 쓴 �
 
 COMMENT ON COLUMN "recommendation_item"."net_benefit" IS '월평균 순혜택 = result_benefit - round(연회비/12). 생성 칼럼이라 INSERT에서 빼야 함';
 
-COMMENT ON COLUMN "recommendation_item"."display_summary" IS '화면 표시용 값: max_additional, tier_upside, prev_month{status, applied_tier, tiers[{min, status}]} (전월실적 무관 카드는 prev_month null). 형식은 설계 8.5, 12/12에 upside_tier 대신 tiers';
+COMMENT ON COLUMN "recommendation_item"."display_summary" IS '화면 표시용 값: max_additional(1원 이상 금액 또는 null, 12/12 설계 6.1), tier_upside, prev_month{status, applied_tier, tiers[{min, status}]} (전월실적 무관 카드는 prev_month null). 형식은 설계 8.5, 12/12에 upside_tier 대신 tiers';
 
 COMMENT ON COLUMN "recommendation_item"."rank_order" IS '목록 안 순위(1부터). UNIQUE (recommendation_id, list_type, rank_order)';
 

@@ -87,8 +87,8 @@
  "options": [],
  "global_benefit_exclusions": [],
  "stacking": {
-  "mode": "ADDITIVE",
-  "raw_text": "설명서에 중복 규칙 명시 없음(영역 간 대상 겹침 없음)"
+  "mode": "MAX_ONLY",
+  "raw_text": "설명서에 중복 규칙 명시 없음, 보수적 가정(영역 간 대상 겹침 없음)"
  },
  "limit_pools": [
   {
@@ -452,7 +452,8 @@
   "reviewer": null,
   "notes": [
    "원문 PDF 텍스트 레이어가 2단 편집으로 섞이고 서비스 표가 빠짐 → 페이지 이미지로 읽어 옮김",
-   "공과금 '일 1회'가 업종별인지 통합인지 원문이 모호 → PER_TARGET로 해석, 검수 필요"
+   "공과금 '일 1회'가 업종별인지 통합인지 원문이 모호 → PER_TARGET로 해석, 검수 필요",
+   "12/12 설계 13장 27번 검수 규칙: 중복 규칙 근거가 없어 stacking.mode ADDITIVE → MAX_ONLY(보수적 가정). 혜택 대상 업종이 서로 겹치지 않아 계산 결과는 같음"
   ]
  }
 }

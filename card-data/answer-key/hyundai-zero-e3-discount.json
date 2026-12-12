@@ -70,8 +70,8 @@
   "INTEREST_FREE_INSTALLMENT"
  ],
  "stacking": {
-  "mode": "ADDITIVE",
-  "raw_text": null
+  "mode": "MAX_ONLY",
+  "raw_text": "설명서에 중복 규칙 명시 없음, 보수적 가정"
  },
  "limit_pools": [],
  "benefits": [
@@ -107,6 +107,8 @@
  "review": {
   "status": "DRAFT",
   "reviewer": null,
-  "notes": []
+  "notes": [
+   "12/12 설계 13장 27번 검수 규칙: stacking.raw_text가 비어 있어(근거 없음) ADDITIVE → MAX_ONLY. 혜택이 BASE 하나라 계산 결과는 같음. BASE의 무제한 근거는 raw_text \"실적·한도 제한 없이\""
+  ]
  }
 }
