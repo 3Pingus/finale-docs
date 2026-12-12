@@ -26,6 +26,8 @@
 --   [12/12] 비회원 데이터 보관 90일: profile.last_used_at timestamptz NOT NULL DEFAULT now() 추가, 파기 조회용 IX_profile_last_used_guest
 --           (member_id IS NULL 부분 인덱스). profile 하위 FK 5개는 이미 ON DELETE CASCADE라 변경 없음(PG16 검증) (설계 v0.2.27, 13장 31번)
 --   [12/12] last_used_at 주석: 갱신 기준을 "쿠키가 붙은 모든 요청(조회 포함)"으로, 파기 주체를 인프라 cron으로. 구조 변경 없음 (설계 v0.2.28)
+--   [12/12] card_version.source_hash text NULL 추가(검수 완료 카드 JSON 정규화 SHA-256, 적재기 멱등 판단용), CK_card_version_source_hash(64자리 소문자 16진수).
+--           card.current_version_id NULL = 추천·카드 목록 제외로 약속(구조 변경 없음, 주석만). extracted_json은 MVP에서 비워 둠 (설계 v0.2.30, 13장 33·34번)
 --   공통 코드 seed는 db/seed_common_code.sql (v0.5, 12/12 결제수단 20행 복원. 12/10: 모든 포인트·마일리지 1:1, SKYPASS도 1.0)
 --     (12/12 이전 문구: "공통 코드 seed는 C_common_code_ddl_v0.4.sql" — 저장소 이전 전 파일 이름)
 -- ERDCloud는 시각화용(12/9 결정). 이 파일이 기준 스키마이고, erdcloud_import_with_relations.sql은 12/6 기준이라 v2 변경이 없음
@@ -44,6 +46,8 @@ CREATE TABLE "card" (
 COMMENT ON COLUMN "card"."issuer_code" IS 'C 공통 코드의 card_issuer 기본 키와 FK 연결 예정';
 
 COMMENT ON COLUMN "card"."card_type" IS '허용값: CREDIT, CHECK (DB 생성 시 CHECK 제약조건 추가)';
+
+COMMENT ON COLUMN "card"."current_version_id" IS '지금 추천에 쓰는 card_version(REVIEWED 행만, 서버 검사). NULL이면 추천 대상과 카드 목록에서 뺀다: 새 카드를 넣는 도중이거나, finale-docs card-data/cards/에서 빠진 카드(적재기가 지우지 않고 NULL로 둠). 저장된 추천 결과는 recommendation_item.card_version_id로 그 시점 버전을 계속 가리킨다 (12/12, 설계 13장 34번)';
 
 COMMENT ON COLUMN "card"."is_airline" IS '항공 카드 여부(결과 화면 탭 구분). 기본값 없음: 적재 때 반드시 값을 넣어야 함. 기준: 항공사 제휴 카드이거나 기본 적립이 항공 마일리지뿐이면 true';
 
@@ -212,6 +216,7 @@ CREATE TABLE "card_version" (
 	"rules"	jsonb		NOT NULL,
 	"unmodeled"	jsonb	DEFAULT '[]'::jsonb	NOT NULL,
 	"extracted_json"	jsonb		NULL,
+	"source_hash"	text		NULL, -- 12/12 추가 (13장 34번)
 	"version_no"	integer		NOT NULL,
 	"doc_title"	varchar(200)		NOT NULL,
 	"source_file"	varchar(200)		NULL,
@@ -232,6 +237,10 @@ COMMENT ON COLUMN "card_version"."version_id" IS 'PostgreSQL 테이블 생성 �
 COMMENT ON COLUMN "card_version"."review_status" IS '허용값: DRAFT, REVIEWED. DB 생성 시 CHECK 제약조건 추가';
 
 COMMENT ON COLUMN "card_version"."version_no" IS 'UNIQUE (card_id, version_no)';
+
+COMMENT ON COLUMN "card_version"."source_hash" IS '검수 완료 카드 JSON(card-data/cards/의 파일)을 정규화(키 정렬·공백 제거)한 SHA-256, 64자리 소문자 16진수. 적재기는 그 카드의 가장 최근 version_no 행과 비교해 같으면 새 행을 만들지 않고(빠졌던 카드면 current_version_id만 되돌림), 다르면 version_no + 1 행을 만든다. 적재기를 거치지 않고 수동으로 넣은 행만 NULL (12/12, 설계 13장 34번)';
+
+COMMENT ON COLUMN "card_version"."extracted_json" IS 'LLM이 뽑은 원본 JSON. 12/12 결정(설계 13장 33번)으로 DRAFT는 저장소·DB에 넣지 않아 MVP에서는 비워 둠(정확도는 정답지 13장으로 I3에서 측정). 칼럼 정리는 MVP 이후';
 
 COMMENT ON COLUMN "card_version"."annual_fee_detail" IS '카드 JSON annual_fee 배열 그대로(브랜드별 total·base·affiliate·family_card). 12/12: 연회비 미확인 카드는 적재하지 않음 → 비어 있지 않은 배열이고 모든 항목에 0 이상 정수 total이 있어야 함(CK_card_version_annual_fee_detail). 적용 연회비 = total 최댓값';
 
@@ -485,6 +494,7 @@ ALTER TABLE "reward_program" ADD CONSTRAINT "CK_reward_program_krw_value" CHECK 
 ALTER TABLE "card" ADD CONSTRAINT "CK_card_type" CHECK ("card_type" IN ('CREDIT', 'CHECK'));
 ALTER TABLE "card_version" ADD CONSTRAINT "CK_card_version_review_status" CHECK ("review_status" IN ('DRAFT', 'REVIEWED'));
 ALTER TABLE "card_version" ADD CONSTRAINT "CK_card_version_version_no" CHECK ("version_no" >= 1);
+ALTER TABLE "card_version" ADD CONSTRAINT "CK_card_version_source_hash" CHECK ("source_hash" IS NULL OR "source_hash" ~ '^[0-9a-f]{64}$');  -- 12/12 (13장 34번)
 -- 12/12: 연회비 미확인(null·빠짐) 카드는 적재 거부
 ALTER TABLE "card_version" ADD CONSTRAINT "CK_card_version_annual_fee_detail" CHECK (
 	CASE WHEN jsonb_typeof("annual_fee_detail") = 'array'

@@ -257,3 +257,42 @@
   - cron 구성 시 지킬 것: 파기 전용 DB 계정(`profile` SELECT·DELETE만), 접속 정보는 `.pgpass`/시크릿 저장소, UTC 서버면 `0 18 * * *`, 지운 행 수 로그·실패 알림, 개발·운영 서버 각각
 - 적용 대상(비회원만)은 그대로
 - PG16 확인: 파기 전용 계정(`profile` SELECT·DELETE만)으로 DELETE 시 하위 테이블 연쇄 삭제 성공, 토큰 단위 하루 1회 갱신으로 91일 지난 같은 토큰 프로필이 살아나고 다른 토큰의 95일 프로필만 삭제
+
+## v0.2.29 (12/12 Linus 결정, D5 인프라 구성 확정)
+
+- 32번 인프라 구성(D5) → 8.6, 13장, 총정리 머리말·1장·8.5·9.2 D5·T3·P1·9.5 D5·I1·T3·P1·10.2·인수인계 파일 목록, README 폴더 표·위치표
+  - PR 14로 들어온 `infra/setup.md`(v1.7)·`infra/list.md`·`infra/architecture.drawio.png`를 기준으로 확정. 인프라 기획은 인프라 담당이 정한다(12/12 Linus)
+  - 총정리 9.5 "D5에서 정할 것 (미정)"을 확정 내용으로 바꿈: Flyway, RDS PG16 1대·DB 2개, EC2 `t3.small` 3대, GitHub Actions(OIDC)·ECR·SSM Run Command, S3 + CloudFront, SSM Parameter Store, 도메인 구매 안 함, Alloy·Prometheus·Loki·Grafana + CloudWatch, Discord 알림
+  - 31번 파기 cron: 실행 위치를 앱 EC2(dev·prod) 호스트 cron으로, 접속 정보를 SSM Parameter Store로 구체화(이전: `.pgpass`나 D5에서 정하는 시크릿 저장소). 로그는 Loki, 실패 알림은 Discord `#finale-alerts`
+  - P1 "도메인" → 구매 안 함(CloudFront 기본 주소)
+- 기존 기획과 맞물려 팀 확인이 필요한 항목(카드 검수·적재 경로 등)은 이 버전에서 고치지 않음
+- 같은 PR에서 `infra/setup.md` v1.8·`infra/list.md`를 README 규칙에 맞춤(브랜치 접두어 4개, API 명세 `api/`, `tools/extract/`), README 위치표에 `tools/extract/`
+
+## v0.2.30 (12/12 Linus 결정, 카드 검수·적재 경로)
+
+- 33번 카드 검수·적재 경로 → 8.3(문단 신설), 13장, 총정리 9.2 I9·9.3·9.5 D2·I4·I5·I9, `infra/setup.md` 4.8·8장, `db/card_version_mapping.md` 머리 메모
+  - 인프라 문서(PR 14) 방식 채택: 검수는 `finale-docs` PR(`card-data/cards/` 머지 = 승인), 적재는 배포 때 적재기가 `cards.ref` 시점 파일을 반영
+  - DRAFT는 저장소·DB에 넣지 않음 → `card_version`은 모두 REVIEWED, `extracted_json`은 MVP에서 비워 둠(스키마는 그대로). LLM 정확도는 정답지 13장으로만 측정
+  - 관리용 카드 적재·검수 API(D2 ⑥)와 관리용 검수 화면(I9) 삭제. D2 "관리용 API 접근 제어 방법"도 정할 것에서 뺌
+  - 이전: DB 안에서 DRAFT → REVIEWED로 검수하는 구조(관리용 API·I9 선택)가 열려 있었음
+- `card_version.source_hash` 칼럼과 "`current_version_id` NULL이면 추천 제외" 규칙(`infra/setup.md` 4.8 ①②)은 아직 정하지 않음
+
+## v0.2.31 (12/12 Linus 결정, 카드 버전 판단·빠진 카드 처리)
+
+- 34번 → 5.1 1단계, 8.3 검수·적재 문단, 13장, 총정리 8.3·9.5 I5·I6, `db/schema.sql`, `infra/setup.md` 4.8 ①②·8장
+  - `card_version.source_hash text NULL` + `CK_card_version_source_hash`(NULL 또는 64자리 소문자 16진수). 적재기가 가장 최근 `version_no` 행과 비교해 같으면 건너뛰고 다르면 새 버전. 수동 적재 행만 NULL
+  - `card.current_version_id` NULL = 추천 대상·카드 목록 제외(칼럼 추가 없음, 주석만). `card-data/cards/`에서 빠진 카드는 지우지 않고 NULL. 다시 들어와 최근 버전과 같으면 `current_version_id`만 되돌림
+  - `extracted_json` 주석: MVP에서 비워 둠(33번)
+  - 정답지 13장(12/12 Linus 결정): I3에서 v0.4.1로 고친 뒤 `card-data/cards/`에도 같은 파일 이름으로 올림(적재기 첫 실행 전). `answer-key/`는 정확도 측정 기준으로 유지, 정답지를 고치면 `cards/`도 같은 PR에서 고침 → 설계 8.3·13장 34번, 총정리 9.4 대응 1·9.5 I3·I5, `infra/setup.md` 4.8
+  - 기존 규칙과 대조: 카드 종류·연회비 토글·발급 자격 필터(5.1 1단계)는 현재 버전 기준 그대로, 연회비 미확인 적재 거부(21번)는 적재기 전체 롤백과 함께 동작, REVIEWED만 가리키는 규칙과 맞음, 저장된 추천 결과는 버전 ID로 유지, 90일 파기는 카드 쪽을 건드리지 않음, 참고용 계산기는 DB를 쓰지 않아 영향 없음
+  - 이전: `infra/setup.md` 4.8 ①② 제안, "I5 때 강석경과 정함"
+- PG16 확인: 스키마·seed 실행 OK(17테이블), 해시 64자리 소문자 통과·짧은 값·대문자 거부·NULL 허용, `current_version_id`를 NULL로 바꿔도 그 버전을 가리키는 `recommendation_item` 유지, 비회원 90일 파기 후에도 `card_version` 유지
+
+## v0.2.32 (12/12 Linus 결정, 만 14세 미만 입력)
+
+- 35번 → 3.4 입력 검증 표(행 추가), 13장, 총정리 4.1·4.3·9.5 D3
+  - 나이 1~13이면 입력 오류: 프론트 검증 + 서버 400 `VALIDATION_FAILED`("만 14세 이상만 이용할 수 있어요"), 저장 안 함. 나이 0(미입력)은 허용, 입력 화면에 "만 14세 이상" 안내(D3)
+  - 근거: 개인정보 보호법 제22조의2 제1항. MVP에 법정대리인 동의 절차가 없어 받지 않음
+  - DB CHECK(`CK_profile_age` 0 이상)는 그대로. 서버 검증이 1차 방어선이고 미입력(0)은 DB로도 걸러지지 않음. 필요하면 별도 PR로 `profile_age = 0 OR profile_age >= 14`
+  - 출처: D2 API 명세 초안(강석경, PR 15) 열린 질문 15번
+  - 이전: 나이 하한 없음

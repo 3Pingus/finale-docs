@@ -1,9 +1,10 @@
 {
- "schema_version": "0.3",
+ "schema_version": "0.4.1",
  "card_id": "shinhan-discount-plan-plus",
  "issuer": "SHINHAN",
  "name": "신한카드 Discount Plan+",
  "card_type": "CREDIT",
+ "is_airline": false,
  "source": {
   "doc_title": "신한카드 Discount Plan+ 상품안내장",
   "url": null,
@@ -815,6 +816,7 @@
    "unit": "KRW",
    "calc": {
     "method": "FIXED_PER_PERIOD",
+    "basis": "PREV_MONTH_TOTAL",
     "amount_by_tier": {
      "T4": 3000,
      "T5": 5000
@@ -822,7 +824,7 @@
    },
    "targets": [
     {
-     "category": "PREV_MONTH_SPEND",
+     "category": "ALL_DOMESTIC",
      "merchants": [],
      "channel": "ANY"
     }
@@ -886,12 +888,14 @@
   }
  ],
  "review": {
-  "status": "DRAFT",
-  "reviewer": null,
+  "status": "REVIEWED",
+  "reviewer": "김경찬",
   "notes": [
    "서비스별 한도 위에 '월 최대 혜택 한도'가 한 겹 더 있음 → parent_pool",
    "Monthly 리워드 때문에 120~180만 구간이 150만에서 한 번 더 쪼개짐 → 구간을 5개로 정규화",
-   "텍스트 레이어에 표가 없어 페이지 이미지로 읽음"
+   "텍스트 레이어에 표가 없어 페이지 이미지로 읽음",
+   "(12/12, 스키마 v0.4·v0.4.1) Monthly 리워드: targets PREV_MONTH_SPEND → ALL_DOMESTIC, calc.basis PREV_MONTH_TOTAL (CHANGES.md 예시대로)",
+   "(12/12, 설계 13장 34번) 정답지는 사람이 끝까지 옮기고 계산까지 확인한 카드라 검수 완료로 봄. card-data/cards/에 같은 파일로 올림"
   ]
  }
 }

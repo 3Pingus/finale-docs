@@ -1,9 +1,10 @@
 {
- "schema_version": "0.3",
+ "schema_version": "0.4.1",
  "card_id": "shinhan-point-plan-plus",
  "issuer": "SHINHAN",
  "name": "신한카드 Point Plan+",
  "card_type": "CREDIT",
+ "is_airline": false,
  "source": {
   "doc_title": "신한카드 Point Plan+ 상품안내장",
   "url": null,
@@ -421,8 +422,10 @@
  ],
  "unmodeled": [],
  "review": {
-  "status": "DRAFT",
-  "reviewer": null,
-  "notes": []
+  "status": "REVIEWED",
+  "reviewer": "김경찬",
+  "notes": [
+   "(12/12, 설계 13장 34번) 정답지는 사람이 끝까지 옮기고 계산까지 확인한 카드라 검수 완료로 봄. card-data/cards/에 같은 파일로 올림"
+  ]
  }
 }

@@ -1,0 +1,433 @@
+{
+ "schema_version": "0.4.1",
+ "card_id": "bc-baro-onoff",
+ "issuer": "BC",
+ "name": "BC 바로 온앤오프 카드",
+ "card_type": "CREDIT",
+ "is_airline": false,
+ "source": {
+  "doc_title": "BC 바로 On&Off 상품안내장",
+  "url": null,
+  "review_no": "제2026-C1a-06437호",
+  "review_date": "2026-05-04",
+  "doc_basis_date": null,
+  "launch_date": "2023-08-01",
+  "service_guarantee_years": 3
+ },
+ "annual_fee": [
+  {
+   "brand": "BC",
+   "overseas": false,
+   "total": 5000,
+   "base": 0,
+   "affiliate": 5000,
+   "family_card": null
+  },
+  {
+   "brand": "MASTERCARD",
+   "overseas": true,
+   "total": 5000,
+   "base": 0,
+   "affiliate": 5000,
+   "family_card": null
+  }
+ ],
+ "reward_units": [
+  {
+   "code": "KRW",
+   "krw_value": 1.0,
+   "basis": "결제일할인/캐시백",
+   "type": "KRW",
+   "program": null
+  }
+ ],
+ "prev_month_spend": {
+  "applies": true,
+  "basis": "전월 1일~말일 일시불+할부",
+  "excluded": [
+   "CASH_ADVANCE",
+   "CARD_LOAN",
+   "ANNUAL_FEE",
+   "FEES_INTEREST",
+   "GIFT_PREPAID_CARD",
+   "VOUCHER_E_MONEY",
+   "TAX",
+   "APT_FEE",
+   "CANCELLED_TX",
+   "UTILITY_ELEC",
+   "UTILITY_GAS",
+   "WATER"
+  ],
+  "excludes_benefited_tx": {
+   "enabled": false,
+   "benefit_ids": null
+  },
+  "new_member_grace": {
+   "until": "ISSUE_MONTH_PLUS_1",
+   "assumed_tier": "T1",
+   "note": "최초 사용등록 다음달 말까지 30만 구간 한도"
+  }
+ },
+ "tiers": [
+  {
+   "id": "T0",
+   "min": 0,
+   "max": 300000
+  },
+  {
+   "id": "T1",
+   "min": 300000,
+   "max": 600000
+  },
+  {
+   "id": "T2",
+   "min": 600000,
+   "max": 900000
+  },
+  {
+   "id": "T3",
+   "min": 900000,
+   "max": null
+  }
+ ],
+ "options": [],
+ "global_benefit_exclusions": [
+  "INTEREST_FREE_INSTALLMENT",
+  "GIFT_PREPAID_CARD",
+  "VOUCHER_E_MONEY"
+ ],
+ "stacking": {
+  "mode": "MAX_ONLY",
+  "raw_text": "한 거래는 한 영역으로만 분류"
+ },
+ "limit_pools": [
+  {
+   "id": "DOM",
+   "label": "국내 월 통합",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "T1": 10000,
+    "T2": 20000,
+    "T3": 35000
+   }
+  },
+  {
+   "id": "ONLINE",
+   "label": "온라인/간편결제",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "T1": 5000,
+    "T2": 10000,
+    "T3": 15000
+   },
+   "parent_pool": "DOM"
+  },
+  {
+   "id": "FOOD",
+   "label": "음식점/커피",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "T1": 5000,
+    "T2": 10000,
+    "T3": 15000
+   },
+   "parent_pool": "DOM"
+  },
+  {
+   "id": "MOVE",
+   "label": "버스/지하철/택시",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "T1": 5000,
+    "T2": 10000,
+    "T3": 15000
+   },
+   "parent_pool": "DOM"
+  },
+  {
+   "id": "BUS",
+   "label": "버스 월 2천",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "*": 2000
+   },
+   "parent_pool": "MOVE"
+  },
+  {
+   "id": "SUBWAY",
+   "label": "지하철 월 2천",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "*": 2000
+   },
+   "parent_pool": "MOVE"
+  },
+  {
+   "id": "OVS",
+   "label": "해외 월 통합",
+   "period": "MONTH",
+   "unit": "KRW",
+   "cap_by_tier": {
+    "T1": 5000,
+    "T2": 5000,
+    "T3": 5000
+   }
+  }
+ ],
+ "benefits": [
+  {
+   "id": "ONLINE_SHOP",
+   "label": "국내 온라인 가맹점 10%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.1
+   },
+   "targets": [
+    {
+     "category": "ONLINE_SHOPPING",
+     "merchants": [],
+     "channel": "ONLINE"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "4개 영역 사용금액의 10% 결제일 할인 – 1 온라인/간편결제",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "per_tx": {
+    "max_benefit": 1000
+   },
+   "limit_pools": [
+    "ONLINE"
+   ]
+  },
+  {
+   "id": "SIMPLE_PAY",
+   "label": "온·오프라인 간편결제 10%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.1
+   },
+   "targets": [
+    {
+     "category": "ALL_DOMESTIC",
+     "merchants": [],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "간편결제로 음식점/커피·교통 결제 시 온라인/간편결제 사용금액으로 분류",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "conditions": {
+    "payment_methods": {
+     "include": [
+      "NAVER_PAY",
+      "KAKAO_PAY",
+      "SAMSUNG_PAY",
+      "PAYCO",
+      "TOSS_PAY",
+      "COUPAY",
+      "SMILE_PAY",
+      "SSG_PAY",
+      "11PAY",
+      "PAYBOOK"
+     ],
+     "exclude": [],
+     "reclassify_to_category": "ONLINE_SIMPLE_PAY 영역"
+    }
+   },
+   "per_tx": {
+    "max_benefit": 1000
+   },
+   "limit_pools": [
+    "ONLINE"
+   ],
+   "precedence": 10
+  },
+  {
+   "id": "FOOD",
+   "label": "음식점·커피 10%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.1
+   },
+   "targets": [
+    {
+     "category": "RESTAURANT",
+     "merchants": [],
+     "channel": "ANY"
+    },
+    {
+     "category": "CAFE",
+     "merchants": [],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "2 음식점/커피",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "per_tx": {
+    "max_benefit": 1000
+   },
+   "limit_pools": [
+    "FOOD"
+   ]
+  },
+  {
+   "id": "BUS",
+   "label": "시내버스 10%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.1
+   },
+   "targets": [
+    {
+     "category": "PUBLIC_TRANSIT",
+     "merchants": [
+      "시내버스"
+     ],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "대중교통은 시내버스와 지하철 각각 월 최대 2천원",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "limit_pools": [
+    "BUS"
+   ]
+  },
+  {
+   "id": "SUBWAY",
+   "label": "지하철 10%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.1
+   },
+   "targets": [
+    {
+     "category": "PUBLIC_TRANSIT",
+     "merchants": [
+      "지하철"
+     ],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "대중교통은 시내버스와 지하철 각각 월 최대 2천원",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "limit_pools": [
+    "SUBWAY"
+   ]
+  },
+  {
+   "id": "TAXI",
+   "label": "카카오T 앱 자동결제 10%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.1
+   },
+   "targets": [
+    {
+     "category": "TAXI",
+     "merchants": [
+      "카카오T"
+     ],
+     "channel": "APP_OFFICIAL"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "카카오T 앱 자동 결제 시 할인, 카카오페이로 발생해도 교통 영역",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "per_tx": {
+    "max_benefit": 1000
+   },
+   "limit_pools": [
+    "MOVE"
+   ],
+   "precedence": 20
+  },
+  {
+   "id": "OVERSEAS",
+   "label": "해외 10%",
+   "kind": "DISCOUNT",
+   "unit": "KRW",
+   "calc": {
+    "method": "PERCENT",
+    "rate": 0.1
+   },
+   "targets": [
+    {
+     "category": "OVERSEAS",
+     "merchants": [],
+     "channel": "ANY"
+    }
+   ],
+   "evaluability": "CALCULABLE",
+   "raw_text": "해외 30만원 이상 통합 5천원",
+   "required_tiers": [
+    "T1",
+    "T2",
+    "T3"
+   ],
+   "requires_overseas_card": true,
+   "limit_pools": [
+    "OVS"
+   ]
+  }
+ ],
+ "unmodeled": [
+  {
+   "label": "2~3개월 무이자할부",
+   "reason": "금전 혜택 아님",
+   "raw_text": "국내 대상 가맹점 2~3개월 상시 무이자할부"
+  }
+ ],
+ "review": {
+  "status": "REVIEWED",
+  "reviewer": "김경찬",
+  "notes": [
+   "이미지 PDF: 사람이 페이지를 보고 옮김",
+   "(12/12, 설계 13장 34번) 정답지는 사람이 끝까지 옮기고 계산까지 확인한 카드라 검수 완료로 봄. card-data/cards/에 같은 파일로 올림"
+  ]
+ }
+}
