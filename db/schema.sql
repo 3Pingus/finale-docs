@@ -18,6 +18,7 @@
 --   [12/12] profile_spend.pay_amount도 DEFAULT 0 삭제, CK_profile_spend_amount_min (pay_amount >= 1) 추가 (금액 0원 업종은 선택 해제라 행을 만들지 않음)
 --   [12/12] 연회비 미확인 카드는 적재하지 않음: CK_card_version_annual_fee_detail (비어 있지 않은 배열, 모든 항목 total이 0 이상 숫자),
 --           CK_card_version_annual_fee_nonneg (국내전용·해외겸용 연회비 0 이상) (설계 문서 6.3, 13장 21번)
+--   [12/12] payment_method.kind 허용값에서 PHYSICAL 삭제 (PHYSICAL_CARD 코드 없앰, "간편결제 안 씀"은 profile_payment.usage_status = NOT_USED, 설계 13장 24번)
 --   공통 코드 seed는 C_common_code_ddl_v0.4.sql (12/10: 모든 포인트·마일리지 1:1, SKYPASS도 1.0)
 -- ERDCloud는 시각화용(12/9 결정). 이 파일이 기준 스키마이고, erdcloud_import_with_relations.sql은 12/6 기준이라 v2 변경이 없음
 --   (12/10 이전 문구: "ERDCloud 가져오기에는 erdcloud_import_with_relations.sql 을 쓸 것 (v2 변경은 아직 그 파일에 없음)")
@@ -351,7 +352,7 @@ COMMENT ON COLUMN "payment_method"."payment_method_code" IS '결제수단 코드
 
 COMMENT ON COLUMN "payment_method"."name_ko" IS '결제수단 한글 이름';
 
-COMMENT ON COLUMN "payment_method"."kind" IS '허용값: PHYSICAL, SIMPLE_PAY, GROUP, OTHER (CHECK)';
+COMMENT ON COLUMN "payment_method"."kind" IS '허용값: SIMPLE_PAY, GROUP, OTHER (CHECK). 실물카드 코드는 두지 않음(12/12)';
 
 COMMENT ON COLUMN "payment_method"."issuer_code" IS '카드사 앱페이면 운영 카드사 (SOL_PAY → SHINHAN), 아니면 NULL';
 
@@ -466,7 +467,7 @@ ALTER TABLE "category" ADD CONSTRAINT "CK_category_code" CHECK ("category_code" 
 ALTER TABLE "category" ADD CONSTRAINT "CK_category_kind" CHECK ("kind" IN ('SPEND', 'GROUP', 'EXCLUSION'));
 ALTER TABLE "category" ADD CONSTRAINT "CK_category_no_self_parent" CHECK ("parent_code" IS NULL OR "parent_code" <> "category_code");
 ALTER TABLE "payment_method" ADD CONSTRAINT "CK_payment_method_code" CHECK ("payment_method_code" ~ '^[A-Z0-9_]+$');
-ALTER TABLE "payment_method" ADD CONSTRAINT "CK_payment_method_kind" CHECK ("kind" IN ('PHYSICAL', 'SIMPLE_PAY', 'GROUP', 'OTHER'));
+ALTER TABLE "payment_method" ADD CONSTRAINT "CK_payment_method_kind" CHECK ("kind" IN ('SIMPLE_PAY', 'GROUP', 'OTHER'));
 ALTER TABLE "reward_program" ADD CONSTRAINT "CK_reward_program_code" CHECK ("program_code" ~ '^[A-Z0-9_]+$');
 ALTER TABLE "reward_program" ADD CONSTRAINT "CK_reward_program_type" CHECK ("reward_type" IN ('POINT', 'MILEAGE'));
 ALTER TABLE "reward_program" ADD CONSTRAINT "CK_reward_program_krw_value" CHECK ("krw_value" > 0);

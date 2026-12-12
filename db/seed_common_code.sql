@@ -1,7 +1,8 @@
 -- =====================================================================
 -- 핀알래 ERD · C 공통 코드 DDL 초안 v0.5 (PostgreSQL 16 기준)
--- v0.5 (12/12): 빠져 있던 payment_method INSERT 21행 복원. 12/6 저장소 첫 커밋(seed v0.1)부터
---              누락. 값은 C 공통 코드 DDL 원본 v0.1~v0.4와 같음(코드 값 변경 없음)
+-- v0.5 (12/12): 빠져 있던 payment_method INSERT 복원. 12/6 저장소 첫 커밋(seed v0.1)부터
+--              누락. 값은 C 공통 코드 DDL 원본 v0.1~v0.4와 같고, PHYSICAL_CARD 행만 뺌(20행).
+--              "간편결제 안 씀"은 profile_payment.usage_status = NOT_USED로 통일 (설계 13장 24번)
 -- v0.4 (12/10): 환산 기준 변경. 항공 마일(SKYPASS)도 1원으로, 모든 포인트·마일리지 1:1 일괄
 -- v0.3 (12/9): 환산 기준 확정 반영. 포인트·항공 외 마일 1원, 항공 마일(SKYPASS) 15원
 -- v0.2 (12/6): PREV_MONTH_SPEND를 category에서 뺌. 이용액 합계 기준 혜택은
@@ -96,7 +97,6 @@ INSERT INTO category (category_code, name_ko, kind, parent_code, sort_order) VAL
     ('SIMPLE_PAY_PG', '간편결제·PG 결제분', 'EXCLUSION', NULL, 113);
 
 INSERT INTO payment_method (payment_method_code, name_ko, kind, issuer_code, show_in_profile, sort_order) VALUES
-    ('PHYSICAL_CARD', '실물카드', 'PHYSICAL', NULL, true, 0),       -- 스키마 enum에 없음: 프로필의 "간편결제 안 씀"용
     ('ANY_SIMPLE_PAY', '간편결제 전체', 'GROUP', NULL, false, 1),
     ('APPLE_PAY', '애플페이', 'SIMPLE_PAY', NULL, true, 10),
     ('SAMSUNG_PAY', '삼성페이', 'SIMPLE_PAY', NULL, true, 11),

@@ -182,3 +182,10 @@
   - 화면 묶음은 `payment_method`에서 `kind = SIMPLE_PAY`이고 `issuer_code`가 있는 행으로 만든다. 카드 혜택 조건과 프로필 입력은 카드사별 코드로 저장
   - 이유: 확장성. 카드사·앱 페이가 늘어도 seed 행만 추가하면 되고, 정답지의 결제수단 조건도 이미 카드사별 코드(`KB_PAY`, `SOL_PAY`, `WON_PAY`, `PAYBOOK`)를 씀
   - 같은 날 `db/seed_common_code.sql` v0.5에서 빠져 있던 `payment_method` INSERT를 복원함(코드 값 변경 없음)
+
+## v0.2.23 (12/12 팀 결정)
+
+- 24번 실물카드 결제수단 코드: `PHYSICAL_CARD`를 없애고 "간편결제 사용 안 함"은 `profile_payment.usage_status = NOT_USED`로 통일 → 4.2, 13장, 총정리 5.4
+  - `db/seed_common_code.sql` v0.5에서 `PHYSICAL_CARD` 행을 뺌(20행). `db/schema.sql`의 `CK_payment_method_kind`에서 `PHYSICAL` 허용값과 칼럼 주석을 고침. PG16 재검증
+  - 이유: 카드 JSON 스키마·정답지·`benefit_payment_method` 어디에도 쓰이지 않는 프로필 전용 코드였고, 거의 모든 사용자가 실물카드를 써서 USED는 정보가 없음. 실물카드와 간편결제를 동시에 USED로 둘 수 있어 이 코드만으로는 "간편결제 안 씀"을 나타낼 수도 없었음
+  - 실물카드 전용 혜택은 `exclude: [ANY_SIMPLE_PAY]`로 표현. 계산 엔진은 exclude의 `ANY_SIMPLE_PAY`도 간편결제 전체로 풀어야 함(참고용 `tools/calc`는 아직 include만 처리). 업종별 간편결제 전체 비중을 받는 방법은 I10에서 정함
