@@ -4,7 +4,7 @@ Dec 9, 2026 · @KSK
 
 ## 개요와 공통 규칙
 
-MVP API는 엔드포인트 17개(사용자용 11개, 관리용 4개, 2차용 자리 2개)로 기획 총정리 9.5의 D2 범위 ①\~⑥을 모두 덮는다. 이 중 관리용 4개는 MVP에서 보류(12/12 결정)라 1차에 실제로 구현하는 것은 사용자용 11개와 501을 돌려주는 2차 자리 2개다. 기획서에는 API 정의가 없어서 이 문서는 `3Pingus/finale-docs` 저장소(12/12 기준, PR 11번까지)의 `plan/summary.md`(기획 총정리), `plan/design.md`(설계 문서 v0.2.28), `db/schema.sql`, `db/seed_common_code.sql`(seed v0.5), `card-data/answer-key`(정답지 13장)를 근거로 새로 잡은 초안이다.
+MVP API는 엔드포인트 13개(사용자용 11개, 2차용 자리 2개)로 기획 총정리 9.5의 D2 범위 ①\~⑤를 모두 덮는다. 관리용 카드 적재·검수 API는 만들지 않는다(설계 13장 33번: 검수는 `finale-docs` PR, 적재는 배포 때 적재기). 기획서에는 API 정의가 없어서 이 문서는 `3Pingus/finale-docs` 저장소(12/12 기준, PR 18번까지)의 `plan/summary.md`(기획 총정리), `plan/design.md`(설계 문서 v0.2.32), `db/schema.sql`, `db/seed_common_code.sql`(seed v0.5), `card-data/cards/`(카드 JSON 스키마 v0.4.1, 정답지 13장), `infra/setup.md`를 근거로 새로 잡은 초안이다.
 
 | 구분 | 메서드 | 경로 | 용도 |
 | :-- | :-- | :-- | :-- |
@@ -19,10 +19,6 @@ MVP API는 엔드포인트 17개(사용자용 11개, 관리용 4개, 2차용 자
 | 추천 | GET | `/api/v1/recommendations/{recommendationId}/cards/{cardId}` | 추천 안 카드 하나의 계산 근거 |
 | 카드 | GET | `/api/v1/cards` | 카드 목록 |
 | 카드 | GET | `/api/v1/cards/{cardId}` | 카드 상세 (현재 버전) |
-| 관리 | POST | `/api/v1/admin/cards/import` | (MVP 보류) 카드 JSON 적재 (DRAFT 버전 생성) |
-| 관리 | GET | `/api/v1/admin/card-versions` | (MVP 보류) 검수 대기 목록 |
-| 관리 | GET | `/api/v1/admin/card-versions/{versionId}` | (MVP 보류) 버전 상세 (추출 원본 포함) |
-| 관리 | POST | `/api/v1/admin/card-versions/{versionId}/review` | (MVP 보류) 검수 완료 처리 |
 | 2차 자리 | GET | `/api/v1/recommendations/{recommendationId}/detailed-questions` | 상세 추천 질문 목록 (지금은 501) |
 | 2차 자리 | POST | `/api/v1/recommendations/{recommendationId}/detailed` | 상세 추천 재계산 (지금은 501) |
 
@@ -40,10 +36,10 @@ MVP API는 엔드포인트 17개(사용자용 11개, 관리용 4개, 2차용 자
 
 - 이름은 `finale_owner`, 값은 서버가 만드는 UUID v4다.
 - 서버 필터가 모든 `/api/v1/**` 요청에서 쿠키를 확인하고, 없거나 형식이 틀리면 새로 발급해 `Set-Cookie`로 내려 준다. 프론트엔드는 발급 API를 따로 부르지 않는다.
-- 속성: `HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=7776000`(90일, 12/12 결정). 로컬 개발에서만 `Secure`를 끈다.
+- 속성: `HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=7776000`(90일, 12/12 결정). **`Domain` 속성은 넣지 않는다.** 도메인을 사지 않고 CloudFront 기본 주소(`*.cloudfront.net`)를 쓰는데, `cloudfront.net`은 공개 접미사 목록(Public Suffix List)에 있어 `Domain`을 넣으면 브라우저가 쿠키를 거부한다. `Domain` 없이 두면 그 주소 전용 쿠키가 되어 dev·prod 쿠키도 섞이지 않는다(`infra/setup.md` 2장). 로컬 개발에서만 `Secure`를 끈다.
 - 쿠키가 붙은 요청(조회만 하는 카드 목록·상세, 공통 코드 포함)이 올 때마다 만료를 90일로 다시 늘린다(슬라이딩 만료). 같은 요청에서 그 `owner_token`의 프로필 전부의 `profile.last_used_at`도 갱신해, 쿠키와 서버 데이터의 보관 기간을 같게 맞춘다(설계 8.6, 아래 "데이터 보관과 자동 파기"). 두 갱신 모두 마지막 갱신 후 하루가 지났을 때만 하면 된다.
 - 프로필·추천은 `owner_token`이 같은 것만 보인다. 다른 사람 것이면 403이 아니라 404를 돌려줘 존재 여부를 알리지 않는다.
-- 프론트엔드와 API를 같은 출처(리버스 프록시로 `/api` 전달)에 두는 것을 전제로 한다. 출처(origin)가 갈리면 CORS `allowCredentials`와 프론트의 `credentials: 'include'`가 필요하고, 사이트(등록 도메인)까지 다르면 `SameSite=None`도 필요하다. 로컬 개발은 프론트 개발 서버의 프록시로 `/api`를 넘겨 같은 출처로 맞춘다.
+- 프론트엔드와 API는 같은 주소를 쓴다. CloudFront가 기본 경로는 S3(프론트), `/api/*`는 앱 EC2로 보내므로(`infra/setup.md` 2장·4.7) CORS 설정이 필요 없고 쿠키는 같은 사이트 쿠키가 된다. 프론트의 API 기본 주소는 `/api`다. 로컬 개발은 프론트 개발 서버의 프록시로 `/api`를 넘겨 같은 출처로 맞춘다.
 - **데이터 보관과 자동 파기 (12/12 결정):** 서버에 저장한 프로필·추천은 **마지막 이용일로부터 90일** 동안 보관한다.
   - 기준은 사용자(쿠키 하나 = `owner_token` 하나) 단위다. 한 쿠키에 딸린 프로필과 그 추천 결과는 한 묶음으로 함께 연장되고 함께 파기된다. 예: 1일에 프로필 A, 20일에 B를 저장하고 50일에 A만 열어 봐도 A·B 모두 50일 기준으로 연장된다.
   - 스키마: `profile.last_used_at timestamptz NOT NULL DEFAULT now()`와 파기용 부분 인덱스 `IX_profile_last_used_guest`(`member_id IS NULL`인 행만)가 `db/schema.sql`에 반영돼 있다(설계 v0.2.27, 13장 31번). `created_time`은 저장 시각(응답의 `createdAt`, 목록 최신순 정렬)으로 그대로 둔다.
@@ -76,12 +72,9 @@ MVP API는 엔드포인트 17개(사용자용 11개, 관리용 4개, 2차용 자
 | :-- | :-- | :-- |
 | 400 | `VALIDATION_FAILED` | 형식 오류, 필수값 누락, 음수, 없는 코드 값, 월 소비액이나 업종 금액이 1억 원 초과(메시지 "월 1억 원 이하로 입력해 주세요"), 금액이 있는 업종의 결제 건수가 0(메시지 "결제 건수를 1건 이상 입력해 주세요"), 나이가 1\~13(메시지 "만 14세 이상만 이용할 수 있어요") |
 | 400 | `SPEND_SUM_EXCEEDED` | 업종 합계가 월 소비액 초과. `details.excessAmount` 포함 |
-| 401 | `ADMIN_UNAUTHORIZED` | 관리용 API에 키가 없거나 틀림 (관리용 API, MVP 보류) |
 | 404 | `PROFILE_NOT_FOUND` | 없는 프로필이거나 다른 사람의 프로필 |
 | 404 | `RECOMMENDATION_NOT_FOUND` | 없는 추천이거나 다른 사람의 추천 |
-| 404 | `CARD_NOT_FOUND` | 없는 카드이거나 검수 완료 버전이 없는 카드 |
-| 409 | `VERSION_ALREADY_REVIEWED` | 이미 검수 완료된 버전을 다시 검수 (관리용 API, MVP 보류) |
-| 422 | `CARD_IMPORT_INVALID` | 적재할 카드 JSON이 스키마·참조 검사 실패. `details.errors` 목록 포함 (관리용 API, MVP 보류. 적재 스크립트도 같은 검사 결과를 쓴다) |
+| 404 | `CARD_NOT_FOUND` | 없는 카드, 현재 버전이 없는 카드(`current_version_id` NULL)를 `versionId` 없이 조회, 또는 그 카드의 버전이 아닌 `versionId` |
 | 500 | `INTERNAL_ERROR` | 그 밖의 서버 오류 |
 | 501 | `NOT_IMPLEMENTED` | 상세 추천(2차) 자리 API |
 
@@ -402,15 +395,13 @@ MVP API는 엔드포인트 17개(사용자용 11개, 관리용 4개, 2차용 자
 - `GET /api/v1/recommendations/{recommendationId}/detailed-questions`: 상세 추천 대상 카드와, 그 카드 계산에 필요한 (업종, 결제수단) 질문 목록.
 - `POST /api/v1/recommendations/{recommendationId}/detailed`: 결제수단 사용 여부(`USED` / `NOT_USED`, 빠지면 미입력)와 업종별 비중을 받아 `profile_payment`·`profile_payment_share`에 저장하고, mode `DETAILED`인 새 추천을 만들어 같은 형태로 돌려준다.
 
-## 카드 API와 관리용 API
+## 카드 API
 
-> **관리용 API는 MVP에서 전부 보류 (12/12 결정).** 아래 `/api/v1/admin/**` 네 개(카드 적재, 검수 대기 목록, 버전 상세, 검수 완료)와 관리용 API 접근 제어는 1차에 구현하지 않는다. 카드 적재(I5)는 같은 서버 검사를 거치는 실행 스크립트로 하고, 검수(I4)는 DB를 직접 조회하고 SQL로 승인한다. 아래 내용은 나중에 API로 만들 때를 위한 참고로 남긴다.
-
-사용자용 카드 API는 검수가 끝난 카드(`card.current_version_id`가 `REVIEWED` 버전을 가리킴)만 보여 준다. 관리용 API는 적재와 검수용이고, I9 검수 화면을 만들지 않으면 SQL로 대신해도 된다.
+카드는 `finale-docs` PR로 검수가 끝난 JSON(`card-data/cards/`)만 배포 때 적재기가 넣으므로, DB의 `card_version`은 모두 `REVIEWED`다(설계 13장 33번). `card.current_version_id`가 NULL인 카드는 카드 목록과 추천 대상에서 뺀다. `card-data/cards/`에서 빠진 카드나 넣는 도중인 카드가 여기에 해당한다(설계 13장 34번). 저장된 추천 결과는 `recommendation_item.card_version_id`로 계산 당시 버전을 계속 가리키므로, 카드 상세는 `versionId`로 그 버전을 열 수 있다(아래).
 
 ### GET /api/v1/cards
 
-URL 쿼리 파라미터: `issuerCode`, `cardType`(`CREDIT` / `CHECK`), `isAirline`(boolean). 모두 생략 가능하고, 결과는 카드사 `sort_order`, 카드명 순이다. 50장뿐이라 페이지를 나누지 않는다. 예: `GET /api/v1/cards?cardType=CHECK&isAirline=false`
+`current_version_id`가 있는 카드만 담는다. URL 쿼리 파라미터: `issuerCode`, `cardType`(`CREDIT` / `CHECK`), `isAirline`(boolean). 모두 생략 가능하고, 결과는 카드사 `sort_order`, 카드명 순이다. 50장뿐이라 페이지를 나누지 않는다. 예: `GET /api/v1/cards?cardType=CHECK&isAirline=false`
 
 ```json
 {
@@ -422,7 +413,11 @@ URL 쿼리 파라미터: `issuerCode`, `cardType`(`CREDIT` / `CHECK`), `isAirlin
 
 ### GET /api/v1/cards/{cardId}
 
-카드 상세 화면에 필요한 현재 버전의 정보를 돌려준다. `USER_ACTION` 혜택은 빼고, `rule` JSONB 원본은 내보내지 않는다.
+카드 상세 화면에 필요한 정보를 돌려준다. `USER_ACTION` 혜택은 빼고, `rule` JSONB 원본은 내보내지 않는다.
+
+- URL 쿼리 파라미터 `versionId`(선택): 없으면 현재 버전(`current_version_id`)을 돌려주고, 현재 버전이 없는 카드면 `404 CARD_NOT_FOUND`다. 있으면 그 `card_version`을 돌려준다. 현재 버전이 아니어도, 카드 목록에서 빠진 카드여도 된다. 그 카드의 버전이 아니면 `404 CARD_NOT_FOUND`다. 예: `GET /api/v1/cards/shinhan-mr-life?versionId=12`
+- 추천 결과에서 카드 상세로 갈 때 프론트는 추천 응답의 `cardVersionId`를 `versionId`로 넘긴다. 그래야 카드가 나중에 개정되거나 빠져도, 저장된 추천을 열었을 때 계산 근거(`GET /recommendations/{id}/cards/{cardId}`)와 같은 버전의 카드 정보가 나온다(설계 13장 34번의 "저장된 추천은 그 시점 버전 유지"). 카드 목록에서 들어갈 때는 `versionId` 없이 부른다.
+- 응답의 `versionId`는 실제로 돌려준 버전이다.
 
 ```json
 {
@@ -487,43 +482,6 @@ URL 쿼리 파라미터: `issuerCode`, `cardType`(`CREDIT` / `CHECK`), `isAirlin
   업종·제외 조건 코드는 이름과 함께 `{ "code": "CASH_ADVANCE", "nameKo": "현금서비스" }` 형태로 준다(열린 질문 10번, 12/12 결정). 대상은 `prevMonth.exclusions`와 `benefits[].categories`다. 서버가 `category` 테이블을 조인해 `name_ko`를 채우므로, 프론트는 `/codes`에 없는 묶음 코드(`ALL`, `ALL_DOMESTIC`, `OVERSEAS`)와 실적 제외 코드(`CASH_ADVANCE` 등 14개)도 받은 이름을 그대로 보여 주면 된다. 예: "국내 전체 0.5% 적립" 혜택은 `categories`가 `[{ "code": "ALL_DOMESTIC", "nameKo": "국내 전체" }]`이다.
 - `prevMonth`와 `unmodeled`는 `card_version.rules`·`unmodeled`에서 화면에 필요한 값만 골라 만든다. 정확한 필드는 D4 적재 규칙이 정해지면 맞춘다.
 
-### 관리용 API 접근 제어
-
-- 모든 `/api/v1/admin/**` 요청은 `X-Admin-Key` 헤더가 필요하다. 값은 환경 변수(운영은 P1의 시크릿 저장소)로 넣고, 틀리면 `401 ADMIN_UNAUTHORIZED`다.
-- 운영 환경에서는 관리용 경로를 리버스 프록시에서 팀 IP로만 열거나 아예 막는 것을 권장한다. 로그인 기능이 MVP 범위 밖이라 이 방식으로 둔다.
-
-### POST /api/v1/admin/cards/import
-
-카드 JSON(스키마 v0.4 + `is_airline`) 한 장을 받아 검사하고, 새 `card_version`을 `DRAFT`로 만든다. 카드가 처음이면 `card` 행도 만든다. URL 쿼리 파라미터 `dryRun=true`면 검사만 하고 저장하지 않는다.
-
-- 서버 검사(I5, 총정리 9.5 I5): 하나라도 걸리면 아무것도 넣지 않는다.
-  - **JSON Schema 검증:** `card-data/schema/card_benefit.schema.v0.4.json` 형식에 맞는지(필수 키, 타입).
-  - **`is_airline` 누락:** `card.is_airline`은 기본값 없는 NOT NULL이라 값이 없으면 거부한다.
-  - **JSON 안에서 이름으로 가리킨 값이 실제로 정의돼 있는지:** 카드 JSON은 구간(`tiers`)과 한도 묶음(`limit_pools`)을 위쪽에 한 번 정의하고, 혜택에서는 그 id만 적어 가리킨다. 예: Mr.Life는 `limit_pools`에 `{ "id": "BILL", "cap_by_tier": { "T1": 3000, ... } }`를 정의하고, "공과금 10% 할인" 혜택에는 `"limit_pools": ["BILL"]`, `"required_tiers": ["T1", "T2", "T3"]`만 적는다. 혜택에 `BILL2`처럼 정의되지 않은 id가 있으면 Schema 검증은 통과하지만 엔진이 한도를 찾지 못하므로, 적재 때 `"없는 한도 풀 id: BILL2"`로 거부한다. JSON 내부에서 하는 FK 검사라고 보면 된다.
-  - **`unit` 변환:** JSON의 `unit`(예: `KRW`, `SKYPASS_MILE`)을 DB 칼럼 `unit_type`과 `reward_program_code`(예: `SKYPASS`)로 나눠 바꾼다(총정리 8.3). 바꿀 수 없는 값이면 거부한다.
-  - **공통 코드 존재 여부:** 업종·카드사·결제수단 코드가 공통 코드 테이블에 있는지. DB FK도 막지만, 미리 잡아 어느 위치의 어떤 코드인지 알려 준다.
-  - **연회비 누락:** 연회비(`annual_fee`)가 비어 있거나 금액이 없는 브랜드가 있으면 거부한다. `recommendation_item.annual_fee_applied`가 NOT NULL이라 연회비를 모르면 순혜택을 계산할 수 없기 때문이다(열린 질문 3번, 12/12 결정). 연회비가 없는 카드는 0원으로 넣어야 통과한다.
-- 성공: `201 Created`, `{ "cardId": "shinhan-mr-life", "versionId": 13, "versionNo": 2, "reviewStatus": "DRAFT", "benefitCount": 6 }`. (`benefitCount`는 `card_benefit`에 들어간 혜택 수. Mr.Life 정답지의 `benefits`는 6개)
-- 실패: `422 CARD_IMPORT_INVALID`, `details.errors`에 `{ "path": "$.benefits[3].limit_pools[0]", "message": "없는 한도 풀 id: CVS2" }` 목록.
-
-### GET /api/v1/admin/card-versions
-
-> I9 검수 화면을 만들 때만 필요. I9는 "관리용 검수 화면(선택, 없으면 SQL로 대체)"이다(총정리 9장 작업 표). 화면을 만들지 않으면 검수자는 DB에서 `card_version`을 직접 조회하고, 이 API는 구현하지 않는다.
-
-URL 쿼리 파라미터: `reviewStatus`(`DRAFT` / `REVIEWED`), `issuerCode`. 항목은 `versionId`, `cardId`, `name`, `versionNo`, `reviewStatus`, `extractionModel`, `extractedAt`, `reviewer`, `reviewedAt`이다.
-
-### GET /api/v1/admin/card-versions/{versionId}
-
-> **I9 검수 화면을 만들 때만 필요.** 화면이 없으면 검수자가 DB에서 `card_version`(`extracted_json`, `review_notes` 등)을 직접 조회해 원문과 대조한다.
-
-카드 상세와 같은 내용에 검수용 값(`extractedJson` 원본, `reviewNotes`, `rawText` 전체, `rule` 원본)을 더해 돌려준다.
-
-### POST /api/v1/admin/card-versions/{versionId}/review
-
-> **I9 검수 화면을 만들 때만 필요.** 화면이 없으면 같은 일을 SQL로 한다. ① `card_version`의 `review_status`를 `REVIEWED`로, `reviewer`·`reviewed_at`·`review_notes`를 채우는 UPDATE, ② `card.current_version_id`를 이 버전으로 바꾸는 UPDATE. 두 문장은 한 트랜잭션으로 실행한다.
-
-요청 `{ "reviewer": "강석경", "notes": ["p.3 한도 원문 대조 완료"] }`. 버전을 `REVIEWED`로 바꾸고 `reviewed_at`을 기록한 뒤, `card.current_version_id`를 이 버전으로 옮긴다. 응답 `200`, 바뀐 버전 요약. 이미 `REVIEWED`면 `409 VERSION_ALREADY_REVIEWED`다.
-
 ## DB 대응과 열린 질문
 
 이 명세는 `db/schema.sql`을 최대한 바꾸지 않게 잡았다. 12/12 저장소 기준으로 결정된 열린 질문 중 1번(추천 조건 `card_type`·`no_annual_fee_only`), 2번(`pay_amount` 주석), 3번(연회비 CHECK), 4번(`pay_count` 1 이상 CHECK), 6번(`profile.last_used_at`, PR 10·11번), 12번(`display_summary` 주석)은 모두 반영돼 있어, 이 명세 때문에 스키마에 더 반영할 것은 없다.
@@ -542,7 +500,7 @@ URL 쿼리 파라미터: `reviewStatus`(`DRAFT` / `REVIEWED`), `issuerCode`. 항
 - [ ] **3. 연회비 미확인 카드 (12/12 결정, 해결):** 연회비를 알 수 없는 카드는 들여오지 않는다. 카드 적재(I5) 서버 검사에서 연회비가 비어 있으면 거부하고, 검수(I4)에서 설명서를 보고 채운 뒤 다시 적재한다. DB도 `CK_card_version_annual_fee_detail`(비어 있지 않은 배열, 모든 브랜드 `total` 0 이상)로 막고, 카드 JSON 스키마도 `annual_fee[].total` 0 이상으로 검수 단계에서 먼저 거른다. 연회비가 없는 카드(예: 체크카드)는 "모름"이 아니라 0원으로 넣는다. 그래서 `recommendation_item.annual_fee_applied`의 `NOT NULL`과 `net_benefit` 생성 칼럼은 그대로 두고, API의 `annualFeeApplied`·`monthlyAnnualFee`·`netBenefit`은 항상 숫자다. 기획 총정리 5.6도 12/12에 "맨 아래에 둔다"에서 "적재하지 않는다"로 바뀌었다.
 - [ ] **4. 결제 건수 0 (12/12 결정, 해결):** 건수는 필수로 받는다. 금액이 0보다 큰 업종은 `spends[].count`가 1 이상이어야 하고, 0이면 400 `VALIDATION_FAILED`("결제 건수를 1건 이상 입력해 주세요")로 거부한다. DB도 `CK_profile_spend_count_min`(1 이상)으로 막는다. 그래서 엔진은 평균 결제액(`amount ÷ count`)을 항상 구할 수 있고, 건수를 몰라서 건당 조건 혜택을 빼는 경우는 없다. 건당 조건 혜택 예: 신한 Point Plan+ "국내 건당 금액별 0.7\~3%", "주말 음식점·배달앱 건당 2만 원 이상 1천P", KB 노리2 체크 "배달 1,000원"(설계 5.1 4단계). 화면(D3)도 건수를 필수 입력으로 받아야 한다.
 - [ ] **5. "기타 추천 필터" (12/12 결정, 해결):** 1차 추천 조건은 카드 종류(`cardType`: `CREDIT` / `CHECK` / `ALL`)와 연회비 조건(`annualFeeFreeOnly`: 연회비 없는 카드만 on/off, 7번) 두 개만 받는다. 기획(총정리 4.4, 설계 3.8)에 이름만 있고 항목이 정의되지 않은 "기타 필터"는 1차 범위에서 뺀다(설계 13장 22번, 팀 스키마에서도 `recommendation.extra_filters` 칼럼을 뺐다). 2차에서 필요해지면 API는 `conditions`에 키를 추가하고, DB는 `recommendation`에 칼럼을 추가한다(추천 조건이 칼럼 두 개라 JSONB처럼 키만 늘릴 수는 없다). 화면(D3)도 1차에는 기타 필터를 두지 않는다.
-- [ ] **6. 쿠키·관리 키 값 (12/12 결정, 해결):** `finale_owner` 쿠키는 90일 슬라이딩 만료로 하고, 서버 데이터도 마지막 이용일로부터 90일 뒤 자동 파기해 기간을 맞춘다(사용자 단위, `profile.last_used_at` 추가. "owner\_token 쿠키" 절의 "데이터 보관과 자동 파기" 참고). 근거: 팀원이 정리한 법적·운영 리스크 초안의 개인정보 보유 기간·파기 권고. 관리용 API는 MVP에서 전부 보류하므로 `X-Admin-Key`는 지금 정하지 않는다.
+- [ ] **6. 쿠키 값 (12/12 결정, 해결):** `finale_owner` 쿠키는 90일 슬라이딩 만료로 하고, 서버 데이터도 마지막 이용일로부터 90일 뒤 자동 파기해 기간을 맞춘다(사용자 단위, `profile.last_used_at`. "owner\_token 쿠키" 절의 "데이터 보관과 자동 파기" 참고, 설계 8.6). `Domain` 속성은 넣지 않는다(`infra/setup.md` 2장). 근거: 팀원이 정리한 법적·운영 리스크 초안의 개인정보 보유 기간·파기 권고. 관리용 API는 만들지 않으므로(설계 13장 33번) 관리 키(`X-Admin-Key`)도 없다.
 - [ ] **7. 연회비 필터의 비교 기준 (12/12 결정, 해결):** 연회비 필터는 금액 상한이 아니라 "연회비 없는 카드만 보기" on/off로 받는다. 필드를 `maxAnnualFee`(금액)에서 `annualFeeFreeOnly`(boolean)로 바꿨다. 비교는 계산 기준(총정리 5.6)과 같이 브랜드 중 최댓값으로 한다. 즉 모든 브랜드의 연회비가 0원인 카드만 남고, 브랜드 하나라도 연회비가 있으면 빠진다. 그래서 필터를 켜면 화면의 연회비는 항상 0원이다. 정답지 예: KB 노리2 체크, 우리 위비트래블 체크는 0원이라 남고, 나머지 11장은 빠진다.
 - [ ] **8. 월 1억 원 초과 입력 (12/10 팀 확정, 해결):** 월 소비액이나 업종 금액이 1억 원을 넘으면 저장하지 않고 400 `VALIDATION_FAILED`로 돌려준다. 재확인 흐름(`largeAmountConfirmed`, `LARGE_AMOUNT_UNCONFIRMED`)은 명세에서 뺐다. 근거: 설계 문서 v0.2.17 3.4·13장 7번, 기획 총정리 4.3, `db/schema.sql`의 1억 원 이하 CHECK 두 개.
 - [ ] **9. 프로필 수정 시 기존 추천 처리 (12/12 결정, 해결):** `PUT`으로 프로필 값(나이·학생, 월 소비·업종)이 바뀌면 그 프로필의 기존 추천을 함께 지운다. 계산 당시 입력값 스냅샷 칼럼은 만들지 않는다(기획에 수정 전후 비교 화면이 없음). 요청 값이 DB와 같으면 서버는 아무것도 바꾸지 않고 추천도 지우지 않는다. 추천 조건(3번 화면)만 바꾸면 프로필은 그대로 두고 같은 `profileId`로 `POST /recommendations`만 부르며, 예전 추천은 남는다. 자세한 흐름은 `PUT` 절의 "입력 수정 흐름" 표.
@@ -551,4 +509,4 @@ URL 쿼리 파라미터: `reviewStatus`(`DRAFT` / `REVIEWED`), `issuerCode`. 항
 - [ ] **12. 전월실적 `status`를 고르는 규칙 (12/12 결정, 해결):** 카드 한 장에 실적 구간이 여러 개면 구간마다 판정이 다를 수 있는데 `status`는 카드당 한 칸이라 대표값 규칙이 없었다. 결정(설계 v0.2.24, 13장 25번): `display_summary.prev_month`에 구간별 판정 배열 `tiers`(`min`, `status`)를 추가하고 `upside_tier`는 뺀다. 판정만 넣고 금액은 넣지 않아 설계 3.7 계산 규칙은 그대로다. 카드 요약 `status`는 확인 필요가 하나라도 있으면 `UNCERTAIN`, 없고 적용 구간이 있으면 `MET`, 아니면 `NOT_MET`. 실적 조건 없는 기본 구간은 배열에서 빼고, 전월실적과 무관한 카드는 `prev_month`가 `null`이다. 응답 형태는 추천 API의 `displaySummary.prevMonth` 설명 참고. 화면 문구는 D3에서 정한다.
 - [ ] **13. 최대 추가 혜택(`maxAdditional`)의 세부 규칙 (12/12 결정, 해결):** 설계 6.1은 "보류된 결제수단 조건부 혜택을 비중 100%로 가정하고 엔진 3\~7단계를 다시 돌린 값 − 기본 혜택"으로 정했다. 정해지지 않았던 두 가지의 결정(설계 v0.2.25, 13장 26번): ① 한 카드에 결제수단 혜택이 여러 개면(예: 네이버페이 5%, 카카오페이 3%) 업종마다 가장 유리한 결제수단 하나만 100%로 가정한다. 같은 소비를 두 결제수단으로 동시에 결제한 셈이 되는 부풀림을 막고, 업종마다 다른 페이에 혜택이 붙는 카드도 제대로 평가한다. 고를 때는 "업종 금액 × 혜택률"이 아니라 한도까지 적용한 금액으로 비교한다. 1차 간편 추천은 결제수단 정보를 받지 않아 모든 결제수단 혜택이 후보이고, 2차에서 "사용 안 함"(`NOT_USED`)으로 답한 결제수단은 후보에서 뺀다. `NOT_CALCULABLE` 혜택은 넣지 않는다. ② 14번을 B로 정해 "확인 불가"가 생기지 않으므로 `maxAdditional`은 지금 형태 그대로 둔다: 숫자(1원 이상) 또는 `null`(없음, 또는 다시 계산해도 늘지 않음). 상태 키나 객체는 더하지 않는다.
 - [ ] **14. 중복 규칙·한도를 알 수 없는 혜택의 처리 (12/12 결정, 해결):** 이전 설계 6.1은 "중복 규칙이나 공유 한도를 확인할 수 없는 혜택은 확인 불가로 표시"하라고 했다. 결정(설계 v0.2.25, 13장 27번, 8.3 추출·검수 규칙 표): **카드 검수 때 처리(B)**하고, 새 reason 코드(`LIMIT_UNKNOWN`)는 만들지 않는다. 연회비 미확인 카드를 적재하지 않기로 한 3번과 같은 원칙(빈칸은 데이터 단계에서 막는다)이다. 카드 JSON 스키마(v0.4)의 기존 칸으로 구분하므로 스키마 형식과 API는 바뀌지 않는다(스키마는 `description`만 보강). 검수 규칙: (1) 중복 규칙(`stacking.mode`)에 근거가 없으면 `MAX_ONLY`로 두고 `stacking.raw_text`에 "명시 없음, 보수적 가정"을 남긴다. (2) 설명서에서 한도가 없음을 확인했을 때만 혜택의 `limit_pools`를 빈 배열 `[]`로 두고 정상 계산한다(풀 안 특정 구간만 무제한이면 `cap_by_tier` 값 `null`). (3) 한도를 판단할 근거가 없으면 숫자를 지어내지 않고 그 혜택만 `evaluability: NOT_CALCULABLE`로 둔다. 엔진은 금액에서 빼고, 추천 API는 `nonAppliedConditions`에 기존 `NOT_CALCULABLE` 이유로 내보낸다. 장치: 추출(I3)은 한도 문구를 못 찾으면 빈 배열 대신 `NOT_CALCULABLE`로 내고, 검수(I4)는 근거 없는 빈 `limit_pools`와 비어 있는 `stacking.raw_text`에 경고를 띄운다. 정답지 반영(12/12 완료): 신한 Mr.Life·현대 ZERO Edition3 `ADDITIVE` → `MAX_ONLY`, 우리 위비트래블 체크 `stacking.raw_text` 보완. 남은 일: 무제한 근거 없이 `limit_pools`가 빈 혜택 4개(Mr.Life `INTAKE`, 위비트래블 `FEE_BRAND`·`FEE_SVC`, ZERO Up `PLUS`)는 PDF 확인 전까지 값을 유지한다(`card-data/schema/CHANGES.md`).
-- [ ] 15\. 만 14세 미만 입력 (12/12 결정, 해결): 개인정보보호법은 만 14세 미만 아동의 개인정보를 처리할 때 법정대리인 동의를 요구한다. MVP는 이 동의 절차를 두지 않으므로 만 14세 미만은 받지 않는다(팀원이 정리한 법적·운영 리스크 초안의 권고). 프로필 `POST`·`PUT`에서 `age`가 1\~13이면 400 `VALIDATION_FAILED`("만 14세 이상만 이용할 수 있어요")로 거부하고 저장하지 않는다. `age` 0(미입력)은 지금처럼 받는다. 프론트 입력 검증도 같은 규칙으로 막는다. API 서버 검증으로만 처리하고 DB CHECK(`CK_profile_age`, 0 이상)는 바꾸지 않는다. DB에서도 막으려면 `CHECK (profile_age = 0 OR profile_age >= 14)`로 바꾸는 팀 PR이 필요하다. 나이를 비워 두는 사용자는 걸러지지 않으므로, 화면에 "만 14세 이상만 이용할 수 있습니다" 안내를 함께 두는 것을 권장한다.
+- [ ] 15\. 만 14세 미만 입력 (12/12 결정, 해결, 설계 13장 35번): 개인정보 보호법 제22조의2는 만 14세 미만 아동의 개인정보를 처리할 때 법정대리인 동의를 요구한다. MVP는 이 동의 절차를 두지 않으므로 만 14세 미만은 받지 않는다. 프로필 `POST`·`PUT`에서 `age`가 1\~13이면 400 `VALIDATION_FAILED`("만 14세 이상만 이용할 수 있어요")로 거부하고 저장하지 않는다. `age` 0(미입력)은 지금처럼 받고, 입력 화면에 "만 14세 이상" 안내를 둔다. 프론트 입력 검증도 같은 규칙으로 막는다. DB CHECK(`CK_profile_age`, 0 이상)는 그대로 둔다(서버 검증이 1차 방어선이고, DB로 막아도 미입력 0은 걸러지지 않음).
