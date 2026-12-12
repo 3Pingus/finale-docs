@@ -280,7 +280,8 @@ def best(card, profile):
                     tier, tot, det = seen[-1]
         if res is None or tot > res["benefit"]:
             res = {"benefit": tot, "choices": combo, "tier": tier, "detail": det}
-    fee = min(f["total"] for f in card["annual_fee"])
+    # (12/12, 설계 6.3·12/8 확정) 브랜드별 연회비 중 최댓값으로 계산 (이전: 최솟값)
+    fee = max(f["total"] for f in card["annual_fee"])
     res["net"] = res["benefit"] - fee / 12
     return res
 
@@ -294,7 +295,7 @@ if __name__ == "__main__":
         for c in cards:
             r = best(c, p)
             rows.append({"card": c["name"], "tier": r["tier"], "choices": list(r["choices"]),
-                         "monthly_benefit": round(r["benefit"]), "monthly_fee": round(min(f["total"] for f in c["annual_fee"]) / 12),
+                         "monthly_benefit": round(r["benefit"]), "monthly_fee": round(max(f["total"] for f in c["annual_fee"]) / 12),
                          "net": round(r["net"]), "detail": r["detail"]})
         rows.sort(key=lambda x: -x["net"])
         out[p["name"]] = rows

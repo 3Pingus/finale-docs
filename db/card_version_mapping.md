@@ -3,6 +3,12 @@
 한 행 = 상품설명서 1부를 LLM으로 추출하고 검수한 결과 1건. 같은 카드를 다시 추출하거나 설명서가 개정되면 새 행이 생긴다.
 `card.current_version_id`가 지금 추천에 쓰는 행을 가리키고, `card_benefit`은 `version_id`로 이 테이블에 붙는다.
 
+> **(12/12 전수 검사) 칼럼 이름·타입·제약은 `db/schema.sql`이 기준이다.** 이 표는 12/5 B 묶음 시안이라 기준 스키마와 다른 곳이 있다. 카드 JSON 필드 → 칼럼 대응은 그대로 쓰되, 적재기(I5)는 아래 차이를 `db/schema.sql` 쪽으로 맞춘다.
+> - 검수 상태 칼럼 이름: 이 표 `status` → 기준 스키마 `review_status`(text, `CK_card_version_review_status`로 DRAFT·REVIEWED만)
+> - `student_only`: 12/12 결정(설계 13장 29번)으로 기준 스키마도 이 표와 같이 NOT NULL·기본 false가 됨 (이전: 기준 스키마만 NULL 허용·기본값 없음, "어느 쪽으로 맞출지 미정")
+> - 아래 "추가 제약"의 REVIEWED이면 `reviewer`·`reviewed_at` NOT NULL CHECK는 기준 스키마에 없음(서버에서 검사)
+> - 문자열 타입: `schema_version`·`review_no`·`doc_basis_date`·`reviewer`는 기준 스키마에서 text
+
 ## 칼럼
 
 | 묶음 | 칼럼 | 타입 | 제약 | 설명 · 카드 JSON의 어디서 오는지 |

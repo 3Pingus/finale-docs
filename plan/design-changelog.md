@@ -215,3 +215,23 @@
   - 정답지: 신한 Mr.Life·현대 ZERO Edition3 `stacking.mode` `ADDITIVE` → `MAX_ONLY`, 우리 위비트래블 체크 `stacking.raw_text` 보완, 삼성 taptap O `SOCIAL_1`·`TRENDY_1` `raw_text`에 무제한 근거 추가. 세 카드 모두 같은 소비에 겹치는 혜택이 없어 계산 결과는 같음
   - `tools/calc/scripts/calc.py`: `NOT_CALCULABLE` 혜택을 금액에서 뺌(이전: `FIXED_PER_PERIOD`만 뺌), `stacking.mode`가 없을 때 기본값 `MAX_ONLY`(이전: `ADDITIVE`). 예시 프로필 2개 결과가 이전과 같음을 확인. 계산기는 간편/상세 모드와 최대 추가 혜택을 구현하지 않아 26번은 엔진(I6)에서 구현
   - `raw_text`에 무제한 근거가 없는 빈 `limit_pools` 혜택 4개(Mr.Life `INTAKE`, 위비트래블 `FEE_BRAND`·`FEE_SVC`, ZERO Up `PLUS`)는 Linus 결정으로 PDF 확인 전까지 값 유지(`card-data/schema/CHANGES.md`)
+
+### v0.2.25 보완 (12/12 전수 검사 2차, 결정 변경 없음)
+
+- 총정리: 6.2 표시 항목에 구간별 판정(25번) 추가, 7장·9.5 I6의 정답지·계산기 위치를 저장소 경로로(이전: 인수인계 zip), 9.2 2단계·D2~D5 일정을 노션 일정 DB와 같게 12/12까지로(12/12 Linus 조정, 이전 ~12/11)
+- 설계 8.5 머리 문단에 seed v0.5(결제수단 20행 복원) 추가
+- `db/schema.sql` 머리말의 seed 파일 이름을 저장소 경로로(이전 문구는 주석으로 남김). 스키마 구조 변경 없음, PG16 재실행 확인
+- `db/card_version_mapping.md`: 12/5 시안이라 기준 스키마와 다른 칼럼(`status`/`review_status`, `student_only` NULL 허용 여부, reviewer CHECK, 문자열 타입)을 머리에 적고 `db/schema.sql`이 기준임을 명시
+- `tools/calc/scripts/calc.py`: 연회비를 브랜드별 최솟값으로 빼던 것을 최댓값으로(6.3, 12/8 확정). 예시 프로필 2개 순위는 같고, 브랜드별 연회비가 다른 4장의 월 연회비만 바뀜(신한 처음·Mr.Life 1,250 → 1,500원, Point Plan+ 2,500 → 2,750원, 스카이패스 3,917 → 4,083원)
+
+## v0.2.26 (12/12 팀 결정, 전수 검사 2차 질문 3건)
+
+- 28번 `tier_upside` = 총액 → 3.7 3번·예시, 5.1 8단계, 8.5, 9.3, 13장, 총정리 5.2·8.2, `db/schema.sql` 칼럼 주석
+  - 가장 높은 확인 필요 구간을 적용했을 때의 카드 월 총 혜택(구간과 무관한 혜택 포함, 연회비 빼기 전, 최대 추가 혜택 미포함, 그 행 `list_type` 기준). 추가분은 `tier_upside - result_benefit`
+  - 같은 `display_summary` 안의 `max_additional`은 추가분이라 두 키의 기준이 다름을 8.5에 적음. 9.3 상한값의 "실적 충족 시 추가분"은 `tier_upside` − 기본 혜택으로 풀어 씀
+  - 이전: 3.7 예시(카드 X)는 혜택이 하나뿐이라 총액과 추가분을 구분할 수 없었고, 9.3만 "추가분"이라 적혀 있었음
+- 29번 `card_version.student_only` `boolean NOT NULL DEFAULT false` → `db/schema.sql`, 8.5, 총정리 8.3, `db/card_version_mapping.md` 머리 메모
+  - 논의는 됐으나 기준 스키마에 반영이 빠져 있던 것(전수 검사 2차에서 발견). 카드 JSON 스키마 `eligibility.student_only` 기본값 false, B 묶음 시안과 맞춤
+- 30번 `profile.month_spend` 1 이상 CHECK(`CK_profile_month_spend`, 이전 0 이상) → `db/schema.sql`, 3.4, 8.5, 총정리 4.3·8.3
+  - 3.4 "월 소비액 0원이면 진행 불가"와 DB 제약을 맞춤
+- PG16 재실행: 스키마·seed 실행 OK, `month_spend` 0 거부·1 통과, `student_only` 생략 시 false·NULL 거부 확인
