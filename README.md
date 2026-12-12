@@ -22,12 +22,71 @@
 | `card-data/answer-key/` | 정답지 13장(LLM 추출 정확도 측정용), 정답지 없는 카드들의 조건 메모 |
 | `card-data/cards/` | 검수가 끝난 카드 JSON을 둘 곳 (I3·I4) |
 | `tools/calc/` | 참고용 Python 계산기와 예시 프로필 |
+| `.github/` | PR 템플릿, CODEOWNERS |
+
+## 문서를 어디에 올릴까
+
+| 문서 종류 | 위치 | 비고 |
+|:---|:---|:---|
+| 기획 총정리, 추천·계산 설계, 설계 변경 이력 | `plan/` | `summary.md`, `design.md`, `design-changelog.md`를 고친다. 새 파일을 만들지 않는다 |
+| 팀원 초안·제안 원본(기록용) | `plan/original/` | 고치지 않고 그대로 보관 |
+| DB 스키마, 공통 코드 seed, 카드 JSON → DB 대응표 | `db/` | 스키마는 `db/schema.sql` 한 파일만 고친다 |
+| 카드 JSON Schema와 변경 내용 | `card-data/schema/` | 스키마 파일명만 버전을 붙인다 |
+| 정답지, 카드 조건 메모 | `card-data/answer-key/` | |
+| 검수가 끝난 카드 JSON | `card-data/cards/` | 파일명은 정답지처럼 `카드사-카드명.json` |
+| 참고용 계산기·예시 프로필 | `tools/calc/` | |
+| API 명세 | `api/` (새로 만듦) | 지금은 저장소 밖 문서. 처음 올릴 때 `api/README.md`(또는 `api/spec.md`)로 만든다 |
+| 인프라·배포 문서 | `infra/` (새로 만듦) | 필요해질 때 만든다 |
+| 회의록, 일정, 기획서 요약 | 노션 | 저장소에 넣지 않는다 |
+| 화면 흐름·와이어프레임 | Figma | 저장소에 넣지 않는다 |
+| 카드 상품설명서 PDF | 각자 보관 | `.gitignore`로 막혀 있다 |
+
+**어디에 둘지 모르겠으면** `_stage/` 폴더에 넣어 PR을 올린다. 팀장이 리뷰하면서 **같은 PR 안에서** 제자리로 옮긴 뒤 머지한다. 그래서 `main`에는 `_stage/`가 남지 않는다. 위 표에 없는 종류였다면 표에 한 줄을 추가한다.
 
 ## 작업 규칙
 
-- 브랜치는 `main`과 짧은 작업 브랜치(`docs/<주제>`)만 쓴다. PR은 Squash and Merge로 넣고, 다른 사람이 최신 문서를 볼 수 있도록 되도록 그날 병합한다.
+### 브랜치
+
+- `main` 하나와 짧은 작업 브랜치만 쓴다. 사람과 Claude 모두 같은 규칙을 따른다(`claude/…` 같은 이름은 쓰지 않는다).
+- 작업 브랜치 이름은 `접두어/주제`로 짓는다. 주제는 영어 소문자와 `-`로 짧게 쓴다.
+
+| 접두어 | 바꾸는 것 | 예 |
+|:---|:---|:---|
+| `docs/` | 기획·설계 문서, README, API 명세 등 문서 | `docs/annual-fee-toggle` |
+| `schema/` | `db/` SQL | `schema/profile-spend-check` |
+| `data/` | `card-data/` 카드 JSON·정답지·JSON Schema | `data/shinhan-mr-life` |
+| `tools/` | `tools/` 계산기 | `tools/calc-annual-fee` |
+
+- 여러 종류를 함께 바꾸면 주로 바꾸는 쪽 접두어를 쓴다.
+- 머지한 브랜치는 지운다.
+
+### 커밋·PR 제목
+
+- `접두어: 한 줄 한국어 요약` 형식으로 쓴다. 접두어는 브랜치와 같다(`docs:`, `schema:`, `data:`, `tools:`).
+- 설계 문서 버전이 바뀌면 제목 끝에 `(v0.2.xx)`를 붙인다.
+- 예: `schema: profile_spend.pay_count 1 이상 CHECK (v0.2.19)`, `data: 신한 Mr.Life 정답지 한도 근거 추가`
+- PR은 Squash and Merge로 넣는다. `main`에 남는 커밋 제목은 PR 제목(커밋이 하나뿐인 PR은 그 커밋 제목)이므로 둘 다 이 형식으로 쓴다.
+
+### PR과 머지
+
+- 오탈자 한 글자라도 `main`에 직접 커밋하지 않고 PR로 올린다. 오탈자·링크 수정처럼 내용이 바뀌지 않는 PR은 리뷰 없이 셀프 머지해도 된다.
+- 내용이 바뀌는 PR은 PR 템플릿(무엇을/왜, 관련 결정 번호, 설계 버전, 노션 반영 여부)을 채운다. 리뷰어는 `.github/CODEOWNERS`에 따라 팀장이 자동으로 지정된다.
+- 머지는 **Squash and Merge만** 쓴다. 다른 사람이 최신 문서를 볼 수 있도록 되도록 그날 병합한다.
+
+### 버전과 태그
+
+- 파일 이름에 버전을 붙이지 않는다(JSON Schema는 예외). 버전은 문서 머리말에 적는다.
+- 설계 문서 버전이 바뀐 PR을 머지하면 그 squash 커밋에 `design-v0.2.xx` 태그를 단다. 한 PR에 버전이 둘 이상 올라가면 같은 커밋에 각각 단다. `design-v0.2.17`부터 달려 있다(v0.2.22·v0.2.23은 같은 커밋).
+
+```bash
+git switch main && git pull
+git tag -a design-v0.2.29 -m "설계 v0.2.29"
+git push origin design-v0.2.29
+```
+
+### 그 밖에
+
 - 결정이 바뀌면 지우지 않고 "(12/10 변경, 이전: …)"처럼 이력을 남긴다. 결정 날짜와 근거는 노션 회의록에 둔다.
-- 파일 이름에 버전을 붙이지 않는다(JSON Schema는 예외). 버전은 문서 머리말에 적고, 큰 결정 반영 때 태그를 단다.
 - 스키마를 바꿀 때는 `db/schema.sql`을 먼저 고친다. 백엔드 저장소에는 같은 변경을 새 마이그레이션 파일로 넣고 PR에 이 저장소 커밋 링크를 단다.
 - 카드 상품설명서 PDF는 넣지 않는다(`.gitignore`).
 
