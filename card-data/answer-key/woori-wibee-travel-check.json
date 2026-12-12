@@ -1,5 +1,5 @@
 {
- "schema_version": "0.3",
+ "schema_version": "0.4",
  "card_id": "woori-wibee-travel-check",
  "issuer": "WOORI",
  "name": "위비트래블 체크카드",
@@ -380,11 +380,12 @@
  ],
  "unmodeled": [],
  "review": {
-  "status": "DRAFT",
-  "reviewer": null,
+  "status": "REVIEWED",
+  "reviewer": "김경찬",
   "notes": [
    "일상 영역 대상 가맹점은 PDF 칼럼이 섞여 일부만 확인",
-   "12/12 설계 13장 27번 검수 규칙: stacking.mode는 이미 MAX_ONLY, 비어 있던 stacking.raw_text에 근거 없음을 남김. 계산 결과 변경 없음"
+   "12/12 설계 13장 27번 검수 규칙: stacking.mode는 이미 MAX_ONLY, 비어 있던 stacking.raw_text에 근거 없음을 남김. 계산 결과 변경 없음",
+   "(12/12, 설계 13장 34번) 정답지는 사람이 끝까지 옮기고 계산까지 확인한 카드라 검수 완료로 봄. card-data/cards/에 같은 파일로 올림"
   ]
  }
 }

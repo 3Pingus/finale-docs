@@ -1,5 +1,5 @@
 {
- "schema_version": "0.3",
+ "schema_version": "0.4",
  "card_id": "kb-nori2-check",
  "issuer": "KB",
  "name": "KB국민 노리2 체크카드",
@@ -690,11 +690,12 @@
  ],
  "unmodeled": [],
  "review": {
-  "status": "DRAFT",
-  "reviewer": null,
+  "status": "REVIEWED",
+  "reviewer": "김경찬",
   "notes": [
    "이미지 PDF",
-   "일상 영역 한도는 '월 N만원 이용분까지'를 할인액으로 환산"
+   "일상 영역 한도는 '월 N만원 이용분까지'를 할인액으로 환산",
+   "(12/12, 설계 13장 34번) 정답지는 사람이 끝까지 옮기고 계산까지 확인한 카드라 검수 완료로 봄. card-data/cards/에 같은 파일로 올림"
   ]
  }
 }

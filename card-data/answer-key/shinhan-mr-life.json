@@ -1,5 +1,5 @@
 {
- "schema_version": "0.3",
+ "schema_version": "0.4",
  "card_id": "shinhan-mr-life",
  "issuer": "SHINHAN",
  "name": "신한카드 Mr.Life",
@@ -448,12 +448,13 @@
  ],
  "unmodeled": [],
  "review": {
-  "status": "DRAFT",
-  "reviewer": null,
+  "status": "REVIEWED",
+  "reviewer": "김경찬",
   "notes": [
    "원문 PDF 텍스트 레이어가 2단 편집으로 섞이고 서비스 표가 빠짐 → 페이지 이미지로 읽어 옮김",
    "공과금 '일 1회'가 업종별인지 통합인지 원문이 모호 → PER_TARGET로 해석, 검수 필요",
-   "12/12 설계 13장 27번 검수 규칙: 중복 규칙 근거가 없어 stacking.mode ADDITIVE → MAX_ONLY(보수적 가정). 혜택 대상 업종이 서로 겹치지 않아 계산 결과는 같음"
+   "12/12 설계 13장 27번 검수 규칙: 중복 규칙 근거가 없어 stacking.mode ADDITIVE → MAX_ONLY(보수적 가정). 혜택 대상 업종이 서로 겹치지 않아 계산 결과는 같음",
+   "(12/12, 설계 13장 34번) 정답지는 사람이 끝까지 옮기고 계산까지 확인한 카드라 검수 완료로 봄. card-data/cards/에 같은 파일로 올림"
   ]
  }
 }

@@ -1,5 +1,5 @@
 {
- "schema_version": "0.3",
+ "schema_version": "0.4",
  "card_id": "samsung-id-select-all",
  "issuer": "SAMSUNG",
  "name": "삼성 iD SELECT ALL 카드",
@@ -570,11 +570,12 @@
  ],
  "unmodeled": [],
  "review": {
-  "status": "DRAFT",
-  "reviewer": null,
+  "status": "REVIEWED",
+  "reviewer": "김경찬",
   "notes": [
    "혜택 적용분이 전월실적에서 빠지므로 다음 달 구간이 내려갈 수 있음 → 계산기에서 반복 계산 필요",
-   "선택형: 추천 엔진이 SELECT1·SELECT2 조합 6가지를 모두 계산해 최댓값을 고르면 됨"
+   "선택형: 추천 엔진이 SELECT1·SELECT2 조합 6가지를 모두 계산해 최댓값을 고르면 됨",
+   "(12/12, 설계 13장 34번) 정답지는 사람이 끝까지 옮기고 계산까지 확인한 카드라 검수 완료로 봄. card-data/cards/에 같은 파일로 올림"
   ]
  }
 }

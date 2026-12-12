@@ -1,5 +1,5 @@
 {
- "schema_version": "0.3",
+ "schema_version": "0.4",
  "card_id": "hyundai-zero-up-discount",
  "issuer": "HYUNDAI",
  "name": "현대카드 ZERO Up(할인형)",
@@ -180,10 +180,11 @@
   }
  ],
  "review": {
-  "status": "DRAFT",
-  "reviewer": null,
+  "status": "REVIEWED",
+  "reviewer": "김경찬",
   "notes": [
-   "10만원 이상 '단일 결제' 조건 → 업종별 결제 건수·금액 분포가 있어야 계산 가능"
+   "10만원 이상 '단일 결제' 조건 → 업종별 결제 건수·금액 분포가 있어야 계산 가능",
+   "(12/12, 설계 13장 34번) 정답지는 사람이 끝까지 옮기고 계산까지 확인한 카드라 검수 완료로 봄. card-data/cards/에 같은 파일로 올림"
   ]
  }
 }
