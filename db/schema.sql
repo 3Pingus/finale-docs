@@ -20,7 +20,8 @@
 --           CK_card_version_annual_fee_nonneg (국내전용·해외겸용 연회비 0 이상) (설계 문서 6.3, 13장 21번)
 --   [12/12] payment_method.kind 허용값에서 PHYSICAL 삭제 (PHYSICAL_CARD 코드 없앰, "간편결제 안 씀"은 profile_payment.usage_status = NOT_USED, 설계 13장 24번)
 --   [12/12] display_summary 주석에 max_additional 값 형태(1원 이상 금액 또는 null) 명시. 칼럼·CHECK 변경 없음 (설계 v0.2.25, 13장 26번)
---   공통 코드 seed는 C_common_code_ddl_v0.4.sql (12/10: 모든 포인트·마일리지 1:1, SKYPASS도 1.0)
+--   공통 코드 seed는 db/seed_common_code.sql (v0.5, 12/12 결제수단 20행 복원. 12/10: 모든 포인트·마일리지 1:1, SKYPASS도 1.0)
+--     (12/12 이전 문구: "공통 코드 seed는 C_common_code_ddl_v0.4.sql" — 저장소 이전 전 파일 이름)
 -- ERDCloud는 시각화용(12/9 결정). 이 파일이 기준 스키마이고, erdcloud_import_with_relations.sql은 12/6 기준이라 v2 변경이 없음
 --   (12/10 이전 문구: "ERDCloud 가져오기에는 erdcloud_import_with_relations.sql 을 쓸 것 (v2 변경은 아직 그 파일에 없음)")
 -- =====================================================================

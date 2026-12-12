@@ -215,3 +215,11 @@
   - 정답지: 신한 Mr.Life·현대 ZERO Edition3 `stacking.mode` `ADDITIVE` → `MAX_ONLY`, 우리 위비트래블 체크 `stacking.raw_text` 보완, 삼성 taptap O `SOCIAL_1`·`TRENDY_1` `raw_text`에 무제한 근거 추가. 세 카드 모두 같은 소비에 겹치는 혜택이 없어 계산 결과는 같음
   - `tools/calc/scripts/calc.py`: `NOT_CALCULABLE` 혜택을 금액에서 뺌(이전: `FIXED_PER_PERIOD`만 뺌), `stacking.mode`가 없을 때 기본값 `MAX_ONLY`(이전: `ADDITIVE`). 예시 프로필 2개 결과가 이전과 같음을 확인. 계산기는 간편/상세 모드와 최대 추가 혜택을 구현하지 않아 26번은 엔진(I6)에서 구현
   - `raw_text`에 무제한 근거가 없는 빈 `limit_pools` 혜택 4개(Mr.Life `INTAKE`, 위비트래블 `FEE_BRAND`·`FEE_SVC`, ZERO Up `PLUS`)는 Linus 결정으로 PDF 확인 전까지 값 유지(`card-data/schema/CHANGES.md`)
+
+### v0.2.25 보완 (12/12 전수 검사 2차, 결정 변경 없음)
+
+- 총정리: 6.2 표시 항목에 구간별 판정(25번) 추가, 7장·9.5 I6의 정답지·계산기 위치를 저장소 경로로(이전: 인수인계 zip), 9.2 2단계·D2~D5 일정을 노션 일정 DB와 같게 12/12까지로(12/12 Linus 조정, 이전 ~12/11)
+- 설계 8.5 머리 문단에 seed v0.5(결제수단 20행 복원) 추가
+- `db/schema.sql` 머리말의 seed 파일 이름을 저장소 경로로(이전 문구는 주석으로 남김). 스키마 구조 변경 없음, PG16 재실행 확인
+- `db/card_version_mapping.md`: 12/5 시안이라 기준 스키마와 다른 칼럼(`status`/`review_status`, `student_only` NULL 허용 여부, reviewer CHECK, 문자열 타입)을 머리에 적고 `db/schema.sql`이 기준임을 명시
+- `tools/calc/scripts/calc.py`: 연회비를 브랜드별 최솟값으로 빼던 것을 최댓값으로(6.3, 12/8 확정). 예시 프로필 2개 순위는 같고, 브랜드별 연회비가 다른 4장의 월 연회비만 바뀜(신한 처음·Mr.Life 1,250 → 1,500원, Point Plan+ 2,500 → 2,750원, 스카이패스 3,917 → 4,083원)
