@@ -406,7 +406,7 @@
 | 2~5단계 작업 배분 12/6 제안 원본 (기록용, 9장이 최신이고 세부 범위도 9.5에 통합) | `plan/original/stage2-5_assignment_1206.md` |
 | ERD DDL v2 (8.2 변경 + D6 반영, 17테이블, PG16 검증) — **최신** | `db/schema.sql` |
 | ERD DDL 원본 (12/6 팀 최종 16테이블) | `db/schema.sql`의 12/6 커밋 |
-| 공통 코드 DDL·seed v0.4 (12/10, 환산값 모두 1.0) — **최신** | `db/seed_common_code.sql` |
+| 공통 코드 DDL·seed v0.5 (12/12, 결제수단 seed 복원. 환산값 모두 1.0) — **최신** | `db/seed_common_code.sql` |
 
 
 ## 12. 넘겨줄 파일 목록
