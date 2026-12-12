@@ -246,7 +246,7 @@
   - `applied_tier`: 순위 계산에 쓴 구간(예상 충족 중 가장 높은 구간)의 `min`, 없으면 `null`. 기본 구간만 충족이면 `null`
   - `status`: 결과 목록 배지용 카드 요약. `tiers`에 `UNCERTAIN`이 하나라도 있으면 `UNCERTAIN`, 없고 `applied_tier`가 있으면 `MET`, 둘 다 아니면 `NOT_MET`. 충족·미충족이 섞이면 `MET`이고, 상위 구간 미충족은 `tiers`로 보여 준다
   - 전월실적 무관 카드(`prev_month_spend.applies = false`)나 구간이 없는 카드는 `prev_month`를 `null`로 둔다
-  - (이전: `{status, applied_tier, upside_tier}`. `upside_tier`(가장 높은 확인 필요 구간 금액)는 `tiers`에서 알 수 있어 12/12에 뺌. 카드 요약 `status`를 정하는 규칙이 없었음)
+  - (이전: `{status, applied_tier, upside_tier}`. `upside_tier`(가장 높은 확인 필요 구간의 실적 조건 금액. 혜택 금액인 `tier_upside`와 다름)는 `tiers`에서 알 수 있어 12/12에 뺌. 카드 요약 `status`를 정하는 규칙이 없었음)
 - L·U 같은 계산 중간값은 저장하지 않는다. 혜택별 계산 근거는 `applied_conditions`·`non_applied_conditions` JSONB에 둔다(형태는 D2에서 정함).
 
 반영 시점: `profile_payment` 관련 두 줄은 2차 구현 전, 나머지는 1차 구현 전. DDL은 두 묶음 모두 `db/schema.sql`에 넣어 두었다(2차용 칼럼·테이블이 1차에 있어도 비어 있을 뿐 문제없음).
