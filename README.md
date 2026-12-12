@@ -32,6 +32,7 @@
 | `card-data/answer-key/` | 정답지 13장(LLM 추출 정확도 측정용, v0.4.1), 정답지 없는 카드들의 조건 메모 |
 | `card-data/cards/` | 검수가 끝난 카드 JSON (v0.4.1). 이 폴더만 DB에 적재. 지금은 정답지 13장 (I3·I4) |
 | `tools/calc/` | 참고용 Python 계산기와 예시 프로필 |
+| `api/spec.md` | 백엔드 API 명세(D2): 엔드포인트, 요청·응답, 오류 코드, DB 대응 |
 | `infra/` | 인프라 셋업(`setup.md`), 팀원용 기술·흐름도(`list.md`), 구성도(`architecture.drawio.png`) |
 | `.github/` | PR 템플릿, CODEOWNERS |
 
@@ -49,7 +50,7 @@
 | 검수가 끝난 카드 JSON | `card-data/cards/` | 파일명은 정답지처럼 `카드사-카드명.json` |
 | 참고용 계산기·예시 프로필 | `tools/calc/` | |
 | LLM 추출 스크립트 | `tools/extract/` (새로 만듦) | I3. 추출 결과(DRAFT)는 넣지 않는다 |
-| API 명세 | `api/` (새로 만듦) | 지금은 저장소 밖 문서. 처음엔 `_stage/`로 올리고 팀장이 `api/`로 옮긴다 |
+| API 명세 | `api/` | `api/spec.md`를 고친다(12/12 PR 20으로 처음 올림. 이전: 저장소 밖 문서) |
 | 인프라·배포 문서 | `infra/` | `setup.md`, `list.md`, 구성도 |
 | 회의록, 일정, 기획서 요약 | 노션 | 저장소에 넣지 않는다 |
 | 화면 흐름·와이어프레임 | Figma | 저장소에 넣지 않는다 |
