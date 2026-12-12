@@ -257,3 +257,12 @@
   - cron 구성 시 지킬 것: 파기 전용 DB 계정(`profile` SELECT·DELETE만), 접속 정보는 `.pgpass`/시크릿 저장소, UTC 서버면 `0 18 * * *`, 지운 행 수 로그·실패 알림, 개발·운영 서버 각각
 - 적용 대상(비회원만)은 그대로
 - PG16 확인: 파기 전용 계정(`profile` SELECT·DELETE만)으로 DELETE 시 하위 테이블 연쇄 삭제 성공, 토큰 단위 하루 1회 갱신으로 91일 지난 같은 토큰 프로필이 살아나고 다른 토큰의 95일 프로필만 삭제
+
+## v0.2.29 (12/12 Linus 결정, D5 인프라 구성 확정)
+
+- 32번 인프라 구성(D5) → 8.6, 13장, 총정리 머리말·1장·8.5·9.2 D5·T3·P1·9.5 D5·I1·T3·P1·10.2·인수인계 파일 목록, README 폴더 표·위치표
+  - PR 14로 들어온 `infra/setup.md`(v1.7)·`infra/list.md`·`infra/architecture.drawio.png`를 기준으로 확정. 인프라 기획은 인프라 담당이 정한다(12/12 Linus)
+  - 총정리 9.5 "D5에서 정할 것 (미정)"을 확정 내용으로 바꿈: Flyway, RDS PG16 1대·DB 2개, EC2 `t3.small` 3대, GitHub Actions(OIDC)·ECR·SSM Run Command, S3 + CloudFront, SSM Parameter Store, 도메인 구매 안 함, Alloy·Prometheus·Loki·Grafana + CloudWatch, Discord 알림
+  - 31번 파기 cron: 실행 위치를 앱 EC2(dev·prod) 호스트 cron으로, 접속 정보를 SSM Parameter Store로 구체화(이전: `.pgpass`나 D5에서 정하는 시크릿 저장소). 로그는 Loki, 실패 알림은 Discord `#finale-alerts`
+  - P1 "도메인" → 구매 안 함(CloudFront 기본 주소)
+- 기존 기획과 맞물려 팀 확인이 필요한 항목(카드 검수·적재 경로 등)은 이 버전에서 고치지 않음

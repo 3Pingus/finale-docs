@@ -1,6 +1,6 @@
 # 핀알래 카드 추천 프로세스 및 혜택 계산 설계
 
-> 버전: v0.2.28 (2026-12-12, 검수 의견 반영 수정본 + 12/8~12/12 팀 결정 반영. 이전: v0.2.18~v0.2.27 같은 날, v0.2.17 2026-12-10)  
+> 버전: v0.2.29 (2026-12-12, 검수 의견 반영 수정본 + 12/8~12/12 팀 결정 반영. 이전: v0.2.18~v0.2.28 같은 날, v0.2.17 2026-12-10)  
 > 정리 기준: 2026-12-06~2026-12-08  
 > 목적: 핀알래 MVP의 사용자 이용 흐름, 소비 정보 입력 UX, 혜택 계산 및 추천 순위 정책 정리  
 > 참고: 카드 A·B·C·D·X와 금액은 계산 설명을 위한 가상 예시이며 실제 카드 상품 정보가 아니다.  
@@ -752,11 +752,11 @@ DB 세부 3건(D6) **[12/9 팀 확정]**:
 - **칼럼:** `profile.last_used_at timestamptz NOT NULL DEFAULT now()`. 새 프로필은 만든 시각이 첫 사용 시각이다.
 - **"사용"의 기준:** 유효한 `owner_token` 쿠키가 붙은 모든 요청. 카드 목록·상세, 공통 코드처럼 조회만 하는 요청도 사용으로 본다(12/12 Linus 결정). 서버는 그 토큰의 프로필 전부의 `last_used_at`을 갱신하되, 요청마다 쓰기가 일어나지 않도록 마지막 갱신 후 1일이 지났을 때만 바꾼다(`UPDATE profile SET last_used_at = now() WHERE owner_token = ? AND last_used_at < now() - interval '1 day'`). 그래서 실제 보관 기간은 90~91일이다. 한 토큰에 프로필이 여럿이면 함께 연장된다. (v0.2.27 이전 문구: "프로필을 읽거나 쓰는 요청(프로필 조회·저장, 추천 요청, 저장된 추천 결과 조회)만 사용, 카드 목록·상세·공통 코드 조회는 제외", 프로필 하나만 갱신)
 - **쿠키:** `owner_token` 쿠키 만료도 90일(`Max-Age=7776000`)이고, 쿠키가 붙은 요청 때 같은 값으로 다시 내려보내 만료를 90일로 연장한다(슬라이딩). `last_used_at`과 같은 하루 1회 기준으로 내려보내도 된다. 쿠키와 DB 보관 기간이 같은 시점에 끝나도록 맞춘 것이다. 쿠키의 다른 속성(HttpOnly·Secure·SameSite)은 D2 명세에서 정한다.
-- **파기:** 인프라 cron이 매일 03:00(KST) 한 번 실행한다(12/12 Linus 결정. v0.2.27 이전: 백엔드 스케줄러 `@Scheduled`, 담당 백엔드 I7). 인프라 담당(정윤상)이 개발 단계부터 CI/CD가 되는 개발 서버를 함께 만들 예정이라 그 환경에서 운영한다. 실행 쿼리는 `DELETE FROM profile WHERE member_id IS NULL AND last_used_at < now() - interval '90 days'` 하나이고, 부분 인덱스 `IX_profile_last_used_guest`를 탄다(PG16 실행 계획 확인). cron 구성 시 지킬 것:
+- **파기:** 인프라 cron이 매일 03:00(KST) 한 번 실행한다(12/12 Linus 결정. v0.2.27 이전: 백엔드 스케줄러 `@Scheduled`, 담당 백엔드 I7). 인프라 담당(정윤상)이 개발 단계부터 CI/CD가 되는 개발 서버를 함께 만들 예정이라 그 환경에서 운영한다. 실행 위치는 앱 EC2(dev·prod 각각)의 호스트 cron이 `/opt/finale/purge-guest.sh`를 돌리는 방식이다(12/12 D5 확정, `infra/setup.md` 10장, 13장 32번). 실행 쿼리는 `DELETE FROM profile WHERE member_id IS NULL AND last_used_at < now() - interval '90 days'` 하나이고, 부분 인덱스 `IX_profile_last_used_guest`를 탄다(PG16 실행 계획 확인). cron 구성 시 지킬 것:
     - **DB 계정:** 앱 계정과 분리한 파기 전용 계정에 `profile`의 `SELECT`·`DELETE` 권한만 준다. 하위 테이블 연쇄 삭제는 FK 동작이라 하위 테이블 권한이 없어도 된다(PG16에서 이 권한만으로 연쇄 삭제 확인).
-    - **접속 정보:** 비밀번호를 crontab이나 스크립트에 적지 않는다. `.pgpass`(권한 600)나 D5에서 정하는 시크릿 저장소에서 읽는다. 저장소에 커밋하지 않는다.
+    - **접속 정보:** 비밀번호를 crontab이나 스크립트에 적지 않는다. D5에서 정한 SSM Parameter Store(`/finale/<env>/PURGE_DB_URL`·`PURGE_DB_USER`·`PURGE_DB_PASSWORD`, 비밀번호는 SecureString)에서 읽는다(12/12, `infra/setup.md` 3.3). 저장소에 커밋하지 않는다. (이전: `.pgpass`(권한 600)나 D5에서 정하는 시크릿 저장소)
     - **시간대:** 서버 시계가 UTC면 03:00 KST = 전날 18:00 UTC로 적는다(`0 18 * * *`). 쿼리 자체는 `now()` 기준이라 시간대와 무관하다.
-    - **기록·실패:** 지운 행 수와 실행 시각을 로그로 남기고, 실패하면 모니터링(Grafana 등)에서 알 수 있게 한다. 하루 실패해도 다음 날 다시 지우므로 재시도 로직은 두지 않는다.
+    - **기록·실패:** 지운 행 수와 실행 시각을 로그로 남기고, 실패하면 모니터링(Grafana 등)에서 알 수 있게 한다. D5 구성: `/var/log/finale/purge.log`(`status=ok|fail`) → Alloy → Loki, 실패 시 Grafana가 Discord `#finale-alerts`로 알림(`infra/setup.md` 10장). 하루 실패해도 다음 날 다시 지우므로 재시도 로직은 두지 않는다.
     - **환경:** 개발 서버와 운영 서버에 각각 둔다. 운영 배포(P1) 때 같은 설정을 옮긴다.
 - **연쇄 삭제:** `profile`을 지우면 `profile_spend`, `profile_payment`, `profile_payment_share`, `recommendation`이 `ON DELETE CASCADE`로 지워지고, `recommendation`이 지워지면 `recommendation_item`도 지워진다. 기준 스키마에 이미 모두 CASCADE로 되어 있어 FK는 바꾸지 않았다. 카드 쪽(`card`, `card_version`)은 지워지지 않는다. PG16에서 90일 지난 비회원 프로필 1개를 지웠을 때 딸린 5개 테이블 행이 함께 지워지고, 89일 지난 비회원·회원 프로필은 남는 것을 확인했다.
 - **회원 프로필:** `member_id`가 있는 프로필은 90일 파기 대상이 아니다. 회원 데이터 보관 기간은 로그인 기능(MVP 이후)을 넣을 때 정한다.
@@ -924,4 +924,5 @@ MVP에서는 예상 소비액을 기준으로 실적 충족 가능성을 추정�
 | 28 | `tier_upside` 값 기준 | 총액. 가장 높은 확인 필요 구간을 적용했을 때의 카드 월 총 혜택(구간과 무관한 혜택 포함, 연회비 빼기 전, 최대 추가 혜택 미포함, 그 행 `list_type` 기준). 추가분은 `tier_upside - result_benefit`. 9.3 상한값의 "실적 충족 시 추가분"은 `tier_upside` − 기본 혜택 (이전: 총액인지 추가분인지 정하지 않음) | **12/12 확정** | 1차 구현 전 (DDL은 주석만) | 3.7, 5.1, 8.5, 9.3 |
 | 29 | `card_version.student_only` NULL 허용 여부 | `boolean NOT NULL DEFAULT false`. 카드 JSON 스키마의 `eligibility.student_only` 기본값(false)과 B 묶음 시안(`db/card_version_mapping.md`)에 맞춤. 학생 전용이 아닌 카드는 false (이전: 기준 스키마만 NULL 허용·기본값 없음으로 남아 있었음. 논의했으나 반영 누락) | **12/12 확정** | 적재기(I5) 전 (DDL 반영 완료) | 8.5 |
 | 30 | `profile.month_spend` 하한 | 1 이상 CHECK(`CK_profile_month_spend`). 3.4의 "월 소비액 0원이면 진행 불가"를 DB에서도 막음 (이전: 0 이상) | **12/12 확정** | 1차 구현 전 (DDL 반영 완료) | 3.4, 8.5 |
-| 31 | 비회원 데이터 보관 기간 | 마지막 사용일로부터 90일(사용할 때마다 연장). `profile.last_used_at` NOT NULL DEFAULT now() 추가, `owner_token` 쿠키가 붙은 모든 요청(조회 포함) 때 그 토큰의 프로필을 하루 한 번까지 갱신(v0.2.27 이전: 프로필을 읽거나 쓰는 요청만). `owner_token` 쿠키 만료도 90일, 같은 요청 때 연장. 인프라 cron이 매일 03:00(KST)(v0.2.27 이전: 백엔드 스케줄러) 90일 지난 비회원 프로필 삭제, 딸린 데이터는 ON DELETE CASCADE로 함께 삭제. 회원 프로필은 대상 아님 (이전: 90일 결정이 저장소에 빠져 있었고 쿠키 만료 기간 미정) | **12/12 확정** | 1차 구현 전 (DDL 반영 완료) | 8.6 |
+| 31 | 비회원 데이터 보관 기간 | 마지막 사용일로부터 90일(사용할 때마다 연장). `profile.last_used_at` NOT NULL DEFAULT now() 추가, `owner_token` 쿠키가 붙은 모든 요청(조회 포함) 때 그 토큰의 프로필을 하루 한 번까지 갱신(v0.2.27 이전: 프로필을 읽거나 쓰는 요청만). `owner_token` 쿠키 만료도 90일, 같은 요청 때 연장. 인프라 cron이 매일 03:00(KST)(v0.2.27 이전: 백엔드 스케줄러) 90일 지난 비회원 프로필 삭제, 딸린 데이터는 ON DELETE CASCADE로 함께 삭제. 회원 프로필은 대상 아님. 실행 위치·접속 정보는 32번(앱 EC2 호스트 cron, SSM Parameter Store) (이전: 90일 결정이 저장소에 빠져 있었고 쿠키 만료 기간 미정) | **12/12 확정** | 1차 구현 전 (DDL 반영 완료) | 8.6 |
+| 32 | 인프라 구성 (D5) | `infra/setup.md`(v1.7)·`infra/list.md`·`infra/architecture.drawio.png` 기준으로 확정. 인프라 기획은 인프라 담당이 정한다(12/12 Linus). 요지: DB 마이그레이션 Flyway(`db/schema.sql`·seed를 `V1`·`V2`로 시작), RDS PostgreSQL 16 1대에 `finale_dev`·`finale_prod`, 앱 EC2 dev·prod + 모니터링 EC2(모두 `t3.small`), 배포 GitHub Actions(OIDC) + ECR + SSM Run Command, 프론트 S3 + CloudFront, 시크릿 SSM Parameter Store, 도메인 구매 안 함(`*.cloudfront.net`), 모니터링 Alloy·Prometheus·Loki·Grafana + CloudWatch, 알림 Discord. 남은 협의는 `infra/setup.md` 8장 (이전: 총정리 9.5 D5 "정할 것 (미정)") | **12/12 확정** | I1 전 | 8.6, `infra/` |

@@ -32,6 +32,7 @@
 | `card-data/answer-key/` | 정답지 13장(LLM 추출 정확도 측정용), 정답지 없는 카드들의 조건 메모 |
 | `card-data/cards/` | 검수가 끝난 카드 JSON을 둘 곳 (I3·I4) |
 | `tools/calc/` | 참고용 Python 계산기와 예시 프로필 |
+| `infra/` | 인프라 셋업(`setup.md`), 팀원용 기술·흐름도(`list.md`), 구성도(`architecture.drawio.png`) |
 | `.github/` | PR 템플릿, CODEOWNERS |
 
 ## 문서 위치표 (참고)
@@ -48,7 +49,7 @@
 | 검수가 끝난 카드 JSON | `card-data/cards/` | 파일명은 정답지처럼 `카드사-카드명.json` |
 | 참고용 계산기·예시 프로필 | `tools/calc/` | |
 | API 명세 | `api/` (새로 만듦) | 지금은 저장소 밖 문서. 처음엔 `_stage/`로 올리고 팀장이 `api/`로 옮긴다 |
-| 인프라·배포 문서 | `infra/` (새로 만듦) | 필요해질 때 만든다 |
+| 인프라·배포 문서 | `infra/` | `setup.md`, `list.md`, 구성도 |
 | 회의록, 일정, 기획서 요약 | 노션 | 저장소에 넣지 않는다 |
 | 화면 흐름·와이어프레임 | Figma | 저장소에 넣지 않는다 |
 | 카드 상품설명서 PDF | 각자 보관 | `.gitignore`로 막혀 있다 |
