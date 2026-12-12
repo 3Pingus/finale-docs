@@ -235,3 +235,13 @@
 - 30번 `profile.month_spend` 1 이상 CHECK(`CK_profile_month_spend`, 이전 0 이상) → `db/schema.sql`, 3.4, 8.5, 총정리 4.3·8.3
   - 3.4 "월 소비액 0원이면 진행 불가"와 DB 제약을 맞춤
 - PG16 재실행: 스키마·seed 실행 OK, `month_spend` 0 거부·1 통과, `student_only` 생략 시 false·NULL 거부 확인
+
+## v0.2.27 (12/12 팀 결정, 비회원 데이터 보관 90일)
+
+- 31번 비회원 데이터 보관 90일 → 8.6(신설), 1장, 13장, 총정리 2·8.5(신설)·9.2 D2·I7·9.5 D2·I7, `db/schema.sql`
+  - 팀이 정한 "비회원 데이터 90일 보관"이 저장소에 빠져 있었음(API 명세 대조 중 팀원 지적). 기준은 마지막 사용일(사용할 때마다 연장), 생성일 아님
+  - `profile.last_used_at timestamptz NOT NULL DEFAULT now()` 추가, 파기 조회용 부분 인덱스 `IX_profile_last_used_guest (last_used_at) WHERE member_id IS NULL`
+  - "사용" = owner_token으로 프로필을 읽거나 쓰는 요청. `last_used_at`은 하루 한 번까지만 갱신. 쿠키 만료 90일, 같은 요청 때 연장(총정리 9.5 D2의 "쿠키 만료 기간은 D2에서 정함(미정)"을 정리)
+  - 파기: 백엔드 스케줄러 매일 03:00(KST), 비회원 프로필만. 회원 프로필 보관 기간은 로그인 기능 때 정함
+  - 연쇄 삭제: profile 하위 FK 5개가 이미 모두 ON DELETE CASCADE라 변경 없음
+- PG16 재실행: 스키마·seed 실행 OK, `last_used_at` 생략 시 now() 채움, 90일 지난 비회원 프로필 삭제 시 `profile_spend`·`profile_payment`·`profile_payment_share`·`recommendation`·`recommendation_item` 행 함께 삭제, 89일 지난 비회원·200일 지난 회원 프로필과 카드 행은 남음, 삭제 쿼리가 `IX_profile_last_used_guest` 사용, 하루 1회 갱신 쿼리가 두 번째 호출에서 0행
