@@ -15,6 +15,8 @@
 --   [12/12] profile_spend.pay_amount·pay_count, profile.month_spend 주석 정리 (pay_amount는 건당 금액이 아니라 업종별 월 소비액)
 --   [12/12] profile_spend.pay_count 필수: DEFAULT 0 삭제, NOT NULL 유지, CK_profile_spend_count_min (pay_count >= 1) 추가 (설계 문서 3.4, 13장 20번)
 --   [12/12] profile_spend.pay_amount도 DEFAULT 0 삭제, CK_profile_spend_amount_min (pay_amount >= 1) 추가 (금액 0원 업종은 선택 해제라 행을 만들지 않음)
+--   [12/12] 연회비 미확인 카드는 적재하지 않음: CK_card_version_annual_fee_detail (비어 있지 않은 배열, 모든 항목 total이 0 이상 숫자),
+--           CK_card_version_annual_fee_nonneg (국내전용·해외겸용 연회비 0 이상) (설계 문서 6.3, 13장 21번)
 --   공통 코드 seed는 C_common_code_ddl_v0.4.sql (12/10: 모든 포인트·마일리지 1:1, SKYPASS도 1.0)
 -- ERDCloud는 시각화용(12/9 결정). 이 파일이 기준 스키마이고, erdcloud_import_with_relations.sql은 12/6 기준이라 v2 변경이 없음
 --   (12/10 이전 문구: "ERDCloud 가져오기에는 erdcloud_import_with_relations.sql 을 쓸 것 (v2 변경은 아직 그 파일에 없음)")
@@ -118,7 +120,7 @@ COMMENT ON COLUMN "recommendation"."mode" IS '추천 모드: SIMPLE(간편) / DE
 
 COMMENT ON COLUMN "recommendation"."card_type" IS '추천 조건(12/12): 카드 종류 필터 CREDIT(신용) / CHECK(체크) / ALL(전체, 기본값)';
 
-COMMENT ON COLUMN "recommendation"."no_annual_fee_only" IS '추천 조건(12/12): true = 연회비 0원 카드만(적용 연회비 기준, 미확인 카드 제외), false = 연회비 있는 카드도 포함(기본값). 필터이며 정렬 기준 아님. 이전 와이어프레임의 상관없음/1만/3만/5만원 선택지를 대체';
+COMMENT ON COLUMN "recommendation"."no_annual_fee_only" IS '추천 조건(12/12): true = 연회비 0원 카드만(적용 연회비 기준. 12/12부터 연회비 미확인 카드는 적재하지 않음), false = 연회비 있는 카드도 포함(기본값). 필터이며 정렬 기준 아님. 이전 와이어프레임의 상관없음/1만/3만/5만원 선택지를 대체';
 
 COMMENT ON COLUMN "recommendation"."extra_filters" IS '추천 조건(12/12): 기타 필터. 값이 정해지지 않아 JSON 객체로 두고, 확정되면 칼럼으로 승격. 기본값 {}';
 
@@ -220,6 +222,12 @@ COMMENT ON COLUMN "card_version"."version_id" IS 'PostgreSQL 테이블 생성 �
 COMMENT ON COLUMN "card_version"."review_status" IS '허용값: DRAFT, REVIEWED. DB 생성 시 CHECK 제약조건 추가';
 
 COMMENT ON COLUMN "card_version"."version_no" IS 'UNIQUE (card_id, version_no)';
+
+COMMENT ON COLUMN "card_version"."annual_fee_detail" IS '카드 JSON annual_fee 배열 그대로(브랜드별 total·base·affiliate·family_card). 12/12: 연회비 미확인 카드는 적재하지 않음 → 비어 있지 않은 배열이고 모든 항목에 0 이상 정수 total이 있어야 함(CK_card_version_annual_fee_detail). 적용 연회비 = total 최댓값';
+
+COMMENT ON COLUMN "card_version"."annual_fee_domestic" IS '국내전용 브랜드 중 최저 total(목록 표시용). NULL은 국내전용 브랜드가 없다는 뜻이며 미확인이 아님(미확인 카드는 적재하지 않음, 12/12)';
+
+COMMENT ON COLUMN "card_version"."annual_fee_overseas" IS '해외겸용 브랜드 중 최저 total(목록 표시용). NULL은 해외겸용 브랜드가 없다는 뜻이며 미확인이 아님(미확인 카드는 적재하지 않음, 12/12)';
 
 CREATE TABLE "benefit_payment_method" (
 	"payment_method_code"	varchar(30)		NOT NULL,
@@ -467,6 +475,14 @@ ALTER TABLE "reward_program" ADD CONSTRAINT "CK_reward_program_krw_value" CHECK 
 ALTER TABLE "card" ADD CONSTRAINT "CK_card_type" CHECK ("card_type" IN ('CREDIT', 'CHECK'));
 ALTER TABLE "card_version" ADD CONSTRAINT "CK_card_version_review_status" CHECK ("review_status" IN ('DRAFT', 'REVIEWED'));
 ALTER TABLE "card_version" ADD CONSTRAINT "CK_card_version_version_no" CHECK ("version_no" >= 1);
+-- 12/12: 연회비 미확인(null·빠짐) 카드는 적재 거부
+ALTER TABLE "card_version" ADD CONSTRAINT "CK_card_version_annual_fee_detail" CHECK (
+	CASE WHEN jsonb_typeof("annual_fee_detail") = 'array'
+	     THEN jsonb_array_length("annual_fee_detail") >= 1
+	          AND NOT jsonb_path_exists("annual_fee_detail", '$[*] ? (!(exists(@.total)) || @.total.type() != "number" || @.total < 0)')
+	     ELSE false END);
+ALTER TABLE "card_version" ADD CONSTRAINT "CK_card_version_annual_fee_nonneg" CHECK (
+	("annual_fee_domestic" IS NULL OR "annual_fee_domestic" >= 0) AND ("annual_fee_overseas" IS NULL OR "annual_fee_overseas" >= 0));
 ALTER TABLE "profile" ADD CONSTRAINT "CK_profile_age" CHECK ("profile_age" >= 0);
 ALTER TABLE "profile" ADD CONSTRAINT "CK_profile_month_spend" CHECK ("month_spend" >= 0);
 ALTER TABLE "profile_spend" ADD CONSTRAINT "CK_profile_spend_nonneg" CHECK ("pay_count" >= 0 AND "pay_amount" >= 0);

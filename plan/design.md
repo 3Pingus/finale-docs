@@ -1,6 +1,6 @@
 # 핀알래 카드 추천 프로세스 및 혜택 계산 설계
 
-> 버전: v0.2.19 (2026-12-12, 검수 의견 반영 수정본 + 12/8~12/12 팀 결정 반영. 이전: v0.2.18 같은 날, v0.2.17 2026-12-10)  
+> 버전: v0.2.20 (2026-12-12, 검수 의견 반영 수정본 + 12/8~12/12 팀 결정 반영. 이전: v0.2.18·v0.2.19 같은 날, v0.2.17 2026-12-10)  
 > 정리 기준: 2026-12-06~2026-12-08  
 > 목적: 핀알래 MVP의 사용자 이용 흐름, 소비 정보 입력 UX, 혜택 계산 및 추천 순위 정책 정리  
 > 참고: 카드 A·B·C·D·X와 금액은 계산 설명을 위한 가상 예시이며 실제 카드 상품 정보가 아니다.  
@@ -254,7 +254,7 @@ B안(현재 여러 카드에 나눠 쓰는 전체 소비액)은 카드별 소비
 | 기타 필터 | 미정 | 없음 | 값이 정해지면 이 표에 추가한다 |
 
 - **연회비 조건 변경 (12/12):** 와이어프레임의 "상관없음 / 1만 원 / 3만 원 / 5만 원" 선택지를 온오프 토글 하나로 바꿨다(이전: 연회비 상한 구간 선택). MVP 최소 범위로는 "연회비 없는 카드만 볼지"만 고르면 충분하고, 연회비 부담은 순혜택 정렬(6.4)에 이미 반영되기 때문이다.
-- **"연회비 0원"의 기준:** 6.3의 적용 연회비(브랜드별 연회비 중 최댓값)가 0원인 카드다. 브랜드 중 하나라도 연회비가 있으면 제외된다. 연회비 정보가 확인되지 않은 카드는 0원이라고 볼 수 없으므로 토글을 켜면 제외한다(원칙 6).
+- **"연회비 0원"의 기준:** 6.3의 적용 연회비(브랜드별 연회비 중 최댓값)가 0원인 카드다. 브랜드 중 하나라도 연회비가 있으면 제외된다. 연회비를 확인하지 못한 카드는 처음부터 적재하지 않으므로(6.3, 12/12) 토글 대상에 미확인 카드는 없다(이전: 미확인 카드는 토글을 켜면 제외).
 - **알려진 한계 (12/12 팀 결정):** 최댓값 기준이라 "국내 전용만 연회비 무료"처럼 일부 브랜드만 무료인 카드도 토글을 켜면 빠진다. 브랜드별로 따로 판정하면 MVP 범위를 넘으므로 이 한계는 그대로 둔다.
 - **결과가 비는 경우:** 필터를 거친 뒤 탭(7.6)에 남는 카드가 0장일 수 있다. 특히 항공 카드는 현재 모두 신용카드라 "체크"나 "연회비 없는 카드만"에서 비기 쉽다. 빈 탭 안내 화면에서 조건을 바꿔 보라고 안내한다(D3).
 - **저장:** 조건은 추천 요청마다 바뀔 수 있는 값이라 `profile`이 아니라 `recommendation` 행에 저장한다(8.5). 같은 행의 `recommendation_item` 결과가 그 조건으로 걸러진 것이므로, 조건이 같은 행에 있어야 저장된 결과를 다시 설명·재현할 수 있다.
@@ -470,7 +470,7 @@ N위(2위) 카드의 기본 순혜택 = 카드 C 6,000원 (연회비 0원 가정
 | 국내 전용·해외 겸용 등 브랜드별 연회비가 다름 | 가장 높은 연회비로 계산한다. 카드 상세에는 더 낮은 선택지를 함께 표시한다(예: "국내 전용 선택 시 연회비 10,000원") |
 | 첫해 연회비 면제, 연회비 캐시백 등 프로모션 | MVP에서는 다루지 않는다. 계산에 넣지 않고 화면에도 표시하지 않는다(기간·조건이 자주 바뀌어 별도 수집·갱신이 필요하므로 향후 확장으로 둠) |
 | 연회비 없음(체크카드 등) | 0원 |
-| 연회비 정보 미확인 | 순혜택을 계산하지 않고 "연회비 확인 필요" 표시. 순혜택 정렬 시 맨 아래 |
+| 연회비 정보 미확인 | **적재하지 않는다 [12/12 팀 확정].** 추출·검수에서 연회비를 확인하지 못한 카드는 DB에 넣지 않아 추천 대상에서 빠진다. 적재기(I5)가 거부하고, DB도 `card_version.annual_fee_detail` CHECK(비어 있지 않은 배열, 모든 항목 `total`이 0 이상 숫자)로 막는다. (이전: 순혜택을 계산하지 않고 "연회비 확인 필요" 표시, 순혜택 정렬 시 맨 아래) |
 
 ### 6.4 정렬 기준 **[12/8 팀 확정]**
 
@@ -699,7 +699,7 @@ DB 세부 3건(D6) **[12/9 팀 확정]**:
 - `benefit_payment_method.condition_type`: `INCLUDE`(그 결제수단일 때만 적용) / `EXCLUDE`(그 결제수단이면 제외) 두 값만 CHECK로 허용한다.
 - ID 타입: 대리키는 모두 `bigint GENERATED ALWAYS AS IDENTITY`로 통일한다(`card_version.version_id`, `card_benefit.benefit_id`, `benefit_target.target_id`, `recommendation.recommendation_id`, `recommendation_item.item_id`, `member.member_id`). `card.card_id`(문자열 슬러그), `profile.profile_id`(UUID), 공통 코드 PK(문자열 코드)는 기존 결정대로 예외다. MyBatis는 `useGeneratedKeys`로 새 ID를 받고, 원래 ID를 유지해야 하는 이관만 `OVERRIDING SYSTEM VALUE`를 쓴다.
 - `card_benefit` CHECK: `kind`(DISCOUNT, POINT, MILEAGE, CASHBACK, FEE_WAIVER), `unit_type`(KRW, POINT, MILEAGE), `evaluability`(CALCULABLE, NEEDS_TX_DETAIL, USER_ACTION, NOT_CALCULABLE) 허용값 / `kind`와 `unit_type` 짝(할인·캐시백·수수료 면제는 KRW) / KRW면 `reward_program_code`가 없고 포인트·마일이면 반드시 있음 / `rule`은 JSON 객체 / `benefit_code`·`label`·`raw_text` 빈 문자열 금지. 정답지 13장의 혜택 87개는 모두 이 제약을 만족한다. 다만 혜택의 `unit`은 카드 안 단위 코드(`MYSHINHAN_P`, `SKYPASS_MILE` 등)라 seed 코드와 다르므로, 적재기(I5)는 해당 `reward_units[]` 항목의 `type`·`program`을 `unit_type`·`reward_program_code`로 넣는다.
-- 같이 넣은 CHECK: `recommendation.mode`, `recommendation.card_type`·`extra_filters`(12/12 추가), `recommendation_item.list_type`, 금액 0 이상, 입력 금액(`profile.month_spend`, `profile_spend.pay_amount`) 1억 원 이하(12/10 추가, 3.4), `profile_spend.pay_count`·`pay_amount` 1 이상(12/12 추가, 3.4), `result_benefit`이 `list_type`에 맞는 합계인지(원화만 목록은 `krw_benefit`, 나머지는 `krw_benefit + reward_benefit`), `display_summary`는 JSON 객체, `profile_payment.usage_status`, `profile_payment_share.share_pct` 0~100.
+- 같이 넣은 CHECK: `recommendation.mode`, `recommendation.card_type`·`extra_filters`(12/12 추가), `recommendation_item.list_type`, 금액 0 이상, 입력 금액(`profile.month_spend`, `profile_spend.pay_amount`) 1억 원 이하(12/10 추가, 3.4), `profile_spend.pay_count`·`pay_amount` 1 이상(12/12 추가, 3.4), `card_version` 연회비 확인(`annual_fee_detail` 비어 있지 않은 배열·모든 `total` 0 이상, 국내전용·해외겸용 연회비 0 이상. 12/12 추가, 6.3), `result_benefit`이 `list_type`에 맞는 합계인지(원화만 목록은 `krw_benefit`, 나머지는 `krw_benefit + reward_benefit`), `display_summary`는 JSON 객체, `profile_payment.usage_status`, `profile_payment_share.share_pct` 0~100.
 
 `evaluability`는 카드 혜택의 구조적 계산 가능성을 나타내는 데이터로 유지하고, 개별 추천 요청에서 발생하는 입력 부족·조건 충족 여부는 실행 시점의 별도 상태로 구분하는 것이 좋다.
 
@@ -855,3 +855,4 @@ MVP에서는 예상 소비액을 기준으로 실적 충족 가능성을 추정�
 | 18 | 추천 조건 저장 위치 | `recommendation`에 요청별 값으로 저장: `card_type`(CREDIT/CHECK/ALL, 기본 ALL), `no_annual_fee_only`, `extra_filters` JSONB. `profile`이나 별도 조건 테이블에 두지 않음 | **12/12 확정** | 1차 구현 전 (DDL 반영 완료) | 3.8, 8.5 |
 | 19 | 연회비 조건 방식 | "연회비 없는 카드만" 온오프 토글(필터, 정렬 기준 아님). 켜면 적용 연회비 0원 카드만, 끄면 연회비 있는 카드도 포함 (12/12 변경, 이전: 상관없음 / 1만 / 3만 / 5만 원 선택) | **12/12 확정** | 1차 구현 전 (D3 와이어프레임 반영 필요) | 3.8 |
 | 20 | 업종별 결제 건수 입력 | 필수. 0이나 빈칸은 입력 오류. DB `pay_count` NOT NULL·기본값 없음·1 이상 CHECK (이전: DEFAULT 0, 0 허용). 같은 날 `pay_amount`도 기본값 없이 1 이상 CHECK(0원 업종은 선택 해제라 행이 없어야 함) | **12/12 확정** | 1차 구현 전 (DDL 반영 완료) | 3.4, 8.5 |
+| 21 | 연회비 미확인 카드 | 적재하지 않음(추천 대상 아님). 적재기 거부 + DB `annual_fee_detail` CHECK. `annual_fee_domestic`·`overseas`의 NULL은 "그 브랜드 없음" 뜻 (이전: "연회비 확인 필요" 표시 후 맨 아래 정렬) | **12/12 확정** | 카드 적재(I5) 전 (DDL 반영 완료) | 6.3, 3.8 |
