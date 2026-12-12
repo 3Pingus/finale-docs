@@ -139,3 +139,32 @@
 
 - 7번 입력 금액 상한을 DB에서도 막음: `profile.month_spend`·`profile_spend.pay_amount`에 1억 원 이하 CHECK(`CK_profile_month_spend_max`, `CK_profile_spend_amount_max`) → 3.4, 8.5, 13장. `erd/finale_mvp_pg16_full_v2.sql`에 추가하고 PG16에서 검증(1억은 통과, 1억 1원은 거부)
 - 이유: 프론트·서버 400 검증을 거치지 않은 적재·이관에도 같은 규칙이 걸리도록, `card_benefit` CHECK처럼 DB를 마지막 방어선으로 둠
+
+## v0.2.18 (12/12 팀 결정)
+
+- 18번 추천 조건 저장 위치: 와이어프레임 ①-3의 추천 조건(신용/체크/전체, 연회비 조건, 기타 필터)을 저장할 칼럼이 어느 테이블에도 없었음 → `recommendation`에 `card_type`(CREDIT/CHECK/ALL, 기본 ALL), `no_annual_fee_only`(boolean, 기본 false), `extra_filters`(JSONB 객체, 기본 `{}`) 추가 → 2장, 3.8(신설), 8.1, 8.5, 10장, 13장
+  - 이유: `profile`은 재사용하는 사람 정보이고 조건은 요청마다 바뀜. 결과(`recommendation_item`)가 그 조건으로 걸러지므로 같은 행에 있어야 재현 가능. `mode`와 같은 성격. 조건 재사용·프리셋 요구가 없어 별도 조건 테이블은 두지 않음
+  - `db/schema.sql`에 칼럼·COMMENT·CHECK(`CK_recommendation_card_type`, `CK_recommendation_extra_filters`) 추가, PG16에서 검증(기본값 ALL/false/{}, `DEBIT`·`[]`·NULL 거부, 17테이블 유지)
+- 19번 연회비 조건: "상관없음 / 1만 / 3만 / 5만 원" 선택지 → "연회비 없는 카드만" 온오프 토글(MVP 최소 범위). 필터이며 정렬 기준이 아님 → 2장, 3.8, 5.1, 12장, 13장
+  - "연회비 0원"은 6.3의 적용 연회비(브랜드별 최댓값) 기준, 연회비 미확인 카드는 토글을 켜면 제외(v0.2.20에서 미확인 카드는 적재하지 않기로 바뀜). 일부 브랜드만 무료인 카드가 빠지는 한계는 MVP 범위 밖으로 두기로 함(12/12 팀 결정)
+- (같은 날) `profile_spend.pay_amount`는 건당 금액이 아니라 업종별 월 소비액이라는 점을 8.5 표에 적고, `db/schema.sql`의 `pay_amount`·`pay_count`·`profile.month_spend` 주석을 정리(이전 주석: "결제건수당 금액", "n -> 금액 고려 x"). 스키마 구조 변경은 없음
+
+## v0.2.19 (12/12 팀 결정)
+
+- 20번 업종별 결제 건수: 필수 입력, 0이나 빈칸은 입력 오류 → 3.4, 8.5, 13장. `db/schema.sql`에서 `profile_spend.pay_count`의 DEFAULT 0을 지우고(NOT NULL 유지) `CK_profile_spend_count_min` (pay_count >= 1) 추가, PG16에서 검증(1 통과, 0·NULL·생략 거부)
+  - 이유: 건당 평균 결제액(`pay_amount` ÷ `pay_count`)으로 건당 조건을 계산하므로 0이면 계산이 안 되고, 기본값 0이 있으면 건수를 빠뜨린 INSERT가 조용히 들어감
+- 같은 날 `pay_amount`도 DEFAULT 0을 지우고 `CK_profile_spend_amount_min` (pay_amount >= 1) 추가. 3.4의 "금액 0원 업종은 선택 해제" 규칙을 DB에서도 지키도록 함 → 3.4, 8.5, 13장 20번
+
+## v0.2.20 (12/12 팀 결정)
+
+- 21번 연회비 미확인 카드: 카드 정보를 적재할 때 연회비가 확인되지 않은(null) 카드는 DB에 넣지 않음 → 3.8, 6.3, 8.5, 13장. 이전에는 "연회비 확인 필요" 표시 후 순혜택 정렬 맨 아래였음
+  - `db/schema.sql`: `CK_card_version_annual_fee_detail`(비어 있지 않은 배열, 모든 항목 `total`이 0 이상 숫자), `CK_card_version_annual_fee_nonneg` 추가, 연회비 칼럼 주석 추가. `annual_fee_domestic`·`overseas`의 NULL은 "그 브랜드 없음"이라 NOT NULL로 바꾸지 않음. PG16 검증(정상 배열 통과, `[]`·`total` null·`total` 빠짐·음수·객체 거부)
+  - 적재기(I5)도 같은 규칙으로 거부. 카드 JSON 스키마 v0.4는 이미 `annual_fee` 최소 1개·`total` 정수 필수라 스키마 변경 없음
+  - 3.8의 "연회비 미확인 카드는 토글을 켜면 제외"는 생길 수 없는 경우가 되어 정리함
+
+## v0.2.21 (12/12 팀 결정)
+
+- 22번 추천 조건 기타 필터: 2차 개발로 연기, 1차 화면(①-3)에서 뺌 → 2장, 3.8, 8.1, 8.5, 10장, 13장 18·22번
+  - `db/schema.sql`에서 `recommendation.extra_filters` 칼럼·COMMENT·`CK_recommendation_extra_filters` CHECK 삭제(머리말에 이력 남김). PG16 재검증
+  - 이유: 값이 정해지지 않은 필터의 자리만 1차에 두면 쓰지 않는 칼럼이 생김. 2차에서 필터가 정해지면 그때 칼럼을 추가
+  - v0.2.18의 "칼럼 3개 추가"는 이제 `card_type`·`no_annual_fee_only` 2개

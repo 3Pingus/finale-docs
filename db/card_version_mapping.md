@@ -22,9 +22,9 @@
 | 추천 전 필터 | min_age | smallint | NULL | `eligibility.min_age` |
 | 추천 전 필터 | student_only | boolean | NOT NULL, 기본 false | `eligibility.student_only` |
 | 추천 전 필터 | eligibility_note | text | NULL | `eligibility.note` |
-| 목록 표시 | annual_fee_domestic | integer | NULL | `annual_fee` 중 국내전용 최저 `total` |
-| 목록 표시 | annual_fee_overseas | integer | NULL | `annual_fee` 중 해외겸용 최저 `total` |
-| JSONB | annual_fee_detail | jsonb | NOT NULL | `annual_fee` 배열 그대로(브랜드별 기본·제휴·가족카드) |
+| 목록 표시 | annual_fee_domestic | integer | NULL (그 브랜드 없음, 미확인 아님) | `annual_fee` 중 국내전용 최저 `total` |
+| 목록 표시 | annual_fee_overseas | integer | NULL (그 브랜드 없음, 미확인 아님) | `annual_fee` 중 해외겸용 최저 `total` |
+| JSONB | annual_fee_detail | jsonb | NOT NULL, CHECK(비어 있지 않은 배열, 모든 `total` 0 이상 숫자) | `annual_fee` 배열 그대로(브랜드별 기본·제휴·가족카드). 12/12: 연회비 미확인 카드는 적재하지 않음 |
 | JSONB | rules | jsonb | NOT NULL | 카드 단위 계산 규칙. 아래 예시 참고 |
 | JSONB | unmodeled | jsonb | NOT NULL, 기본 '[]' | `unmodeled` (계산에 안 넣고 화면에만 보여 줄 혜택) |
 | 추출 기록 | extracted_json | jsonb | NULL | LLM이 뽑은 원본 JSON 전체. 정답지와 비교하는 정확도 측정용 |
