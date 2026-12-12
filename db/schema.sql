@@ -12,6 +12,7 @@
 --   [12/10] profile.month_spend·profile_spend.pay_amount 1억 원 이하 CHECK 추가 (입력 상한, 13장 7번)
 --   [12/12] recommendation에 추천 조건 칼럼 추가: card_type(CREDIT/CHECK/ALL), no_annual_fee_only(연회비 없는 카드만 토글),
 --           extra_filters(기타 필터 JSONB, 값 미확정) (설계 문서 3.8, 13장 18·19번)
+--   [12/12] profile_spend.pay_amount·pay_count, profile.month_spend 주석 정리 (pay_amount는 건당 금액이 아니라 업종별 월 소비액)
 --   공통 코드 seed는 C_common_code_ddl_v0.4.sql (12/10: 모든 포인트·마일리지 1:1, SKYPASS도 1.0)
 -- ERDCloud는 시각화용(12/9 결정). 이 파일이 기준 스키마이고, erdcloud_import_with_relations.sql은 12/6 기준이라 v2 변경이 없음
 --   (12/10 이전 문구: "ERDCloud 가져오기에는 erdcloud_import_with_relations.sql 을 쓸 것 (v2 변경은 아직 그 파일에 없음)")
@@ -39,9 +40,9 @@ CREATE TABLE "profile_spend" (
 	"category_code"	varchar(40)		NOT NULL
 );
 
-COMMENT ON COLUMN "profile_spend"."pay_count" IS 'n -> 금액 고려 x';
+COMMENT ON COLUMN "profile_spend"."pay_count" IS '업종별 월 결제 건수(회). pay_amount ÷ pay_count = 건당 평균 결제액으로 건당 최소 결제금액·건당 한도 조건을 계산(설계 문서 5.1 4단계). 건수 필수 여부와 0일 때 처리는 D3·D2에서 정함 (12/12 주석 정리, 이전: ''n -> 금액 고려 x'')';
 
-COMMENT ON COLUMN "profile_spend"."pay_amount" IS '결제건수당 금액';
+COMMENT ON COLUMN "profile_spend"."pay_amount" IS '업종별 월 소비액(원, 그 업종의 한 달 합계). 업종 지정 혜택 계산에 씀. 기타 소비액 = profile.month_spend - 이 프로필 pay_amount 합계 (12/12 주석 정리, 이전: ''결제건수당 금액'')';
 
 COMMENT ON COLUMN "profile_spend"."category_code" IS 'category 외래키, profile id와 함께 PK';
 
@@ -174,7 +175,7 @@ COMMENT ON COLUMN "profile"."is_student" IS 'f -> 성인 처리';
 
 COMMENT ON COLUMN "profile"."created_time" IS '백에서 기록';
 
-COMMENT ON COLUMN "profile"."month_spend" IS '월 총 사용액';
+COMMENT ON COLUMN "profile"."month_spend" IS '월 총 사용액(원). 업종으로 나누지 않은 소비까지 포함한 월 카드 소비 합계로, 전월실적 판정과 전체 가맹점 대상 혜택 계산에 씀. 업종별 금액은 profile_spend.pay_amount';
 
 CREATE TABLE "member" (
 	"member_id"	bigint		NOT NULL
