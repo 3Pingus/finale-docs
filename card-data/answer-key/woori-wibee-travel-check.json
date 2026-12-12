@@ -84,7 +84,7 @@
  ],
  "stacking": {
   "mode": "MAX_ONLY",
-  "raw_text": null
+  "raw_text": "설명서에 중복 규칙 명시 없음, 보수적 가정"
  },
  "limit_pools": [
   {
@@ -383,7 +383,8 @@
   "status": "DRAFT",
   "reviewer": null,
   "notes": [
-   "일상 영역 대상 가맹점은 PDF 칼럼이 섞여 일부만 확인"
+   "일상 영역 대상 가맹점은 PDF 칼럼이 섞여 일부만 확인",
+   "12/12 설계 13장 27번 검수 규칙: stacking.mode는 이미 MAX_ONLY, 비어 있던 stacking.raw_text에 근거 없음을 남김. 계산 결과 변경 없음"
   ]
  }
 }

@@ -52,3 +52,12 @@
 - `card_benefit.schema.v0.4.json`의 `annual_fee.items.total`에 `minimum: 0`을 넣었다(`schema_version`은 그대로 0.4).
 - 이유: 설계 13장 21번(연회비 미확인 카드는 적재하지 않음)을 DB CHECK(`CK_card_version_annual_fee_detail`)보다 앞선 추출·검수 단계에서 카드·값 단위로 걸러내기 위함. 음수 연회비는 DB에서도 막히지만, 검수할 때 바로 어느 카드의 어느 브랜드 값이 틀렸는지 보이게 한다.
 - 정답지 13장은 모두 이 조건을 통과한다(전체 v0.4 검증 결과는 이전과 같음).
+
+## 12/12 추가: 중복 규칙·한도 근거가 없는 혜택의 추출·검수 규칙 (설계 13장 27번)
+- 스키마 형식은 바꾸지 않았다(`schema_version` 0.4 그대로). `stacking.mode`, 혜택의 `limit_pools`, `evaluability`에 아래 규칙을 `description`으로만 적었다.
+  - 중복 규칙에 설명서 근거가 없으면 `MAX_ONLY`, `stacking.raw_text`에 "명시 없음, 보수적 가정"
+  - 혜택의 `limit_pools: []`(빈 배열 = 걸린 한도 없음)는 설명서에서 무제한을 확인했을 때만 쓰고 `raw_text`에 근거를 남긴다. 구간별로만 무제한이면 풀의 `cap_by_tier` 값을 `null`로 둔다(기존 표기)
+  - 한도를 판단할 근거가 없으면 숫자를 지어내지 말고 그 혜택만 `evaluability: NOT_CALCULABLE`, `raw_text`에 "한도 명시 없음, 판단 근거 없음"
+- 추출(I3) 프롬프트: 한도 문구를 못 찾으면 빈 배열 대신 `NOT_CALCULABLE`. 검수(I4) 검증: `raw_text`에 무제한 근거가 없는 빈 `limit_pools`, 비어 있는 `stacking.raw_text`에 경고.
+- 정답지 반영(12/12): 신한 Mr.Life·현대 ZERO Edition3 `stacking.mode` `ADDITIVE` → `MAX_ONLY`, 우리 위비트래블 체크 `stacking.raw_text` 보완(모드는 이미 `MAX_ONLY`), 삼성 taptap O `SOCIAL_1`·`TRENDY_1` `raw_text`에 같은 패키지 문구의 "적립은 전월실적·한도 무관" 추가. 각 카드 `review.notes`에 이력을 남겼다. 참고용 계산기 결과는 변하지 않았다.
+- **PDF 확인 대기(12/12 Linus 결정: 확인 전까지 값 유지):** `raw_text`에 무제한 근거가 없는데 `limit_pools`가 빈 혜택 4개. 신한 Mr.Life `INTAKE`(20%, 월 4회), 우리 위비트래블 `FEE_BRAND`·`FEE_SVC`(해외 수수료 면제), 현대 ZERO Up `PLUS`(10만 원 이상 1.6%). 설명서에서 무제한이 확인되면 `raw_text`에 근거를 덧붙이고, 근거가 없으면 `NOT_CALCULABLE`로 바꾼다. 정액·횟수 제한이 적힌 혜택(삼성 taptap O `MOVIE`, 신한 Discount Plan+ `AP_GROCERY`)과 이미 `NOT_CALCULABLE`인 KB 노리2 `LOUNGE`는 금액 상한이 횟수로 정해져 대상에서 뺐다.

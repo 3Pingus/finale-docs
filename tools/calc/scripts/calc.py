@@ -73,6 +73,9 @@ def benefit_applies(card, b, line, tier, choices, profile):
         return False
     if b["calc"]["method"] == "FIXED_PER_PERIOD":
         return False
+    # (12/12, 설계 13장 27번) NOT_CALCULABLE(한도 근거가 없는 혜택 포함)은 금액에 넣지 않는다
+    if b["evaluability"] == "NOT_CALCULABLE":
+        return False
     c = b.get("conditions", {})
     if not window_ok(c.get("time_window"), line.get("time", "any")):
         return False
@@ -150,7 +153,8 @@ def evaluate(card, profile, choices, tier):
     total = 0.0
     benefited = 0.0  # 혜택이 적용된 이용금액(실적 제외 계산용)
     detail = []
-    mode = card.get("stacking", {}).get("mode", "ADDITIVE")
+    # (12/12, 설계 13장 27번) 중복 규칙 근거가 없으면 보수적으로 MAX_ONLY (이전 기본값: ADDITIVE)
+    mode = card.get("stacking", {}).get("mode", "MAX_ONLY")
 
     def cap(pid):
         p = pools[pid]

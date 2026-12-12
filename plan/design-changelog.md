@@ -197,3 +197,21 @@
   - 판정만 넣고 구간별 금액은 넣지 않음. 3.7 계산 규칙(미충족 구간은 계산 안 함, 확인 필요 구간은 가장 높은 구간만 `tier_upside`로)은 그대로. 비교한 다른 안: 확인 필요 구간마다 금액까지 저장(3.7 3번을 바꿔야 함), 판정 근거 금액 범위 `[L, L+U]`만 저장(판정 로직이 화면에도 생기고 12/9 "L·U 저장 안 함"과 충돌)
   - 카드 요약 `status`: 확인 필요 구간이 하나라도 있으면 UNCERTAIN, 아니면 적용 구간이 있으면 MET, 없으면 NOT_MET. 실적 조건 없는 기본 구간(`min` 1 이하)은 `tiers`·`applied_tier`에서 뺌. 전월실적 무관 카드는 `prev_month` null
   - DDL은 칼럼 주석만 바뀜(`CK_recommendation_item_display_summary`는 JSON 객체 검사 그대로, 내부 형식은 엔진·서버가 맞춤)
+
+## v0.2.25 (12/12 팀 결정)
+
+- 26번 최대 추가 혜택 세부 규칙 → 5.1 8단계, 6.1, 8.5, 12장, 13장, 총정리 5.4·8.2·9.5 I6
+  - 업종마다 한도까지 적용한 금액이 가장 큰 결제수단 하나만 100%로 가정한다. 여러 결제수단 혜택을 모두 100%로 두면 같은 소비를 두 결제수단으로 동시에 결제한 셈이 되어 부풀려짐. 혜택률만 비교하면 한도가 아주 작은 결제수단이 뽑힐 수 있어 한도 적용 후 금액으로 비교
+  - 1차(간편)는 결제수단 정보가 없어 모든 결제수단 혜택이 후보, 2차(상세)는 `NOT_USED` 결제수단을 뺌. `NOT_CALCULABLE` 혜택은 넣지 않음
+  - `display_summary.max_additional`은 12/9 형태 그대로 1원 이상 금액 또는 `null`(없음). 객체(`{status, amount}` 등)나 별도 상태 키로 바꾸지 않음. 27번으로 "확인 불가"가 생기지 않아 상태가 "없음"·"있음" 둘뿐이기 때문
+  - 비교한 다른 안: 카드 전체에서 가장 큰 결제수단 혜택 하나만 반영(업종마다 다른 결제수단을 쓰는 경우를 놓침), `maxAdditionalStatus`(NONE/AVAILABLE/UNKNOWN) 키 추가(27번 B안으로 UNKNOWN이 없어져 필요 없음)
+- 27번 중복 규칙·한도 근거가 없는 혜택 → 5.1 3·5단계, 6.1, 8.3(추출·검수 규칙 표 신설), 12장, 13장, 총정리 5.1·5.3·7장·9.5 I3·I4
+  - 추천 계산 때가 아니라 카드 검수(I4) 때 처리(B안). 중복 규칙 근거 없음 → `MAX_ONLY` + `raw_text` "명시 없음, 보수적 가정". 무제한을 설명서에서 확인했을 때만 `limit_pools: []`. 한도 근거 없음 → 그 혜택만 `evaluability: NOT_CALCULABLE`(한도 숫자를 지어내지 않음, 카드는 적재)
+  - 추출(I3)은 한도 문구를 못 찾으면 `NOT_CALCULABLE`로 내고, 검수 검증은 근거 없는 빈 `limit_pools`에 경고. 기본값을 "모름" 쪽에 두어 실수해도 과소평가로 끝나게 함
+  - 추천 API 미적용 이유 코드는 기존 `NOT_CALCULABLE`을 쓰고 `LIMIT_UNKNOWN`은 만들지 않음. 스키마·API 형식 변경 없음(카드 JSON 스키마 v0.4는 `description`만 보강)
+  - 비교한 다른 안(A): 빈칸이 있어도 승인하고 엔진이 `LIMIT_UNKNOWN` 이유로 내보냄. 이유 코드와 엔진 분기가 늘고 근거 없는 데이터가 DB에 남아 B로 정함
+  - 5.1 5단계의 "중복 규칙을 확인할 수 없으면 확정 금액에 넣지 않는다"와 6.1의 "확인 불가로 표시"는 이력으로 남기고 고침
+- 정답지·계산기 후속 (같은 날)
+  - 정답지: 신한 Mr.Life·현대 ZERO Edition3 `stacking.mode` `ADDITIVE` → `MAX_ONLY`, 우리 위비트래블 체크 `stacking.raw_text` 보완, 삼성 taptap O `SOCIAL_1`·`TRENDY_1` `raw_text`에 무제한 근거 추가. 세 카드 모두 같은 소비에 겹치는 혜택이 없어 계산 결과는 같음
+  - `tools/calc/scripts/calc.py`: `NOT_CALCULABLE` 혜택을 금액에서 뺌(이전: `FIXED_PER_PERIOD`만 뺌), `stacking.mode`가 없을 때 기본값 `MAX_ONLY`(이전: `ADDITIVE`). 예시 프로필 2개 결과가 이전과 같음을 확인. 계산기는 간편/상세 모드와 최대 추가 혜택을 구현하지 않아 26번은 엔진(I6)에서 구현
+  - `raw_text`에 무제한 근거가 없는 빈 `limit_pools` 혜택 4개(Mr.Life `INTAKE`, 위비트래블 `FEE_BRAND`·`FEE_SVC`, ZERO Up `PLUS`)는 Linus 결정으로 PDF 확인 전까지 값 유지(`card-data/schema/CHANGES.md`)
