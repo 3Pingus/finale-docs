@@ -13,6 +13,7 @@
 --   [12/12] recommendation에 추천 조건 칼럼 추가: card_type(CREDIT/CHECK/ALL), no_annual_fee_only(연회비 없는 카드만 토글),
 --           extra_filters(기타 필터 JSONB, 값 미확정) (설계 문서 3.8, 13장 18·19번)
 --   [12/12] profile_spend.pay_amount·pay_count, profile.month_spend 주석 정리 (pay_amount는 건당 금액이 아니라 업종별 월 소비액)
+--   [12/12] profile_spend.pay_count 필수: DEFAULT 0 삭제, NOT NULL 유지, CK_profile_spend_count_min (pay_count >= 1) 추가 (설계 문서 3.4, 13장 20번)
 --   공통 코드 seed는 C_common_code_ddl_v0.4.sql (12/10: 모든 포인트·마일리지 1:1, SKYPASS도 1.0)
 -- ERDCloud는 시각화용(12/9 결정). 이 파일이 기준 스키마이고, erdcloud_import_with_relations.sql은 12/6 기준이라 v2 변경이 없음
 --   (12/10 이전 문구: "ERDCloud 가져오기에는 erdcloud_import_with_relations.sql 을 쓸 것 (v2 변경은 아직 그 파일에 없음)")
@@ -35,12 +36,12 @@ COMMENT ON COLUMN "card"."is_airline" IS '항공 카드 여부(결과 화면 탭
 
 CREATE TABLE "profile_spend" (
 	"profile_id"	uuid		NOT NULL,
-	"pay_count"	Integer	DEFAULT 0	NOT NULL,
+	"pay_count"	Integer		NOT NULL,
 	"pay_amount"	BigInt	DEFAULT 0	NOT NULL,
 	"category_code"	varchar(40)		NOT NULL
 );
 
-COMMENT ON COLUMN "profile_spend"."pay_count" IS '업종별 월 결제 건수(회). pay_amount ÷ pay_count = 건당 평균 결제액으로 건당 최소 결제금액·건당 한도 조건을 계산(설계 문서 5.1 4단계). 건수 필수 여부와 0일 때 처리는 D3·D2에서 정함 (12/12 주석 정리, 이전: ''n -> 금액 고려 x'')';
+COMMENT ON COLUMN "profile_spend"."pay_count" IS '업종별 월 결제 건수(회). pay_amount ÷ pay_count = 건당 평균 결제액으로 건당 최소 결제금액·건당 한도 조건을 계산(설계 문서 5.1 4단계). 필수 입력이며 1 이상만 허용(12/12 결정, 기본값 없음, 0·음수·NULL은 DB에서 거부) (12/12 주석 정리, 이전: ''n -> 금액 고려 x'')';
 
 COMMENT ON COLUMN "profile_spend"."pay_amount" IS '업종별 월 소비액(원, 그 업종의 한 달 합계). 업종 지정 혜택 계산에 씀. 기타 소비액 = profile.month_spend - 이 프로필 pay_amount 합계 (12/12 주석 정리, 이전: ''결제건수당 금액'')';
 
@@ -468,6 +469,7 @@ ALTER TABLE "card_version" ADD CONSTRAINT "CK_card_version_version_no" CHECK ("v
 ALTER TABLE "profile" ADD CONSTRAINT "CK_profile_age" CHECK ("profile_age" >= 0);
 ALTER TABLE "profile" ADD CONSTRAINT "CK_profile_month_spend" CHECK ("month_spend" >= 0);
 ALTER TABLE "profile_spend" ADD CONSTRAINT "CK_profile_spend_nonneg" CHECK ("pay_count" >= 0 AND "pay_amount" >= 0);
+ALTER TABLE "profile_spend" ADD CONSTRAINT "CK_profile_spend_count_min" CHECK ("pay_count" >= 1); -- 12/12: 건수 필수, 0 거부
 -- 12/10: 입력 상한 월 1억 원(설계 문서 13장 7번). 프론트·서버 400 검증의 마지막 방어선
 ALTER TABLE "profile" ADD CONSTRAINT "CK_profile_month_spend_max" CHECK ("month_spend" <= 100000000);
 ALTER TABLE "profile_spend" ADD CONSTRAINT "CK_profile_spend_amount_max" CHECK ("pay_amount" <= 100000000);

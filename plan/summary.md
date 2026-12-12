@@ -1,8 +1,8 @@
 # 핀알래 MVP 기획 총정리
 
-> 기준 시점: 2026-12-12 (12/12 결정까지 반영, 담당·일정 초안 추가, D6 DB 세부 3건 확정·DDL v2 반영, 작업별 세부 범위 통합, 인수인계용 용어·파일 목록 보완, 12/10 입력 상한·마일리지 환산 변경, 입력 상한 DB CHECK 추가, 12/12 추천 조건 저장 칼럼·연회비 토글)  
+> 기준 시점: 2026-12-12 (12/12 결정까지 반영, 담당·일정 초안 추가, D6 DB 세부 3건 확정·DDL v2 반영, 작업별 세부 범위 통합, 인수인계용 용어·파일 목록 보완, 12/10 입력 상한·마일리지 환산 변경, 입력 상한 DB CHECK 추가, 12/12 추천 조건 저장 칼럼·연회비 토글·결제 건수 필수)  
 > 상태 표기: **[확정]** 팀이 정한 것 / **[미정]** 아직 정하지 않은 것 / **[2차 개발 때 결정]** 상세 추천 개발 시점에 정하기로 한 것  
-> 세부 근거와 계산 예시는 `plan/design.md`(카드 추천 프로세스 및 혜택 계산 설계, v0.2.18, 이하 "설계 문서")에 있다. 이 문서는 그 내용과 ERD·일정 결정을 한곳에 모은 요약본이다.  
+> 세부 근거와 계산 예시는 `plan/design.md`(카드 추천 프로세스 및 혜택 계산 설계, v0.2.19, 이하 "설계 문서")에 있다. 이 문서는 그 내용과 ERD·일정 결정을 한곳에 모은 요약본이다.  
 > **기준 문서:** 기획 내용은 이 총정리와 설계 문서, DB 구조는 `db/schema.sql`이 기준이다. 노션(기획서·회의록·일정 DB)은 이 파일들을 옮겨 둔 사본이고, ERDCloud는 그림용이다. 서로 다르면 이 파일들을 따른다. 함께 넘길 파일은 12장에 있다.
 
 ## 0. 용어
@@ -93,6 +93,7 @@
 | 음수·숫자 아님 | 입력 불가 (원 단위 정수만) |
 | 업종 합계 > 월 소비액 | 진행 불가, 초과액 표시 |
 | 업종 선택 후 금액 0원 | 선택 해제로 처리 |
+| 업종 선택 후 결제 건수 빈칸·0 | 진행 불가 (입력 오류). 건수는 1 이상 필수. 프론트·서버에서 막고, DB도 `pay_count` NOT NULL·1 이상 CHECK로 거부 [12/12 확정] |
 | 기타 소비액 0원 | 정상 |
 | 업종을 하나도 안 고름 | 진행 허용. 전액을 기타로 보고 전체 가맹점 대상 혜택만 계산됨을 안내 |
 | 월 소비액·업종 금액이 1억 원 초과 | 진행 불가 (입력 오류). "월 1억 원 이하로 입력해 주세요" 안내. 프론트에서 막고, 서버도 같은 규칙으로 400 오류 반환, DB도 1억 이하 CHECK로 막음 [12/10 변경, 이전: 재확인 요청] |
@@ -245,6 +246,7 @@
 | `benefit_payment_method.condition_type` | `INCLUDE`(그 결제수단일 때만 적용) / `EXCLUDE`(그 결제수단이면 제외), CHECK로 제한 |
 | ID 타입 | 대리키는 모두 `bigint GENERATED ALWAYS AS IDENTITY`: `card_version.version_id`, `card_benefit.benefit_id`, `benefit_target.target_id`, `recommendation.recommendation_id`, `recommendation_item.item_id`, `member.member_id`. 예외로 `card.card_id`(문자열 슬러그), `profile.profile_id`(UUID), 공통 코드 PK(문자열 코드)는 기존 결정대로 둔다 |
 | 입력 금액 상한 CHECK (12/10 추가) | `profile.month_spend`, `profile_spend.pay_amount` 모두 1억 원 이하 (4.3) |
+| 결제 건수 필수 CHECK (12/12 추가) | `profile_spend.pay_count` 기본값 없이 NOT NULL, 1 이상 (`CK_profile_spend_count_min`, 4.3) |
 | `card_benefit` CHECK | `kind`, `unit_type`, `evaluability` 허용값 / `kind`와 `unit_type` 짝(할인·캐시백·수수료 면제는 KRW, POINT는 POINT, MILEAGE는 MILEAGE) / KRW면 `reward_program_code` 없음, 포인트·마일이면 반드시 있음 / `rule`은 JSON 객체 / `benefit_code`·`label`·`raw_text` 빈 문자열 금지 |
 
 구현 때 주의할 점:
@@ -395,7 +397,7 @@
 
 | 문서 | 위치 |
 |:---|:---|
-| 카드 추천 프로세스 및 혜택 계산 설계 v0.2.18 (세부 규칙·예시) | `plan/design.md` |
+| 카드 추천 프로세스 및 혜택 계산 설계 v0.2.19 (세부 규칙·예시) | `plan/design.md` |
 | 위 문서 변경 내역 | `plan/design-changelog.md` |
 | 팀원 초안 원본 (v0.1) | `plan/original/v0.1.md` |
 | 2~5단계 작업 배분 12/6 제안 원본 (기록용, 9장이 최신이고 세부 범위도 9.5에 통합) | `plan/original/stage2-5_assignment_1206.md` |
