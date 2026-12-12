@@ -65,7 +65,7 @@
 - `접두어: 한 줄 한국어 요약` 형식으로 쓴다. 접두어는 브랜치와 같다(`docs:`, `schema:`, `data:`, `tools:`).
 - 설계 문서 버전이 바뀌면 제목 끝에 `(v0.2.xx)`를 붙인다.
 - 예: `schema: profile_spend.pay_count 1 이상 CHECK (v0.2.19)`, `data: 신한 Mr.Life 정답지 한도 근거 추가`
-- PR은 Squash and Merge로 넣으므로 `main`에는 PR 제목이 커밋 제목으로 남는다. PR 제목을 이 형식으로 쓰면 된다.
+- PR은 Squash and Merge로 넣는다. `main`에 남는 커밋 제목은 PR 제목(커밋이 하나뿐인 PR은 그 커밋 제목)이므로 둘 다 이 형식으로 쓴다.
 
 ### PR과 머지
 
@@ -76,7 +76,7 @@
 ### 버전과 태그
 
 - 파일 이름에 버전을 붙이지 않는다(JSON Schema는 예외). 버전은 문서 머리말에 적는다.
-- 설계 문서 버전이 바뀐 PR을 머지하면 그 squash 커밋에 `design-v0.2.xx` 태그를 단다. 한 PR에 버전이 둘 이상 올라가면 같은 커밋에 각각 단다.
+- 설계 문서 버전이 바뀐 PR을 머지하면 그 squash 커밋에 `design-v0.2.xx` 태그를 단다. 한 PR에 버전이 둘 이상 올라가면 같은 커밋에 각각 단다. `design-v0.2.17`부터 달려 있다(v0.2.22·v0.2.23은 같은 커밋).
 
 ```bash
 git switch main && git pull
