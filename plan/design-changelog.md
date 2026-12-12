@@ -153,3 +153,4 @@
 
 - 20번 업종별 결제 건수: 필수 입력, 0이나 빈칸은 입력 오류 → 3.4, 8.5, 13장. `db/schema.sql`에서 `profile_spend.pay_count`의 DEFAULT 0을 지우고(NOT NULL 유지) `CK_profile_spend_count_min` (pay_count >= 1) 추가, PG16에서 검증(1 통과, 0·NULL·생략 거부)
   - 이유: 건당 평균 결제액(`pay_amount` ÷ `pay_count`)으로 건당 조건을 계산하므로 0이면 계산이 안 되고, 기본값 0이 있으면 건수를 빠뜨린 INSERT가 조용히 들어감
+- 같은 날 `pay_amount`도 DEFAULT 0을 지우고 `CK_profile_spend_amount_min` (pay_amount >= 1) 추가. 3.4의 "금액 0원 업종은 선택 해제" 규칙을 DB에서도 지키도록 함 → 3.4, 8.5, 13장 20번

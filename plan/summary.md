@@ -92,7 +92,7 @@
 | 월 소비액 0원·빈칸 | 진행 불가 |
 | 음수·숫자 아님 | 입력 불가 (원 단위 정수만) |
 | 업종 합계 > 월 소비액 | 진행 불가, 초과액 표시 |
-| 업종 선택 후 금액 0원 | 선택 해제로 처리 |
+| 업종 선택 후 금액 0원 | 선택 해제로 처리 (행을 만들지 않음. DB도 `pay_amount` 1 이상 CHECK로 0원 행 거부) [12/12 DB CHECK 추가] |
 | 업종 선택 후 결제 건수 빈칸·0 | 진행 불가 (입력 오류). 건수는 1 이상 필수. 프론트·서버에서 막고, DB도 `pay_count` NOT NULL·1 이상 CHECK로 거부 [12/12 확정] |
 | 기타 소비액 0원 | 정상 |
 | 업종을 하나도 안 고름 | 진행 허용. 전액을 기타로 보고 전체 가맹점 대상 혜택만 계산됨을 안내 |
@@ -246,7 +246,7 @@
 | `benefit_payment_method.condition_type` | `INCLUDE`(그 결제수단일 때만 적용) / `EXCLUDE`(그 결제수단이면 제외), CHECK로 제한 |
 | ID 타입 | 대리키는 모두 `bigint GENERATED ALWAYS AS IDENTITY`: `card_version.version_id`, `card_benefit.benefit_id`, `benefit_target.target_id`, `recommendation.recommendation_id`, `recommendation_item.item_id`, `member.member_id`. 예외로 `card.card_id`(문자열 슬러그), `profile.profile_id`(UUID), 공통 코드 PK(문자열 코드)는 기존 결정대로 둔다 |
 | 입력 금액 상한 CHECK (12/10 추가) | `profile.month_spend`, `profile_spend.pay_amount` 모두 1억 원 이하 (4.3) |
-| 결제 건수 필수 CHECK (12/12 추가) | `profile_spend.pay_count` 기본값 없이 NOT NULL, 1 이상 (`CK_profile_spend_count_min`, 4.3) |
+| 결제 건수·금액 하한 CHECK (12/12 추가) | `profile_spend.pay_count`·`pay_amount` 모두 기본값 없이 NOT NULL, 1 이상 (`CK_profile_spend_count_min`, `CK_profile_spend_amount_min`, 4.3) |
 | `card_benefit` CHECK | `kind`, `unit_type`, `evaluability` 허용값 / `kind`와 `unit_type` 짝(할인·캐시백·수수료 면제는 KRW, POINT는 POINT, MILEAGE는 MILEAGE) / KRW면 `reward_program_code` 없음, 포인트·마일이면 반드시 있음 / `rule`은 JSON 객체 / `benefit_code`·`label`·`raw_text` 빈 문자열 금지 |
 
 구현 때 주의할 점:
