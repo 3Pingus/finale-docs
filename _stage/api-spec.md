@@ -82,7 +82,7 @@ MVP API는 엔드포인트 13개(사용자용 11개, 2차용 자리 2개)로 기
 
 `GET /api/v1/codes`는 입력·결과 화면에 필요한 공통 코드 네 종류를 한 번에 돌려준다. 업종·카드사·결제수단은 `is_active = true`인 행만, `sort_order` 순으로 담는다. 포인트 종류(reward\_program)는 두 칼럼이 없어 전체를 코드 순으로 담는다.
 
-- 응답 헤더: `Cache-Control: public, max-age=3600`, `ETag`. seed가 바뀔 때만 값이 바뀌므로 프론트에서 캐시해도 된다.
+- 응답 헤더: `Cache-Control: private, max-age=3600`, `ETag`. seed가 바뀔 때만 값이 바뀌므로 브라우저(프론트)에서는 캐시해도 된다. `private`으로 두는 이유는 이 응답에도 서버 필터가 `owner_token` 쿠키(`Set-Cookie`)를 실을 수 있어, CloudFront 같은 공유 캐시가 저장하면 안 되기 때문이다(`/api/*`는 CloudFront에서도 `CachingDisabled`, `infra/setup.md` 4.7).
 - `categories`는 사용자가 금액을 넣는 `kind = SPEND`만 담는다. GROUP은 추천 엔진이, EXCLUSION은 카드의 실적·혜택 제외 조건이 쓰므로 여기서 뺀다. 이 코드들이 화면에 나오는 카드 상세와 계산 근거(`appliedConditions`)는 응답에 이름(`nameKo`)을 함께 담는다(열린 질문 10번, 12/12 결정).
 - 화면의 묶음 제목 10개(음식점, 교통 등)와 묶음별 업종 구성은 기획 총정리 4.2에 따라 프론트 상수로 두고, `GET /api/v1/codes`는 내려 주지 않는다. 프론트는 상수의 업종 코드로 `categories`에서 이름을 찾아 화면을 그린다.
 - `paymentMethods`는 `show_in_profile = true`인 것만 담는다(seed v0.5 기준 19개. `ANY_SIMPLE_PAY` 묶음 코드는 빠진다). 1차에서는 쓰지 않고 2차 상세 추천 입력용이다.
