@@ -25,6 +25,7 @@
 --   [12/12] display_summary 주석에 tier_upside가 총액(추가분 아님)임을 명시. 칼럼·CHECK 변경 없음 (13장 28번)
 --   [12/12] 비회원 데이터 보관 90일: profile.last_used_at timestamptz NOT NULL DEFAULT now() 추가, 파기 조회용 IX_profile_last_used_guest
 --           (member_id IS NULL 부분 인덱스). profile 하위 FK 5개는 이미 ON DELETE CASCADE라 변경 없음(PG16 검증) (설계 v0.2.27, 13장 31번)
+--   [12/12] last_used_at 주석: 갱신 기준을 "쿠키가 붙은 모든 요청(조회 포함)"으로, 파기 주체를 인프라 cron으로. 구조 변경 없음 (설계 v0.2.28)
 --   공통 코드 seed는 db/seed_common_code.sql (v0.5, 12/12 결제수단 20행 복원. 12/10: 모든 포인트·마일리지 1:1, SKYPASS도 1.0)
 --     (12/12 이전 문구: "공통 코드 seed는 C_common_code_ddl_v0.4.sql" — 저장소 이전 전 파일 이름)
 -- ERDCloud는 시각화용(12/9 결정). 이 파일이 기준 스키마이고, erdcloud_import_with_relations.sql은 12/6 기준이라 v2 변경이 없음
@@ -186,7 +187,7 @@ COMMENT ON COLUMN "profile"."is_student" IS 'f -> 성인 처리';
 
 COMMENT ON COLUMN "profile"."created_time" IS '백에서 기록';
 
-COMMENT ON COLUMN "profile"."last_used_at" IS '마지막 사용 시각. owner_token으로 이 프로필을 읽거나 쓰는 요청(프로필 조회·저장, 추천 요청, 추천 결과 조회) 때 서버가 갱신(마지막 갱신 후 1일이 지났을 때만). 비회원 프로필(member_id NULL)은 이 값에서 90일이 지나면 매일 배치가 삭제하고, 하위 데이터는 ON DELETE CASCADE로 함께 삭제(12/12 결정, 설계 8.6, 13장 31번)';
+COMMENT ON COLUMN "profile"."last_used_at" IS '마지막 사용 시각. 유효한 owner_token 쿠키가 붙은 모든 요청(조회 포함) 때 서버가 그 토큰의 프로필을 갱신(마지막 갱신 후 1일이 지났을 때만). 비회원 프로필(member_id NULL)은 이 값에서 90일이 지나면 매일 인프라 cron이 삭제하고, 하위 데이터는 ON DELETE CASCADE로 함께 삭제(12/12 결정, 설계 8.6, 13장 31번. v0.2.27 이전: 프로필을 읽거나 쓰는 요청 때만 갱신, 백엔드 배치)';
 
 COMMENT ON COLUMN "profile"."month_spend" IS '월 총 사용액(원). 업종으로 나누지 않은 소비까지 포함한 월 카드 소비 합계로, 전월실적 판정과 전체 가맹점 대상 혜택 계산에 씀. 업종별 금액은 profile_spend.pay_amount';
 
@@ -543,7 +544,7 @@ ALTER TABLE "recommendation_item" ALTER COLUMN "item_id" ADD GENERATED ALWAYS AS
 -- FK 조회용 인덱스 (PK 앞자리와 겹치지 않는 FK 칼럼)
 CREATE INDEX "IX_profile_owner_token" ON "profile" ("owner_token");
 CREATE INDEX "IX_profile_member_id" ON "profile" ("member_id");
--- 90일 파기 배치용: DELETE FROM profile WHERE member_id IS NULL AND last_used_at < now() - interval '90 days' (12/12, 설계 8.6)
+-- 90일 파기 cron용(인프라, 매일 03:00 KST): DELETE FROM profile WHERE member_id IS NULL AND last_used_at < now() - interval '90 days' (12/12, 설계 8.6)
 CREATE INDEX "IX_profile_last_used_guest" ON "profile" ("last_used_at") WHERE "member_id" IS NULL;
 CREATE INDEX "IX_card_issuer_code" ON "card" ("issuer_code");
 CREATE INDEX "IX_card_benefit_reward_program" ON "card_benefit" ("reward_program_code");
