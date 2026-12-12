@@ -8,6 +8,7 @@
 > - `student_only`: 12/12 결정(설계 13장 29번)으로 기준 스키마도 이 표와 같이 NOT NULL·기본 false가 됨 (이전: 기준 스키마만 NULL 허용·기본값 없음, "어느 쪽으로 맞출지 미정")
 > - 아래 "추가 제약"의 REVIEWED이면 `reviewer`·`reviewed_at` NOT NULL CHECK는 기준 스키마에 없음(서버에서 검사)
 > - 문자열 타입: `schema_version`·`review_no`·`doc_basis_date`·`reviewer`는 기준 스키마에서 text
+> - (12/12, 설계 13장 33번) 검수는 `finale-docs` PR에서 끝나고 적재기는 `card-data/cards/`의 검수 완료 JSON만 넣는다. 그래서 적재되는 행은 모두 `review_status = REVIEWED`이고 `extracted_json`(LLM 원본)은 MVP에서 비워 둔다(DRAFT 행이 생기지 않음)
 
 ## 칼럼
 

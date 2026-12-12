@@ -1,6 +1,6 @@
 # 핀알래 카드 추천 프로세스 및 혜택 계산 설계
 
-> 버전: v0.2.29 (2026-12-12, 검수 의견 반영 수정본 + 12/8~12/12 팀 결정 반영. 이전: v0.2.18~v0.2.28 같은 날, v0.2.17 2026-12-10)  
+> 버전: v0.2.30 (2026-12-12, 검수 의견 반영 수정본 + 12/8~12/12 팀 결정 반영. 이전: v0.2.18~v0.2.29 같은 날, v0.2.17 2026-12-10)  
 > 정리 기준: 2026-12-06~2026-12-08  
 > 목적: 핀알래 MVP의 사용자 이용 흐름, 소비 정보 입력 UX, 혜택 계산 및 추천 순위 정책 정리  
 > 참고: 카드 A·B·C·D·X와 금액은 계산 설명을 위한 가상 예시이며 실제 카드 상품 정보가 아니다.  
@@ -668,6 +668,14 @@ public enum RecommendationMode {
 - **검수(I4) 검증:** `limit_pools`가 비었는데 `raw_text`에 무제한 근거가 없는 혜택, `stacking.raw_text`가 비어 있는 카드는 경고를 띄워 검수자가 설명서로 확인하게 한다.
 - 정답지 13장도 이 규칙에 맞춘다(12/12: 신한 Mr.Life `ADDITIVE` → `MAX_ONLY`, 현대 ZERO Edition3 `ADDITIVE` → `MAX_ONLY`, 우리 위비트래블 체크 `stacking.raw_text` 보완. 세 카드 모두 대상이 겹치는 혜택이 없어 참고용 계산기 결과는 같음).
 
+카드 검수·적재 경로 **[12/12 Linus 결정, 13장 33번]**
+
+- **검수:** 원문 대조 검수가 끝난 카드 JSON만 `finale-docs`의 `card-data/cards/`에 PR로 올리고, PR 리뷰·머지가 곧 검수 승인이다. 검수 이력은 git에 남는다. 검수 중 계산 결과는 참고용 계산기(`tools/calc/`)로 미리 본다.
+- **적재:** 백엔드가 고정한 `finale-docs` 커밋(`cards.ref`)의 `card-data/cards/`를 배포 때 적재기(I5)가 DB에 반영한다. dev에서 검증한 카드 세트가 릴리스 때 prod에 그대로 들어간다(`infra/setup.md` 4.8).
+- **DRAFT:** LLM 추출 결과(검수 전)는 저장소와 DB에 넣지 않는다. 그래서 DB에 들어가는 `card_version` 행은 모두 `review_status = REVIEWED`이고, `extracted_json`은 MVP에서 비워 둔다(칼럼은 그대로, 정리는 MVP 이후). LLM 정확도는 I3에서 정답지 13장으로 측정해 결과만 남긴다.
+- **관리용 API·화면 없음:** 관리용 카드 적재·검수 API(D2)와 관리용 검수 화면(I9)은 만들지 않는다.
+- (이전: 총정리 9.5에 D2 ⑥ "관리용 카드 적재·검수" API와 I9 관리용 검수 화면(선택)이 있어, DB 안에서 DRAFT → REVIEWED로 검수하는 구조가 열려 있었음)
+
 ### 8.4 MVP에서 후순위로 둘 복잡한 조건
 
 모든 카드사의 모든 예외 조건을 처음부터 지원하지 않는다. 다음 조건은 구현 난이도와 거래 상세 정보 필요성을 검토해 후순위로 둘 수 있다.
@@ -926,3 +934,4 @@ MVP에서는 예상 소비액을 기준으로 실적 충족 가능성을 추정�
 | 30 | `profile.month_spend` 하한 | 1 이상 CHECK(`CK_profile_month_spend`). 3.4의 "월 소비액 0원이면 진행 불가"를 DB에서도 막음 (이전: 0 이상) | **12/12 확정** | 1차 구현 전 (DDL 반영 완료) | 3.4, 8.5 |
 | 31 | 비회원 데이터 보관 기간 | 마지막 사용일로부터 90일(사용할 때마다 연장). `profile.last_used_at` NOT NULL DEFAULT now() 추가, `owner_token` 쿠키가 붙은 모든 요청(조회 포함) 때 그 토큰의 프로필을 하루 한 번까지 갱신(v0.2.27 이전: 프로필을 읽거나 쓰는 요청만). `owner_token` 쿠키 만료도 90일, 같은 요청 때 연장. 인프라 cron이 매일 03:00(KST)(v0.2.27 이전: 백엔드 스케줄러) 90일 지난 비회원 프로필 삭제, 딸린 데이터는 ON DELETE CASCADE로 함께 삭제. 회원 프로필은 대상 아님. 실행 위치·접속 정보는 32번(앱 EC2 호스트 cron, SSM Parameter Store) (이전: 90일 결정이 저장소에 빠져 있었고 쿠키 만료 기간 미정) | **12/12 확정** | 1차 구현 전 (DDL 반영 완료) | 8.6 |
 | 32 | 인프라 구성 (D5) | `infra/setup.md`(v1.7)·`infra/list.md`·`infra/architecture.drawio.png` 기준으로 확정. 인프라 기획은 인프라 담당이 정한다(12/12 Linus). 요지: DB 마이그레이션 Flyway(`db/schema.sql`·seed를 `V1`·`V2`로 시작), RDS PostgreSQL 16 1대에 `finale_dev`·`finale_prod`, 앱 EC2 dev·prod + 모니터링 EC2(모두 `t3.small`), 배포 GitHub Actions(OIDC) + ECR + SSM Run Command, 프론트 S3 + CloudFront, 시크릿 SSM Parameter Store, 도메인 구매 안 함(`*.cloudfront.net`), 모니터링 Alloy·Prometheus·Loki·Grafana + CloudWatch, 알림 Discord. 남은 협의는 `infra/setup.md` 8장 (이전: 총정리 9.5 D5 "정할 것 (미정)") | **12/12 확정** | I1 전 | 8.6, `infra/` |
+| 33 | 카드 검수·적재 경로 | 검수는 `finale-docs` PR(`card-data/cards/`에 머지 = 검수 승인), 적재는 배포 때 적재기가 `cards.ref` 시점의 파일을 DB에 반영. DRAFT는 저장소·DB에 넣지 않아 `card_version`은 모두 REVIEWED, `extracted_json`은 MVP에서 비워 둠. 관리용 카드 적재·검수 API(D2)와 관리용 검수 화면(I9)은 만들지 않음. LLM 정확도는 정답지 13장으로만 측정 (이전: D2 ⑥ 관리용 적재·검수 API, I9 관리용 검수 화면(선택)) | **12/12 확정** | I5 전 | 8.3, `infra/setup.md` 4.8 |

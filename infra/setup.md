@@ -16,7 +16,7 @@
 - `v1.5` (12/11): 가독성 개편 (목차 추가, 긴 표 분리, 중복 문구 정리, 파일명 `setup.md` 고정)
 - `v1.6` (12/11): 설명 문장을 자연스러운 한국어로 전면 다듬기
 - `v1.7` (12/12): 최신 `main`(설계 v0.2.28·seed v0.5) 반영 — 비회원 90일 보관(조회 포함 연장), 매일 03:00 KST 인프라 cron 파기 및 파기 전용 DB 계정(`purge_*`) 추가
-- `v1.8` (12/12, 팀장 쪽 수정): `finale-docs` README 규칙과 맞춤 — 브랜치 접두어 4개(`docs/`·`schema/`·`data/`·`tools/`), API 명세 위치 `api/` 확정, LLM 추출 스크립트 위치 `tools/extract/`(README 위치표 추가)
+- `v1.8` (12/12, 팀장 쪽 수정): `finale-docs` README 규칙과 맞춤 — 브랜치 접두어 4개(`docs/`·`schema/`·`data/`·`tools/`), API 명세 위치 `api/` 확정, LLM 추출 스크립트 위치 `tools/extract/`(README 위치표 추가). 카드 검수·적재 경로 확정 반영(DRAFT는 저장소·DB 밖, 설계 13장 33번)
 
 </details>
 
@@ -813,7 +813,7 @@ finale-docs/card-data/
   cards/*.json                             # 검수 끝난 카드만 (I3·I4). 이 폴더만 DB에 적재
 ```
 
-LLM 추출 결과(검수 전, `DRAFT`)는 `card-data/cards/`에 넣지 않는다. 어디에 둘지는 8장 **[미정]**.
+LLM 추출 결과(검수 전, `DRAFT`)는 `card-data/cards/`에 넣지 않는다. 저장소와 DB 모두에 넣지 않으며, 관리용 적재·검수 API와 검수 화면(I9)은 만들지 않는다(12/12 확정, 설계 13장 33번). DB `card_version`은 모두 REVIEWED, `extracted_json`은 MVP에서 비워 둔다.
 
 ```text
 ① 검수 완료 카드 PR ──► finale-docs main (card-data/cards/)
@@ -1149,7 +1149,7 @@ jobs:
 | 항목 | 현재 권장안 / 메모 | 확인 주체 · 시점 |
 |:---|:---|:---|
 | 앱 저장소 이름·위치 | `3Pingus` 아래 `finale-backend`, `finale-frontend` (가칭) | 12/11 (김경찬) |
-| LLM 추출 DRAFT 위치 | DRAFT 결과는 저장소 밖·검수 PR 브랜치 (스크립트는 `finale-docs/tools/extract/`로 12/12 확정, README 위치표) | D4 (정윤상, docs 관리자 협의) |
+| LLM 추출 DRAFT 위치 | 저장소·DB에 넣지 않음으로 12/12 확정(설계 13장 33번). 검수 중 작업본은 각자 PC나 검수 PR 브랜치. 스크립트는 `finale-docs/tools/extract/`(README 위치표) | 확정 |
 | `finale-docs` 카드 검증 CI | `validate-cards.yml` 추가 제안 (4.1) | I1 (정윤상 제안, 김경찬 승인) |
 | Mattermost 연동 | **후순위·선택** — 우선 Discord만 연결 후, 필요 시 웹훅 권한 확보 뒤 추가 | Discord 연동 후 (필요 시) |
 | 적재기(`I5`) 실행 규격 | 4.8의 약속 4가지(`--finale.job=load-cards` 등) | I5 (강석경 협의) |

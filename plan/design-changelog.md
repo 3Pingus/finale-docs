@@ -266,3 +266,13 @@
   - 31번 파기 cron: 실행 위치를 앱 EC2(dev·prod) 호스트 cron으로, 접속 정보를 SSM Parameter Store로 구체화(이전: `.pgpass`나 D5에서 정하는 시크릿 저장소). 로그는 Loki, 실패 알림은 Discord `#finale-alerts`
   - P1 "도메인" → 구매 안 함(CloudFront 기본 주소)
 - 기존 기획과 맞물려 팀 확인이 필요한 항목(카드 검수·적재 경로 등)은 이 버전에서 고치지 않음
+- 같은 PR에서 `infra/setup.md` v1.8·`infra/list.md`를 README 규칙에 맞춤(브랜치 접두어 4개, API 명세 `api/`, `tools/extract/`), README 위치표에 `tools/extract/`
+
+## v0.2.30 (12/12 Linus 결정, 카드 검수·적재 경로)
+
+- 33번 카드 검수·적재 경로 → 8.3(문단 신설), 13장, 총정리 9.2 I9·9.3·9.5 D2·I4·I5·I9, `infra/setup.md` 4.8·8장, `db/card_version_mapping.md` 머리 메모
+  - 인프라 문서(PR 14) 방식 채택: 검수는 `finale-docs` PR(`card-data/cards/` 머지 = 승인), 적재는 배포 때 적재기가 `cards.ref` 시점 파일을 반영
+  - DRAFT는 저장소·DB에 넣지 않음 → `card_version`은 모두 REVIEWED, `extracted_json`은 MVP에서 비워 둠(스키마는 그대로). LLM 정확도는 정답지 13장으로만 측정
+  - 관리용 카드 적재·검수 API(D2 ⑥)와 관리용 검수 화면(I9) 삭제. D2 "관리용 API 접근 제어 방법"도 정할 것에서 뺌
+  - 이전: DB 안에서 DRAFT → REVIEWED로 검수하는 구조(관리용 API·I9 선택)가 열려 있었음
+- `card_version.source_hash` 칼럼과 "`current_version_id` NULL이면 추천 제외" 규칙(`infra/setup.md` 4.8 ①②)은 아직 정하지 않음
