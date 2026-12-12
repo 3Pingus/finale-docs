@@ -130,7 +130,9 @@
             "type": "boolean"
           },
           "total": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "description": "(12/12) 적용 연회비 계산 기준. 0 이상 필수. 확인하지 못한 카드는 적재하지 않음(설계 13장 21번)"
           },
           "base": {
             "type": [

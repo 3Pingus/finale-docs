@@ -47,3 +47,8 @@
 - **환산값:** 12/10에 모든 포인트·마일리지를 1원으로 정했다(`SKYPASS` 포함, 12/8의 15원에서 변경). DB seed(`db/seed_common_code.sql`)가 기준이고, 카드 JSON의 `reward_units[].krw_value`는 참고값이다.
 - **정답지 고치기:** 신한 Discount Plan+(`PREV_MONTH_SPEND` 사용)와 신한 처음(`ALL`로 표현)을 위 형식으로 고친다. 에어마스터는 정답지에 없으니 추출할 때 이 형식으로 쓴다.
 - **포인트 단위 표기:** 정답지의 `unit` 코드(`MYSHINHAN_P`, `SKYPASS_MILE` 등)는 DB의 `reward_program_code`와 다르다. 연결은 `reward_units[].program`으로 하며, 적재기(I5)는 `program` 값을 `reward_program_code`로 넣는다.
+
+## 12/12 추가: `annual_fee[].total` 0 이상
+- `card_benefit.schema.v0.4.json`의 `annual_fee.items.total`에 `minimum: 0`을 넣었다(`schema_version`은 그대로 0.4).
+- 이유: 설계 13장 21번(연회비 미확인 카드는 적재하지 않음)을 DB CHECK(`CK_card_version_annual_fee_detail`)보다 앞선 추출·검수 단계에서 카드·값 단위로 걸러내기 위함. 음수 연회비는 DB에서도 막히지만, 검수할 때 바로 어느 카드의 어느 브랜드 값이 틀렸는지 보이게 한다.
+- 정답지 13장은 모두 이 조건을 통과한다(전체 v0.4 검증 결과는 이전과 같음).
