@@ -30,7 +30,7 @@
 │
 ├─ 브랜치 · 배포 환경
 │  ├─ 앱 저장소 흐름 — feature/*(작업) → dev(개발 통합) → main(운영) / 긴급 수정: hotfix/* → main → dev
-│  ├─ finale-docs 흐름 — docs/* → main
+│  ├─ finale-docs 흐름 — docs/·schema/·data/·tools/ 작업 브랜치 → main
 │  ├─ 브랜치 보호 규칙 — main: CI 통과 + 리뷰 1명 필수 / dev: CI 통과만 필수 (사람 PR은 팀 약속으로 리뷰)
 │  └─ 배포 환경 — dev(개발용 자동 배포) / prod(운영용, 승인 후 배포)
 │

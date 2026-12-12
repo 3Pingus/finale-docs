@@ -1,12 +1,12 @@
 # 핀알래 인프라 셋업 (CI/CD · DB 마이그레이션 · 모니터링)
 
-> **버전**: v1.7 · **작성**: 2026-12-10 · **최종 수정**: 2026-12-12 · **담당**: 정윤상 (`D5 · I1 · T3 · P1`)  
+> **버전**: v1.8 · **작성**: 2026-12-10 · **최종 수정**: 2026-12-12 · **담당**: 정윤상 (`D5 · I1 · T3 · P1`)  
 > **관련 문서**: `list.md` (팀원 공유용 기술·흐름도) · `architecture.drawio.png` (전체 구성도)  
 > **참고 기준**: DDL v2(12/12 `profile.last_used_at`·`IX_profile_last_used_guest` 반영) · 공통 코드 seed v0.5 · `db/card_version_mapping.md` · 카드 스키마 v0.4 · 설계 문서 v0.2.28 · 12/6 리스크·정책 초안  
 > **상태 표기**: 확정 기준은 `0장`, 아직 협의가 필요한 항목은 `8장`에 모아 두었습니다. 아래 설정 파일은 **뼈대**이므로 계정 ID·IP·버전은 실제 환경에서 채우고 초기 기동 시 검증합니다.
 
 <details>
-<summary>변경 이력 (v1.0 ~ v1.7)</summary>
+<summary>변경 이력 (v1.0 ~ v1.8)</summary>
 
 - `v1.0` (12/10): 초안 작성
 - `v1.1` (12/10): 수정 의견 · 인수인계 자료 대조 · `finale-docs` README(저장소 3개 분리) 반영
@@ -16,6 +16,7 @@
 - `v1.5` (12/11): 가독성 개편 (목차 추가, 긴 표 분리, 중복 문구 정리, 파일명 `setup.md` 고정)
 - `v1.6` (12/11): 설명 문장을 자연스러운 한국어로 전면 다듬기
 - `v1.7` (12/12): 최신 `main`(설계 v0.2.28·seed v0.5) 반영 — 비회원 90일 보관(조회 포함 연장), 매일 03:00 KST 인프라 cron 파기 및 파기 전용 DB 계정(`purge_*`) 추가
+- `v1.8` (12/12, 팀장 쪽 수정): `finale-docs` README 규칙과 맞춤 — 브랜치 접두어 4개(`docs/`·`schema/`·`data/`·`tools/`), API 명세 위치 `api/` 확정, LLM 추출 스크립트 위치 `tools/extract/`(README 위치표 추가)
 
 </details>
 
@@ -38,7 +39,7 @@
 | 영역 | 확정 기준 |
 |:---|:---|
 | **저장소** | **3개 분리**: `finale-docs`(기준 스키마·카드 JSON) / `finale-backend`(가칭) / `finale-frontend`(가칭) |
-| **브랜치·보호** | 앱: `feature/* → dev → main` (`main`은 `ci` + **리뷰 1명 필수**, `dev`는 `ci`만 필수)<br>`finale-docs`: `docs/<주제> → main` (Squash 병합) |
+| **브랜치·보호** | 앱: `feature/* → dev → main` (`main`은 `ci` + **리뷰 1명 필수**, `dev`는 `ci`만 필수)<br>`finale-docs`: `docs/`·`schema/`·`data/`·`tools/` + 주제 → `main` (Squash 병합, README "작업 규칙") |
 | **환경** | `dev`(자동 배포) / `prod`(`production` 환경 승인 1회 후 배포) |
 | **CI/CD** | GitHub Actions + Docker + ECR + EC2 (AWS 인증 **OIDC**, 배포 **SSM Run Command**, SSH 미사용) |
 | **EC2 설정 동기화** | `infra/app/` → S3 `finale-infra/<env>/` → EC2 `/opt/finale` (`aws s3 sync --delete`, `.env`·`current_tag`·`deploy.lock` 제외, 4.3) |
@@ -84,7 +85,7 @@ finale-frontend/
 **저장소를 3개로 나누면서 생기는 협업 규칙**
 - **API 하위 호환 유지**: 백엔드와 프론트가 따로 배포되므로, 한쪽만 먼저 배포되어도 깨지지 않게 API는 하위 호환 방식으로만 변경합니다(필드·엔드포인트 추가는 자유, 삭제·이름 변경은 프론트가 안 쓰게 된 다음 릴리스에서 정리). 둘 다 바뀌어야 하는 릴리스는 백엔드 `main` 배포가 끝난 뒤 프론트를 승인합니다.
 - **스키마 변경 순서**: `finale-docs`의 `db/schema.sql`을 먼저 고쳐 병합한 뒤, 백엔드에 같은 변경을 새 마이그레이션 파일(`V*`)로 올리고 PR 본문에 해당 docs 커밋 링크를 남깁니다.
-- **API 명세(`D2` OpenAPI)**: 두 앱이 함께 보는 계약이므로 `finale-docs`(예: `api/openapi.yaml`)에 두는 것을 권장합니다 **[미정: 강석경과 위치 확정]**.
+- **API 명세(`D2`)**: 두 앱이 함께 보는 계약이므로 `finale-docs`의 `api/`에 둡니다(README 위치표, 12/12 확정). 파일 형식(예: `api/openapi.yaml`)은 D2에서 정합니다.
 - GitHub Environments(`dev`, `production`)와 AWS OIDC 역할은 두 앱 저장소에 각각 따로 설정합니다(3장).
 
 ### 1.1 브랜치 흐름 (앱 저장소 2개 공통)
@@ -1148,8 +1149,7 @@ jobs:
 | 항목 | 현재 권장안 / 메모 | 확인 주체 · 시점 |
 |:---|:---|:---|
 | 앱 저장소 이름·위치 | `3Pingus` 아래 `finale-backend`, `finale-frontend` (가칭) | 12/11 (김경찬) |
-| OpenAPI 명세 위치 | `finale-docs` 내 `api/openapi.yaml` | D2 (강석경) |
-| LLM 추출 스크립트·DRAFT 위치 | 스크립트는 `finale-docs/tools/extract/`, DRAFT 결과는 저장소 밖·검수 PR 브랜치 | D4 (정윤상, docs 관리자 협의) |
+| LLM 추출 DRAFT 위치 | DRAFT 결과는 저장소 밖·검수 PR 브랜치 (스크립트는 `finale-docs/tools/extract/`로 12/12 확정, README 위치표) | D4 (정윤상, docs 관리자 협의) |
 | `finale-docs` 카드 검증 CI | `validate-cards.yml` 추가 제안 (4.1) | I1 (정윤상 제안, 김경찬 승인) |
 | Mattermost 연동 | **후순위·선택** — 우선 Discord만 연결 후, 필요 시 웹훅 권한 확보 뒤 추가 | Discord 연동 후 (필요 시) |
 | 적재기(`I5`) 실행 규격 | 4.8의 약속 4가지(`--finale.job=load-cards` 등) | I5 (강석경 협의) |

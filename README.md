@@ -48,6 +48,7 @@
 | 정답지, 카드 조건 메모 | `card-data/answer-key/` | |
 | 검수가 끝난 카드 JSON | `card-data/cards/` | 파일명은 정답지처럼 `카드사-카드명.json` |
 | 참고용 계산기·예시 프로필 | `tools/calc/` | |
+| LLM 추출 스크립트 | `tools/extract/` (새로 만듦) | I3. 추출 결과(DRAFT)는 넣지 않는다 |
 | API 명세 | `api/` (새로 만듦) | 지금은 저장소 밖 문서. 처음엔 `_stage/`로 올리고 팀장이 `api/`로 옮긴다 |
 | 인프라·배포 문서 | `infra/` | `setup.md`, `list.md`, 구성도 |
 | 회의록, 일정, 기획서 요약 | 노션 | 저장소에 넣지 않는다 |
