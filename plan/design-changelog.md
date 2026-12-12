@@ -189,3 +189,11 @@
   - `db/seed_common_code.sql` v0.5에서 `PHYSICAL_CARD` 행을 뺌(20행). `db/schema.sql`의 `CK_payment_method_kind`에서 `PHYSICAL` 허용값과 칼럼 주석을 고침. PG16 재검증
   - 이유: 카드 JSON 스키마·정답지·`benefit_payment_method` 어디에도 쓰이지 않는 프로필 전용 코드였고, 거의 모든 사용자가 실물카드를 써서 USED는 정보가 없음. 실물카드와 간편결제를 동시에 USED로 둘 수 있어 이 코드만으로는 "간편결제 안 씀"을 나타낼 수도 없었음
   - 실물카드 전용 혜택은 `exclude: [ANY_SIMPLE_PAY]`로 표현. 계산 엔진은 exclude의 `ANY_SIMPLE_PAY`도 간편결제 전체로 풀어야 함(참고용 `tools/calc`는 아직 include만 처리). 업종별 간편결제 전체 비중을 받는 방법은 I10에서 정함
+
+## v0.2.24 (12/12 팀 결정)
+
+- 25번 전월실적 구간별 판정 표시: `display_summary.prev_month`를 `{status, applied_tier, tiers[{min, status}]}`로 바꾸고 `upside_tier`를 뺌 → 3.7 5번, 7.1, 8.5, 13장, 총정리 5.2·8.2, `db/schema.sql` 칼럼 주석
+  - 문제 제기: 상태가 카드당 하나라 구간이 여럿인 카드(정답지 13장 중 10장)를 표현하지 못함. 신한카드 처음(30만/50만/100만)에서 L = 45만·L+U = 105만이면 50만 원 구간도 확인 필요인데 `upside_tier`는 100만 원만 남김. 충족·미충족이 섞일 때 카드 `status`를 정하는 규칙도 없었음
+  - 판정만 넣고 구간별 금액은 넣지 않음. 3.7 계산 규칙(미충족 구간은 계산 안 함, 확인 필요 구간은 가장 높은 구간만 `tier_upside`로)은 그대로. 비교한 다른 안: 확인 필요 구간마다 금액까지 저장(3.7 3번을 바꿔야 함), 판정 근거 금액 범위 `[L, L+U]`만 저장(판정 로직이 화면에도 생기고 12/9 "L·U 저장 안 함"과 충돌)
+  - 카드 요약 `status`: 확인 필요 구간이 하나라도 있으면 UNCERTAIN, 아니면 적용 구간이 있으면 MET, 없으면 NOT_MET. 실적 조건 없는 기본 구간(`min` 1 이하)은 `tiers`·`applied_tier`에서 뺌. 전월실적 무관 카드는 `prev_month` null
+  - DDL은 칼럼 주석만 바뀜(`CK_recommendation_item_display_summary`는 JSON 객체 검사 그대로, 내부 형식은 엔진·서버가 맞춤)
