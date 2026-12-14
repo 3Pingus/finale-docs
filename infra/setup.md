@@ -1,12 +1,12 @@
 # 핀알래 인프라 셋업 (CI/CD · DB 마이그레이션 · 모니터링)
 
-> **버전**: v1.8 · **작성**: 2026-12-10 · **최종 수정**: 2026-12-12 · **담당**: 정윤상 (`D5 · I1 · T3 · P1`)  
+> **버전**: v1.9 · **작성**: 2026-12-10 · **최종 수정**: 2026-12-14 · **담당**: 정윤상 (`D5 · I1 · I5 · T3 · P1`)  
 > **관련 문서**: `list.md` (팀원 공유용 기술·흐름도) · `architecture.drawio.png` (전체 구성도)  
 > **참고 기준**: DDL v2(12/12 `profile.last_used_at`·`IX_profile_last_used_guest` 반영) · 공통 코드 seed v0.5 · `db/card_version_mapping.md` · 카드 스키마 v0.4 · 설계 문서 v0.2.28 · 12/6 리스크·정책 초안  
 > **상태 표기**: 확정 기준은 `0장`, 아직 협의가 필요한 항목은 `8장`에 모아 두었습니다. 아래 설정 파일은 **뼈대**이므로 계정 ID·IP·버전은 실제 환경에서 채우고 초기 기동 시 검증합니다.
 
 <details>
-<summary>변경 이력 (v1.0 ~ v1.8)</summary>
+<summary>변경 이력 (v1.0 ~ v1.9)</summary>
 
 - `v1.0` (12/10): 초안 작성
 - `v1.1` (12/10): 수정 의견 · 인수인계 자료 대조 · `finale-docs` README(저장소 3개 분리) 반영
@@ -17,6 +17,7 @@
 - `v1.6` (12/11): 설명 문장을 자연스러운 한국어로 전면 다듬기
 - `v1.7` (12/12): 최신 `main`(설계 v0.2.28·seed v0.5) 반영 — 비회원 90일 보관(조회 포함 연장), 매일 03:00 KST 인프라 cron 파기 및 파기 전용 DB 계정(`purge_*`) 추가
 - `v1.8` (12/12, 팀장 쪽 수정): `finale-docs` README 규칙과 맞춤 — 브랜치 접두어 4개(`docs/`·`schema/`·`data/`·`tools/`), API 명세 위치 `api/` 확정, LLM 추출 스크립트 위치 `tools/extract/`(README 위치표 추가). 카드 검수·적재 경로 확정 반영(DRAFT는 저장소·DB 밖, 설계 13장 33번), 4.8 ①②(`source_hash`, `current_version_id` NULL 제외) 확정(34번)
+- `v1.9` (12/14, 팀장 쪽 수정): 카드 데이터 담당 분담(총정리 9.1) — 적재기(`I5`)를 강석경에서 정윤상으로 옮김(강석경은 리뷰), Flyway 스키마·seed `V` 파일 작성도 정윤상, 추출 스크립트(`I3`)는 김경찬. 담당 표기만 고침(4.8·8장)
 
 </details>
 
@@ -118,10 +119,10 @@ DB 구조의 기준은 항상 **`dev` 브랜치의 최신 마이그레이션 파
 |:---|:---|
 | **테이블·스키마** | `dev` 병합 시 `dev` DB에 자동 적용 → `main` 배포 시 같은 파일이 `prod` DB에 적용됩니다. `prod` DB에 직접 DDL을 실행하지 않습니다. |
 | **공통 코드 seed** | `V2__seed_common_code.sql`로 시작하며, 이후 변경도 새 `V` 파일로 `dev → prod` 순서대로 반영합니다. |
-| **카드 데이터** | `finale-docs`에 검수 완료 카드가 올라가면 백엔드 `cards.ref` 갱신 PR을 통해 `dev → prod` 순서로 적재기(`I5`)가 DB에 반영합니다(4.8). |
+| **카드 데이터** | `finale-docs`에 검수 완료 카드가 올라가면 백엔드 `cards.ref` 갱신 PR을 통해 `dev → prod` 순서로 적재기(`I5`)가 DB에 반영합니다(4.8). 카드 데이터는 Flyway `V` 파일로 넣지 않습니다(12/14). |
 | **사용자 데이터** (`profile`, `recommendation` 등) | 환경별로 완전히 분리하며, 테스트 데이터가 섞이지 않도록 `dev` DB를 덤프해 `prod`에 넣지 않습니다. |
 
-**Flyway 작성 · 수정 규칙**
+**Flyway 작성 · 수정 규칙** (`V` 파일 작성 담당: 정윤상, 12/14)
 - 파일 위치와 이름: `finale-backend/db/migration/V<번호>__<설명>.sql` (예: `V3__add_card_source_badge.sql`, 언더스코어 2개 `__` 필수)
 - **이미 `dev`에 병합된 `V` 파일은 수정·삭제·이름 변경 금지**: 이미 DB에 기록된 체크섬(해시)과 달라지면 다음 배포가 실패합니다. 고칠 때는 반드시 새 번호의 `V` 파일을 추가합니다(4.2절 CI에서 기존 파일 변경 차단).
 - **번호 충돌 방지**: PR을 올리기 전에 최신 `dev`를 먼저 받아 마지막 번호 다음 숫자를 씁니다.
@@ -827,7 +828,7 @@ LLM 추출 결과(검수 전, `DRAFT`)는 `card-data/cards/`에 넣지 않는다
 - **이중 검증**: `finale-docs` PR 단계(`validate-cards.yml` 제안)에서 미리 문법·검수 상태를 거르면 좋고, 없더라도 백엔드 `cards-bump.yml`이 `cards.ref`를 올릴 때 백엔드 CI가 똑같이 검사하므로 미검수·불량 JSON이 DB에 들어가지 않습니다.
 - **`dev` 선검증 원칙**: 배포 시 `finale-docs`의 최신 `main`을 바로 가져오지 않고 백엔드의 `cards.ref` 커밋만 쓰므로, `dev`에서 검증된 카드 세트가 릴리스 때 그대로 `prod`에 반영됩니다.
 - **`cards-bump.yml` 권한 주의**: `GITHUB_TOKEN`으로 연 PR에는 보안상 `pull_request` CI가 자동 실행되지 않으므로, `ci.yml`에 `workflow_dispatch`를 두고 `cards-bump.yml`이 `gh workflow run ci.yml --ref <브랜치>`를 호출합니다. 따라서 `cards-bump.yml`에는 `contents: write`, `pull-requests: write` 외에 **`actions: write`** 권한도 함께 줍니다(`permissions: { contents: write, pull-requests: write, actions: write }`). *(번거로우면 GitHub App 토큰으로 PR을 여는 방식으로 바꿀 수 있습니다. 검수가 집중되는 12/18~12/23에는 수동 실행으로 바로 반영합니다.)*
-- **적재기(`I5`, 강석경)와 맞출 약속**:
+- **적재기(`I5`, 정윤상 구현·강석경 리뷰. 12/14 조정, 이전: 강석경)가 지킬 약속**:
   1. 같은 앱 이미지를 한 번 실행하는 방식(`--finale.job=load-cards`, `web-application-type=none`)으로 웹 서버를 띄우지 않고 적재 후 즉시 종료되며, 종료 코드 0/1을 돌려준다. 커넥션 풀은 2개(2장 표).
   2. **멱등**이다. 내용이 같은 카드는 건너뛰고, 바뀐 카드만 `card_version`을 새로 만든다(`version_no` +1). 판단 방법은 아래 "DDL v2와 맞춰 볼 점" ①.
   3. `card-data/cards/`에서 빠진 카드는 지우지 않고 추천에서 뺀다. 방법은 아래 ②.
@@ -1152,7 +1153,7 @@ jobs:
 | LLM 추출 DRAFT 위치 | 저장소·DB에 넣지 않음으로 12/12 확정(설계 13장 33번). 검수 중 작업본은 각자 PC나 검수 PR 브랜치. 스크립트는 `finale-docs/tools/extract/`(README 위치표) | 확정 |
 | `finale-docs` 카드 검증 CI | `validate-cards.yml` 추가 제안 (4.1) | I1 (정윤상 제안, 김경찬 승인) |
 | Mattermost 연동 | **후순위·선택** — 우선 Discord만 연결 후, 필요 시 웹훅 권한 확보 뒤 추가 | Discord 연동 후 (필요 시) |
-| 적재기(`I5`) 실행 규격 | 4.8의 약속 4가지(`--finale.job=load-cards` 등) | I5 (강석경 협의) |
+| 적재기(`I5`) 실행 규격 | 4.8의 약속 4가지(`--finale.job=load-cards` 등). 12/14 회의 권장: Spring 앱 밖 배포용 스크립트로 두어 백엔드 코드와 분리(정하면 약속 1 수정) | I5 (정윤상 결정, 강석경 리뷰. 이전: 강석경 협의) |
 | `owner_token` 쿠키 속성 | 만료 **90일(`Max-Age=7776000`)·사용 시 연장**은 12/12 확정. `HttpOnly; Secure; SameSite=Lax; Path=/` 및 **`Domain` 미지정**은 D2 확인 중 | D2 (강석경 검토 중) |
 
 ## 9. 버전 관리 (최신 유지)
