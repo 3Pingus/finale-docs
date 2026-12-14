@@ -75,6 +75,8 @@ MVP API는 엔드포인트 13개(사용자용 11개, 2차용 자리 2개)로 기
 | 404 | `PROFILE_NOT_FOUND` | 없는 프로필이거나 다른 사람의 프로필 |
 | 404 | `RECOMMENDATION_NOT_FOUND` | 없는 추천이거나 다른 사람의 추천 |
 | 404 | `CARD_NOT_FOUND` | 없는 카드, 현재 버전이 없는 카드(`current_version_id` NULL)를 `versionId` 없이 조회, 또는 그 카드의 버전이 아닌 `versionId` |
+| 404 | `RESOURCE_NOT_FOUND` | 없는 `/api/...` 경로. 리소스별 404 코드와 별개로, 경로 자체가 없을 때 |
+| 405 | `METHOD_NOT_ALLOWED` | 경로는 있지만 지원하지 않는 HTTP 메서드. 허용 메서드를 담은 `Allow` 헤더를 붙인다 |
 | 500 | `INTERNAL_ERROR` | 그 밖의 서버 오류 |
 | 501 | `NOT_IMPLEMENTED` | 상세 추천(2차) 자리 API |
 
