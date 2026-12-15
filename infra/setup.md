@@ -1,12 +1,12 @@
 # 핀알래 인프라 셋업 (CI/CD · DB 마이그레이션 · 모니터링)
 
-> **버전**: v1.9 · **작성**: 2026-12-10 · **최종 수정**: 2026-12-14 · **담당**: 정윤상 (`D5 · I1 · I5 · T3 · P1`)  
+> **버전**: v1.10 · **작성**: 2026-12-10 · **최종 수정**: 2026-12-15 · **담당**: 정윤상 (`D5 · I1 · I5 · T3 · P1`)  
 > **관련 문서**: `list.md` (팀원 공유용 기술·흐름도) · `architecture.drawio.png` (전체 구성도)  
 > **참고 기준**: DDL v2(12/12 `profile.last_used_at`·`IX_profile_last_used_guest` 반영) · 공통 코드 seed v0.5 · `db/card_version_mapping.md` · 카드 스키마 v0.4 · 설계 문서 v0.2.28 · 12/6 리스크·정책 초안  
 > **상태 표기**: 확정 기준은 `0장`, 아직 협의가 필요한 항목은 `8장`에 모아 두었습니다. 아래 설정 파일은 **뼈대**이므로 계정 ID·IP·버전은 실제 환경에서 채우고 초기 기동 시 검증합니다.
 
 <details>
-<summary>변경 이력 (v1.0 ~ v1.9)</summary>
+<summary>변경 이력 (v1.0 ~ v1.10)</summary>
 
 - `v1.0` (12/10): 초안 작성
 - `v1.1` (12/10): 수정 의견 · 인수인계 자료 대조 · `finale-docs` README(저장소 3개 분리) 반영
@@ -18,6 +18,7 @@
 - `v1.7` (12/12): 최신 `main`(설계 v0.2.28·seed v0.5) 반영 — 비회원 90일 보관(조회 포함 연장), 매일 03:00 KST 인프라 cron 파기 및 파기 전용 DB 계정(`purge_*`) 추가
 - `v1.8` (12/12, 팀장 쪽 수정): `finale-docs` README 규칙과 맞춤 — 브랜치 접두어 4개(`docs/`·`schema/`·`data/`·`tools/`), API 명세 위치 `api/` 확정, LLM 추출 스크립트 위치 `tools/extract/`(README 위치표 추가). 카드 검수·적재 경로 확정 반영(DRAFT는 저장소·DB 밖, 설계 13장 33번), 4.8 ①②(`source_hash`, `current_version_id` NULL 제외) 확정(34번)
 - `v1.9` (12/14, 팀장 쪽 수정): 카드 데이터 담당 분담(총정리 9.1) — 적재기(`I5`)를 강석경에서 정윤상으로 옮김(강석경은 리뷰), Flyway 스키마·seed `V` 파일 작성도 정윤상, 추출 스크립트(`I3`)는 김경찬. 담당 표기만 고침(4.8·8장)
+- `v1.10` (12/15, 팀장 쪽 수정): 8장 `owner_token` 쿠키 속성 행을 확정으로(`api/spec.md`에 `HttpOnly; Secure; SameSite=Lax; Path=/`, `Domain` 없음 확정), 4.5 `card-data/cards/.gitkeep` 문구 정정(저장소에 없음, 지금은 정답지 13장이 있어 `COPY` 문제 없음)
 
 </details>
 
@@ -654,7 +655,7 @@ COPY .docs/card-data/cards /app/cards
 EXPOSE 8080 8081
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=70", "-jar", "app.jar"]
 ```
-> `finale-docs`에 이미 `card-data/cards/.gitkeep`이 있어서 검수 카드가 하나도 없어도 `COPY`가 실패하지 않는다. 적재기는 `.json`만 읽는다.
+> `finale-docs` `card-data/cards/`에는 12/12부터 정답지 13장이 들어 있어 `COPY`가 실패하지 않는다. 폴더가 비게 되면 `COPY`가 실패하므로 `.gitkeep`을 다시 넣는다. 적재기는 `.json`만 읽는다. (12/15 수정, 이전: 이미 `.gitkeep`이 있다고 적었으나 저장소에는 없었음)
 > `.docs/`는 백엔드 저장소의 `.gitignore`에 넣는다. 커밋하면 `cards.ref`와 내용이 어긋날 수 있다.
 
 `finale-backend/db/Dockerfile` (마이그레이션 이미지)
@@ -1154,7 +1155,7 @@ jobs:
 | `finale-docs` 카드 검증 CI | `validate-cards.yml` 추가 제안 (4.1) | I1 (정윤상 제안, 김경찬 승인) |
 | Mattermost 연동 | **후순위·선택** — 우선 Discord만 연결 후, 필요 시 웹훅 권한 확보 뒤 추가 | Discord 연동 후 (필요 시) |
 | 적재기(`I5`) 실행 규격 | 4.8의 약속 4가지(`--finale.job=load-cards` 등). 12/14 회의 권장: Spring 앱 밖 배포용 스크립트로 두어 백엔드 코드와 분리(정하면 약속 1 수정) | I5 (정윤상 결정, 강석경 리뷰. 이전: 강석경 협의) |
-| `owner_token` 쿠키 속성 | 만료 **90일(`Max-Age=7776000`)·사용 시 연장**은 12/12 확정. `HttpOnly; Secure; SameSite=Lax; Path=/` 및 **`Domain` 미지정**은 D2 확인 중 | D2 (강석경 검토 중) |
+| `owner_token` 쿠키 속성 | 만료 **90일(`Max-Age=7776000`)·사용 시 연장**은 12/12 확정. `HttpOnly; Secure; SameSite=Lax; Path=/` 및 **`Domain` 미지정**도 D2에서 확정(`api/spec.md` "owner_token 쿠키" 절, 12/12 PR 20) | 확정 (이전: D2 확인 중) |
 
 ## 9. 버전 관리 (최신 유지)
 
