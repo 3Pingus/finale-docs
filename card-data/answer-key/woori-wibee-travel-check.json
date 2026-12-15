@@ -165,8 +165,8 @@
      "channel": "ANY"
     }
    ],
-   "evaluability": "CALCULABLE",
-   "raw_text": "국제브랜드 수수료(Mastercard 1%) 면제",
+   "evaluability": "NOT_CALCULABLE",
+   "raw_text": "국제브랜드 수수료(Mastercard 1%) 면제 [12/15 검수: 한도 명시 없음, 판단 근거 없음 → NOT_CALCULABLE, 설계 13장 27번]",
    "required_tiers": null,
    "stacks_with_others": true
   },
@@ -186,8 +186,8 @@
      "channel": "ANY"
     }
    ],
-   "evaluability": "CALCULABLE",
-   "raw_text": "해외서비스 수수료(거래 건당 US$0.5) 면제 — 원화 환산은 환율 가정",
+   "evaluability": "NOT_CALCULABLE",
+   "raw_text": "해외서비스 수수료(거래 건당 US$0.5) 면제 — 원화 환산은 환율 가정 [12/15 검수: 한도 명시 없음, 판단 근거 없음 → NOT_CALCULABLE, 설계 13장 27번]",
    "required_tiers": null,
    "stacks_with_others": true
   },
@@ -386,7 +386,8 @@
   "notes": [
    "일상 영역 대상 가맹점은 PDF 칼럼이 섞여 일부만 확인",
    "12/12 설계 13장 27번 검수 규칙: stacking.mode는 이미 MAX_ONLY, 비어 있던 stacking.raw_text에 근거 없음을 남김. 계산 결과 변경 없음",
-   "(12/12, 설계 13장 34번) 정답지는 사람이 끝까지 옮기고 계산까지 확인한 카드라 검수 완료로 봄. card-data/cards/에 같은 파일로 올림"
+   "(12/12, 설계 13장 34번) 정답지는 사람이 끝까지 옮기고 계산까지 확인한 카드라 검수 완료로 봄. card-data/cards/에 같은 파일로 올림",
+   "(12/15, 설계 13장 27번) 설명서에서 한도 근거를 찾지 못한 혜택 FEE_BRAND, FEE_SVC을 CALCULABLE → NOT_CALCULABLE로 바꿈(Linus 결정). PDF에서 한도나 무제한 근거를 확인하면 다시 CALCULABLE로 되돌린다"
   ]
  }
 }

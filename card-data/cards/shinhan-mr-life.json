@@ -432,8 +432,8 @@
      "channel": "ONLINE_OFFICIAL"
     }
    ],
-   "evaluability": "CALCULABLE",
-   "raw_text": "전월 신판이용금액 유실적 고객 대상 20% 할인(월 4회), 신규 회원은 실적 무관",
+   "evaluability": "NOT_CALCULABLE",
+   "raw_text": "전월 신판이용금액 유실적 고객 대상 20% 할인(월 4회), 신규 회원은 실적 무관 [12/15 검수: 한도 명시 없음, 판단 근거 없음 → NOT_CALCULABLE, 설계 13장 27번]",
    "source_page": 2,
    "service_group": "특화 서비스",
    "required_tiers": [
@@ -455,7 +455,8 @@
    "원문 PDF 텍스트 레이어가 2단 편집으로 섞이고 서비스 표가 빠짐 → 페이지 이미지로 읽어 옮김",
    "공과금 '일 1회'가 업종별인지 통합인지 원문이 모호 → PER_TARGET로 해석, 검수 필요",
    "12/12 설계 13장 27번 검수 규칙: 중복 규칙 근거가 없어 stacking.mode ADDITIVE → MAX_ONLY(보수적 가정). 혜택 대상 업종이 서로 겹치지 않아 계산 결과는 같음",
-   "(12/12, 설계 13장 34번) 정답지는 사람이 끝까지 옮기고 계산까지 확인한 카드라 검수 완료로 봄. card-data/cards/에 같은 파일로 올림"
+   "(12/12, 설계 13장 34번) 정답지는 사람이 끝까지 옮기고 계산까지 확인한 카드라 검수 완료로 봄. card-data/cards/에 같은 파일로 올림",
+   "(12/15, 설계 13장 27번) 설명서에서 한도 근거를 찾지 못한 혜택 INTAKE을 CALCULABLE → NOT_CALCULABLE로 바꿈(Linus 결정). PDF에서 한도나 무제한 근거를 확인하면 다시 CALCULABLE로 되돌린다"
   ]
  }
 }
