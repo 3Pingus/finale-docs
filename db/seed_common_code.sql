@@ -1,5 +1,11 @@
 -- =====================================================================
--- 핀알래 ERD · C 공통 코드 DDL 초안 v0.5 (PostgreSQL 16 기준)
+-- 핀알래 ERD · C 공통 코드 DDL 초안 v0.6 (PostgreSQL 16 기준)
+-- v0.6 (12/14, 초안): category_map(카드사별 용어 사전)을 2행 → 84행으로 채움.
+--              용어는 정답 카드 13장(card-data/cards)의 원문 표기 그대로. 설명서 PDF 대조는 아직.
+--              상품권 규칙: 상품권·기프트/선불카드 구매 = GIFT_PREPAID_CARD,
+--                          선불전자지급수단·충전 = VOUCHER_E_MONEY, 둘을 함께 적은 용어는 두 코드 모두.
+--              올리브영: 업종은 VARIETY_STORE로 통일하고 매칭은 benefit_target.merchants로 함.
+--              롯데·하나·NH·IBK·KDB 용어는 I3 추출 때 추가.
 -- v0.5 (12/12): 빠져 있던 payment_method INSERT 복원. 12/6 저장소 첫 커밋(seed v0.1)부터
 --              누락. 값은 C 공통 코드 DDL 원본 v0.1~v0.4와 같고, PHYSICAL_CARD 행만 뺌(20행).
 --              "간편결제 안 씀"은 profile_payment.usage_status = NOT_USED로 통일 (설계 13장 24번)
@@ -125,5 +131,93 @@ INSERT INTO reward_program (program_code, reward_type, name_ko, issuer_code, krw
     ('SKYPASS', 'MILEAGE', '대한항공 스카이패스 마일', NULL, 1.0, 'MVP 1:1 일괄 (12/10 확정, 이전 15원)', '항공권 교환 가치는 1:1보다 클 수 있음. 바꿀 때는 이 행의 krw_value만 고치면 됨');
 
 INSERT INTO category_map (issuer_code, term, category_code, note, source_example) VALUES
-    ('SHINHAN', '커피전문점', 'CAFE', NULL, '예시'),
-    ('SHINHAN', '배달앱', 'DELIVERY_APP', NULL, '신한 Point Plan+ (주말 외식비)');
+    -- SHINHAN
+    ('SHINHAN', '커피전문점', 'CAFE', NULL, '신한카드 Mr.Life'),
+    ('SHINHAN', '배달앱', 'DELIVERY_APP', NULL, '신한카드 Point Plan+ (주말 외식비)'),
+    ('SHINHAN', '단기/장기카드대출', 'CASH_ADVANCE', '단기 = 현금서비스', '신한카드 처음, Discount Plan+'),
+    ('SHINHAN', '단기/장기카드대출', 'CARD_LOAN', '장기 = 카드론', '신한카드 처음, Discount Plan+'),
+    ('SHINHAN', '연회비·수수료·이자', 'ANNUAL_FEE', NULL, '신한카드 처음, Discount Plan+'),
+    ('SHINHAN', '연회비·수수료·이자', 'FEES_INTEREST', NULL, '신한카드 처음, Discount Plan+'),
+    ('SHINHAN', '기프트/선불카드', 'GIFT_PREPAID_CARD', NULL, '신한카드 처음, Discount Plan+'),
+    ('SHINHAN', '상품권/선불전자지급수단', 'GIFT_PREPAID_CARD', '상품권 쪽', '신한카드 처음, Discount Plan+'),
+    ('SHINHAN', '상품권/선불전자지급수단', 'VOUCHER_E_MONEY', '선불전자지급수단 쪽', '신한카드 처음, Discount Plan+'),
+    ('SHINHAN', '국세', 'TAX', NULL, '신한카드 처음, Discount Plan+'),
+    ('SHINHAN', '지방세', 'TAX', NULL, '신한카드 처음, Discount Plan+'),
+    ('SHINHAN', '지방세외수입', 'PUBLIC_DUES', NULL, '신한카드 처음, Discount Plan+'),
+    ('SHINHAN', '환경개선부담금', 'PUBLIC_DUES', NULL, '신한카드 처음, Discount Plan+'),
+    ('SHINHAN', '수도', 'WATER', NULL, '신한카드 처음, Discount Plan+'),
+    ('SHINHAN', '4대보험', 'SOCIAL_INSURANCE', NULL, '신한카드 처음, Discount Plan+'),
+    ('SHINHAN', '도시가스', 'UTILITY_GAS', NULL, '신한카드 처음, Discount Plan+, Mr.Life'),
+    ('SHINHAN', '전기', 'UTILITY_ELEC', NULL, '신한카드 처음, Discount Plan+'),
+    ('SHINHAN', '관리비', 'APT_FEE', '아파트 관리비', '신한카드 처음, Discount Plan+'),
+    ('SHINHAN', 'TV수신료', 'TV_FEE', NULL, '신한카드 처음, Discount Plan+'),
+    ('SHINHAN', '스쿨뱅킹', 'TUITION_SCHOOL', NULL, '신한카드 처음, Discount Plan+'),
+    ('SHINHAN', '대학(원)등록금', 'TUITION_UNIV', NULL, '신한카드 처음'),
+    ('SHINHAN', '대학등록금', 'TUITION_UNIV', NULL, '신한카드 Discount Plan+'),
+    ('SHINHAN', '거래취소', 'CANCELLED_TX', NULL, '신한카드 처음, Discount Plan+'),
+    ('SHINHAN', '철도', 'TRAIN', NULL, '신한카드 Discount Plan+'),
+    ('SHINHAN', '장·단기 카드 대출', 'CASH_ADVANCE', NULL, '신한카드 Mr.Life'),
+    ('SHINHAN', '장·단기 카드 대출', 'CARD_LOAN', NULL, '신한카드 Mr.Life'),
+    ('SHINHAN', '기프트카드 구매금액', 'GIFT_PREPAID_CARD', NULL, '신한카드 Mr.Life'),
+    ('SHINHAN', '선불카드 충전금액', 'GIFT_PREPAID_CARD', '카드 JSON 기준. 규칙상 VOUCHER_E_MONEY도 후보', '신한카드 Mr.Life'),
+    ('SHINHAN', '거래취소금액', 'CANCELLED_TX', NULL, '신한카드 Mr.Life'),
+    -- SAMSUNG
+    ('SAMSUNG', '할인점', 'MART', NULL, '삼성 iD SELECT ALL'),
+    ('SAMSUNG', '의료', 'HOSPITAL_PHARMACY', NULL, '삼성 iD SELECT ALL'),
+    ('SAMSUNG', '의료', 'VET', '동물병원 포함', '삼성 iD SELECT ALL'),
+    ('SAMSUNG', '교육', 'EDU_ACADEMY', NULL, '삼성 iD SELECT ALL'),
+    ('SAMSUNG', '교육', 'EDU_ONLINE', NULL, '삼성 iD SELECT ALL'),
+    ('SAMSUNG', '교육', 'EDU_STUDY_MATERIAL', NULL, '삼성 iD SELECT ALL'),
+    ('SAMSUNG', '통신', 'TELECOM_MOBILE', NULL, '삼성 iD SELECT ALL, taptap O'),
+    ('SAMSUNG', '통신', 'TELECOM_INTERNET', NULL, '삼성 iD SELECT ALL, taptap O'),
+    ('SAMSUNG', '온라인쇼핑몰', 'ONLINE_SHOPPING', NULL, '삼성 iD SELECT ALL'),
+    ('SAMSUNG', '배달앱', 'DELIVERY_APP', NULL, '삼성 iD SELECT ALL'),
+    ('SAMSUNG', '주유', 'FUEL', NULL, '삼성 iD SELECT ALL'),
+    ('SAMSUNG', '생활잡화', 'VARIETY_STORE', NULL, '삼성 iD SELECT ALL'),
+    ('SAMSUNG', '공연', 'PERFORMANCE_TICKET', NULL, '삼성 iD SELECT ALL'),
+    ('SAMSUNG', '서점', 'BOOKSTORE', NULL, '삼성 iD SELECT ALL'),
+    ('SAMSUNG', '보틀숍', 'BOTTLE_SHOP', NULL, '삼성 iD SELECT ALL'),
+    ('SAMSUNG', '국세', 'TAX', NULL, '삼성카드 taptap O'),
+    ('SAMSUNG', '지방세', 'TAX', NULL, '삼성카드 taptap O'),
+    ('SAMSUNG', '공과금', 'TAX', NULL, '삼성카드 taptap O'),
+    ('SAMSUNG', '공과금', 'PUBLIC_DUES', NULL, '삼성카드 taptap O'),
+    ('SAMSUNG', '아파트 관리비', 'APT_FEE', NULL, '삼성카드 taptap O'),
+    ('SAMSUNG', '대학 등록금', 'TUITION_UNIV', NULL, '삼성카드 taptap O'),
+    ('SAMSUNG', '대중교통', 'PUBLIC_TRANSIT', NULL, '삼성카드 taptap O'),
+    ('SAMSUNG', '택시', 'TAXI', NULL, '삼성카드 taptap O'),
+    ('SAMSUNG', '상품권', 'GIFT_PREPAID_CARD', NULL, '삼성카드 taptap O'),
+    ('SAMSUNG', '선불카드 충전', 'GIFT_PREPAID_CARD', NULL, '삼성카드 taptap O'),
+    ('SAMSUNG', '선불카드 충전', 'VOUCHER_E_MONEY', '충전 쪽', '삼성카드 taptap O'),
+    -- HYUNDAI
+    ('HYUNDAI', '카드론', 'CARD_LOAN', NULL, '현대카드M'),
+    ('HYUNDAI', '현금서비스', 'CASH_ADVANCE', NULL, '현대카드M'),
+    ('HYUNDAI', '연회비', 'ANNUAL_FEE', NULL, '현대카드M'),
+    ('HYUNDAI', '제수수료', 'FEES_INTEREST', NULL, '현대카드M'),
+    ('HYUNDAI', '이자', 'FEES_INTEREST', NULL, '현대카드M'),
+    ('HYUNDAI', '국제브랜드·해외서비스 수수료', 'BRAND_FEE', NULL, '현대카드M'),
+    ('HYUNDAI', '공과금', 'TAX', '한 용어 → 3코드', '현대카드M'),
+    ('HYUNDAI', '공과금', 'PUBLIC_DUES', '한 용어 → 3코드', '현대카드M'),
+    ('HYUNDAI', '공과금', 'WATER', '한 용어 → 3코드', '현대카드M'),
+    ('HYUNDAI', '상품권·선불카드', 'GIFT_PREPAID_CARD', NULL, '현대카드M'),
+    ('HYUNDAI', '상품권·선불카드', 'VOUCHER_E_MONEY', '카드 JSON이 두 코드 모두 제외', '현대카드M'),
+    ('HYUNDAI', '온라인몰', 'ONLINE_SHOPPING', NULL, '현대카드 ZERO Up(할인형)'),
+    ('HYUNDAI', '대형마트', 'MART', NULL, '현대카드 ZERO Up(할인형)'),
+    ('HYUNDAI', '교육', 'EDU_ACADEMY', '현대는 학원만', '현대카드 ZERO Up(할인형)'),
+    ('HYUNDAI', '주유', 'FUEL', NULL, '현대카드 ZERO Up(할인형)'),
+    ('HYUNDAI', '이동통신 요금', 'TELECOM_MOBILE', NULL, '현대카드 ZERO Up(할인형)'),
+    -- KB
+    ('KB', '커피', 'CAFE', NULL, 'KB국민 노리2 체크카드'),
+    ('KB', '모바일', 'DIGITAL_SUBSCRIPTION', '앱마켓', 'KB국민 노리2 체크카드'),
+    ('KB', '문화', 'PERFORMANCE_TICKET', '인터파크티켓', 'KB국민 노리2 체크카드'),
+    ('KB', '뷰티', 'VARIETY_STORE', '올리브영. 가맹점 목록으로 매칭', 'KB국민 노리2 체크카드'),
+    ('KB', '뷰티', 'BEAUTY_SALON', '미용실 (정답 카드에 미용실 대상이 없는지 확인 필요)', 'KB국민 노리2 체크카드'),
+    ('KB', '편의점', 'CONVENIENCE', NULL, 'KB국민 노리2 체크카드'),
+    -- WOORI
+    ('WOORI', '대중교통', 'PUBLIC_TRANSIT', NULL, '위비트래블 체크카드'),
+    ('WOORI', '이동통신 자동납부', 'TELECOM_MOBILE', NULL, '위비트래블 체크카드'),
+    -- BC
+    ('BC', '국내 온라인 가맹점', 'ONLINE_SHOPPING', NULL, 'BC 바로 온앤오프 카드'),
+    ('BC', '음식점', 'RESTAURANT', NULL, 'BC 바로 온앤오프 카드'),
+    ('BC', '커피', 'CAFE', NULL, 'BC 바로 온앤오프 카드'),
+    ('BC', '버스/지하철/택시', 'PUBLIC_TRANSIT', NULL, 'BC 바로 온앤오프 카드'),
+    ('BC', '버스/지하철/택시', 'TAXI', NULL, 'BC 바로 온앤오프 카드');
