@@ -50,6 +50,7 @@
    "ANNUAL_FEE",
    "FEES_INTEREST",
    "GIFT_PREPAID_CARD",
+   "VOUCHER_E_MONEY",
    "CANCELLED_TX"
   ],
   "excludes_benefited_tx": {
