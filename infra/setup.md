@@ -1,12 +1,12 @@
 # 핀알래 인프라 셋업 (CI/CD · DB 마이그레이션 · 모니터링)
 
-> **버전**: v1.10 · **작성**: 2026-12-10 · **최종 수정**: 2026-12-15 · **담당**: 정윤상 (`D5 · I1 · I5 · T3 · P1`)  
+> **버전**: v1.11 · **작성**: 2026-12-10 · **최종 수정**: 2026-12-15 · **담당**: 정윤상 (`D5 · I1 · I5 · T3 · P1`)  
 > **관련 문서**: `list.md` (팀원 공유용 기술·흐름도) · `architecture.drawio.png` (전체 구성도)  
-> **참고 기준**: DDL v2(12/12 `profile.last_used_at`·`IX_profile_last_used_guest` 반영) · 공통 코드 seed v0.5 · `db/card_version_mapping.md` · 카드 스키마 v0.4 · 설계 문서 v0.2.28 · 12/6 리스크·정책 초안  
+> **참고 기준**: DDL v2(12/12 `profile.last_used_at`·`IX_profile_last_used_guest` 반영) · 공통 코드 seed v0.6 초안 · `db/card_version_mapping.md` · 카드 스키마 v0.4 · 설계 문서 v0.2.28 · 12/6 리스크·정책 초안  
 > **상태 표기**: 확정 기준은 `0장`, 아직 협의가 필요한 항목은 `8장`에 모아 두었습니다. 아래 설정 파일은 **뼈대**이므로 계정 ID·IP·버전은 실제 환경에서 채우고 초기 기동 시 검증합니다.
 
 <details>
-<summary>변경 이력 (v1.0 ~ v1.10)</summary>
+<summary>변경 이력 (v1.0 ~ v1.11)</summary>
 
 - `v1.0` (12/10): 초안 작성
 - `v1.1` (12/10): 수정 의견 · 인수인계 자료 대조 · `finale-docs` README(저장소 3개 분리) 반영
@@ -19,6 +19,7 @@
 - `v1.8` (12/12, 팀장 쪽 수정): `finale-docs` README 규칙과 맞춤 — 브랜치 접두어 4개(`docs/`·`schema/`·`data/`·`tools/`), API 명세 위치 `api/` 확정, LLM 추출 스크립트 위치 `tools/extract/`(README 위치표 추가). 카드 검수·적재 경로 확정 반영(DRAFT는 저장소·DB 밖, 설계 13장 33번), 4.8 ①②(`source_hash`, `current_version_id` NULL 제외) 확정(34번)
 - `v1.9` (12/14, 팀장 쪽 수정): 카드 데이터 담당 분담(총정리 9.1) — 적재기(`I5`)를 강석경에서 정윤상으로 옮김(강석경은 리뷰), Flyway 스키마·seed `V` 파일 작성도 정윤상, 추출 스크립트(`I3`)는 김경찬. 담당 표기만 고침(4.8·8장)
 - `v1.10` (12/15, 팀장 쪽 수정): 8장 `owner_token` 쿠키 속성 행을 확정으로(`api/spec.md`에 `HttpOnly; Secure; SameSite=Lax; Path=/`, `Domain` 없음 확정), 4.5 `card-data/cards/.gitkeep` 문구 정정(저장소에 없음, 지금은 정답지 13장이 있어 `COPY` 문제 없음)
+- `v1.11` (12/15, 팀장 쪽 수정): 참고 기준과 4.5 `V2` 행의 seed 표기를 v0.5 → v0.6 초안으로(카드사별 용어 사전 85행, PR 27·후속)
 
 </details>
 
@@ -671,7 +672,7 @@ ENV FLYWAY_CLEAN_DISABLED=true \
 | 파일 | 내용 |
 |:---|:---|
 | `V1__init.sql` | `finale-docs`의 `db/schema.sql` 그대로 (17테이블, 12/12 `profile.last_used_at`·`IX_profile_last_used_guest`·연회비 CHECK 반영) |
-| `V2__seed_common_code.sql` | `finale-docs`의 `db/seed_common_code.sql` 그대로 (v0.5, INSERT만 들어 있음. 12/12 결제수단 20행 복원·`PHYSICAL_CARD` 삭제·`SKYPASS` 1.0) |
+| `V2__seed_common_code.sql` | `finale-docs`의 `db/seed_common_code.sql` 그대로 (v0.6 초안, INSERT만 들어 있음. 12/12 결제수단 20행 복원·`PHYSICAL_CARD` 삭제·`SKYPASS` 1.0, 12/15 카드사별 용어 사전 85행) |
 
 파일 이름은 `finale-docs` `db/README.md`의 예시를 따랐다. 복사할 때 PR 본문에 docs 커밋 SHA를 적는다(1.2).
 

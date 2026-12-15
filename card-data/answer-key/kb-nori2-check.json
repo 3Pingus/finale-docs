@@ -307,6 +307,11 @@
       "올리브영"
      ],
      "channel": "ANY"
+    },
+    {
+     "category": "BEAUTY_SALON",
+     "merchants": [],
+     "channel": "ANY"
     }
    ],
    "evaluability": "CALCULABLE",

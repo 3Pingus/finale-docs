@@ -1,11 +1,13 @@
 -- =====================================================================
 -- 핀알래 ERD · C 공통 코드 DDL 초안 v0.6 (PostgreSQL 16 기준)
--- v0.6 (12/14, 초안): category_map(카드사별 용어 사전)을 2행 → 84행으로 채움.
+-- v0.6 (12/14, 초안): category_map(카드사별 용어 사전)을 2행 → 85행으로 채움(12/15 후속 포함).
 --              용어는 정답 카드 13장(card-data/cards)의 원문 표기 그대로. 설명서 PDF 대조는 아직.
 --              상품권 규칙: 상품권·기프트/선불카드 구매 = GIFT_PREPAID_CARD,
 --                          선불전자지급수단·충전 = VOUCHER_E_MONEY, 둘을 함께 적은 용어는 두 코드 모두.
 --              올리브영: 업종은 VARIETY_STORE로 통일하고 매칭은 benefit_target.merchants로 함.
 --              롯데·하나·NH·IBK·KDB 용어는 I3 추출 때 추가.
+--              12/15 후속: 신한 "선불카드 충전금액"에 VOUCHER_E_MONEY 추가(충전 규칙, 삼성과 맞춤),
+--              KB "뷰티" = 올리브영 + 미용실 업종(설명서 2026-07-16판 p.1 확인, 정답 카드에 BEAUTY_SALON 대상 추가).
 -- v0.5 (12/12): 빠져 있던 payment_method INSERT 복원. 12/6 저장소 첫 커밋(seed v0.1)부터
 --              누락. 값은 C 공통 코드 DDL 원본 v0.1~v0.4와 같고, PHYSICAL_CARD 행만 뺌(20행).
 --              "간편결제 안 씀"은 profile_payment.usage_status = NOT_USED로 통일 (설계 13장 24번)
@@ -159,7 +161,8 @@ INSERT INTO category_map (issuer_code, term, category_code, note, source_example
     ('SHINHAN', '장·단기 카드 대출', 'CASH_ADVANCE', NULL, '신한카드 Mr.Life'),
     ('SHINHAN', '장·단기 카드 대출', 'CARD_LOAN', NULL, '신한카드 Mr.Life'),
     ('SHINHAN', '기프트카드 구매금액', 'GIFT_PREPAID_CARD', NULL, '신한카드 Mr.Life'),
-    ('SHINHAN', '선불카드 충전금액', 'GIFT_PREPAID_CARD', '카드 JSON 기준. 규칙상 VOUCHER_E_MONEY도 후보', '신한카드 Mr.Life'),
+    ('SHINHAN', '선불카드 충전금액', 'GIFT_PREPAID_CARD', '선불카드 쪽', '신한카드 Mr.Life'),
+    ('SHINHAN', '선불카드 충전금액', 'VOUCHER_E_MONEY', '충전 쪽', '신한카드 Mr.Life'),
     ('SHINHAN', '거래취소금액', 'CANCELLED_TX', NULL, '신한카드 Mr.Life'),
     -- SAMSUNG
     ('SAMSUNG', '할인점', 'MART', NULL, '삼성 iD SELECT ALL'),
@@ -210,7 +213,7 @@ INSERT INTO category_map (issuer_code, term, category_code, note, source_example
     ('KB', '모바일', 'DIGITAL_SUBSCRIPTION', '앱마켓', 'KB국민 노리2 체크카드'),
     ('KB', '문화', 'PERFORMANCE_TICKET', '인터파크티켓', 'KB국민 노리2 체크카드'),
     ('KB', '뷰티', 'VARIETY_STORE', '올리브영. 가맹점 목록으로 매칭', 'KB국민 노리2 체크카드'),
-    ('KB', '뷰티', 'BEAUTY_SALON', '미용실 (정답 카드에 미용실 대상이 없는지 확인 필요)', 'KB국민 노리2 체크카드'),
+    ('KB', '뷰티', 'BEAUTY_SALON', '미용실 업종 전체', 'KB국민 노리2 체크카드'),
     ('KB', '편의점', 'CONVENIENCE', NULL, 'KB국민 노리2 체크카드'),
     -- WOORI
     ('WOORI', '대중교통', 'PUBLIC_TRANSIT', NULL, '위비트래블 체크카드'),
